@@ -287,6 +287,39 @@ type WmsTab =
 
       <!-- 5. VISION AI FORKLIFT -->
       @if (tab() === 'vision' && vision) {
+        <div class="tm-kpis">
+          <div class="tm-kpi green"><div class="tm-kpi-val">{{ vision.summary?.activeForklifts ?? vision.forklifts?.length ?? 0 }} / {{ vision.forklifts?.length ?? 0 }}</div><div class="tm-kpi-lbl">Active Forklifts</div></div>
+          <div class="tm-kpi blue"><div class="tm-kpi-val">{{ vision.summary?.totalMovesToday ?? 0 }}</div><div class="tm-kpi-lbl">Moves Today</div></div>
+          <div class="tm-kpi yellow"><div class="tm-kpi-val">{{ vision.summary?.inProgressTasks ?? 0 }}</div><div class="tm-kpi-lbl">In Progress Tasks</div></div>
+          <div class="tm-kpi cyan"><div class="tm-kpi-val">{{ vision.summary?.completedTasks ?? 0 }}</div><div class="tm-kpi-lbl">Completed Tasks</div></div>
+          <div class="tm-kpi purple"><div class="tm-kpi-val">{{ vision.summary?.avgConfidencePct ?? 99 }}%</div><div class="tm-kpi-lbl">Avg AI Confidence</div></div>
+          <div class="tm-kpi red"><div class="tm-kpi-val">{{ vision.summary?.manualScanReductionPct ?? 87.5 }}%</div><div class="tm-kpi-lbl">Manual Scan Reduction</div></div>
+        </div>
+
+        <div class="tm-card">
+          <strong style="display:block; margin-bottom:10px; font-size:13.5px;">All Forklifts &amp; Edge AI Fleet ({{ vision.forklifts?.length || 0 }})</strong>
+          <div class="tm-grid-4">
+            @for (fl of vision.forklifts; track fl.id) {
+              <div class="tm-card" style="border-top:3px solid #0f766e; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="tm-code">{{ fl.forkliftId }}</span>
+                  <span class="tm-badge" [ngClass]="fl.status === 'Active' ? 'success' : (fl.status === 'Charging' ? 'warning' : 'info')">{{ fl.status }}</span>
+                </div>
+                <div style="font-weight:700; font-size:13px; margin-top:6px;">{{ fl.name }}</div>
+                <div style="font-size:11px; color:#64748b;">{{ fl.type }}</div>
+                <div style="font-size:11.5px; color:#334155; margin-top:6px;">Operator: <strong>{{ fl.operatorName }}</strong></div>
+                <div style="font-size:11.5px; color:#334155;">Zone: <strong>{{ fl.assignedZone }}</strong></div>
+                <div style="font-size:11px; color:#475569; margin-top:4px;">Camera: <b>{{ fl.cameraStatus }}</b> • Edge AI: <b>{{ fl.edgeAiStatus }}</b></div>
+                <div class="tm-bar-bg" style="margin-top:6px;"><div class="tm-bar-fill" [style.width.%]="fl.batteryPct"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#475569; margin-top:3px;">
+                  <span>Battery {{ fl.batteryPct }}%</span>
+                  <span><strong>{{ fl.movesToday }}</strong> moves today</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
         <div class="tm-card" style="background:linear-gradient(135deg,#071d36 0%,#123763 100%); color:#fff;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <strong>LIVE AI VISION — FORKLIFT {{ featuredTask?.forkliftId || 'FL-01' }}</strong>
@@ -297,7 +330,9 @@ type WmsTab =
             <div>FROM <strong>{{ featuredTask?.fromLocation }}</strong> → TO <strong style="color:#ffcf00;">{{ featuredTask?.toLocation }}</strong> (Step {{ featuredTask?.currentStep }}/5)</div>
           </div>
         </div>
+
         <div class="tm-card">
+          <strong style="display:block; margin-bottom:8px; font-size:13.5px;">Forklift Movement Tasks ({{ vision.tasks?.length || 0 }})</strong>
           <div class="tm-table-wrap">
             <table class="tm-table">
               <thead><tr><th>Task</th><th>Forklift</th><th>Pallet BC</th><th>Product</th><th>Route</th><th>Step (1–5)</th><th>Status</th><th>Action</th></tr></thead>
@@ -315,6 +350,30 @@ type WmsTab =
             </table>
           </div>
         </div>
+
+        @if (vision.events?.length) {
+          <div class="tm-card">
+            <strong style="display:block; margin-bottom:8px; font-size:13.5px;">Recent AI Camera Detection Events ({{ vision.events.length }})</strong>
+            <div class="tm-table-wrap">
+              <table class="tm-table">
+                <thead><tr><th>Camera</th><th>Forklift</th><th>Pallet</th><th>Product</th><th>Location</th><th>Event</th><th>Confidence</th></tr></thead>
+                <tbody>
+                  @for (ev of vision.events; track ev.id) {
+                    <tr>
+                      <td><span class="tm-code">{{ ev.cameraId }}</span></td>
+                      <td>{{ ev.forkliftId }}</td>
+                      <td><span class="tm-code">{{ ev.palletId }}</span></td>
+                      <td>{{ ev.productName }} ({{ ev.boxCount }})</td>
+                      <td>{{ ev.detectedLocation }}</td>
+                      <td>{{ ev.eventType }}</td>
+                      <td><span class="tm-badge success">{{ ev.confidencePct }}%</span></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
       }
 
       <!-- 6. CHAMBERS & BINS (MASTER LOCATION BARCODES) -->
