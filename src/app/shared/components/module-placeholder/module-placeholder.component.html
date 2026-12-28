@@ -1,0 +1,26 @@
+<section class="placeholder-page" [attr.aria-label]="title()">
+  <div class="placeholder-header">
+    <div class="placeholder-title-group">
+      <div class="module-icon-badge" aria-hidden="true">
+        <app-icon [name]="icon()" [size]="22" />
+      </div>
+      <div>
+        <h2 class="placeholder-title">{{ title() }}</h2>
+        <p class="placeholder-description">{{ description() }}</p>
+      </div>
+    </div>
+
+    <span class="status-pill">Module Placeholder</span>
+  </div>
+
+  <div class="placeholder-canvas">
+    <div class="canvas-inner">
+      <p class="canvas-label">Trident One &middot; Foundation Shell</p>
+      <p class="canvas-text">
+        This view is reserved for the <strong>{{ title() }}</strong> module. Layout, routing, and
+        navigation are configured and ready for implementation.
+      </p>
+      <code class="route-tag">Route: {{ routePath() }}</code>
+    </div>
+  </div>
+</section>

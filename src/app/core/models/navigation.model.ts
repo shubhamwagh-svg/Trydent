@@ -1,0 +1,44 @@
+export interface NavItem {
+  readonly id: string;
+  readonly label: string;
+  readonly route: string;
+  readonly icon: NavIconName;
+  readonly description: string;
+}
+
+export type NavIconName =
+  | 'dashboard'
+  | 'gate'
+  | 'processing'
+  | 'quality'
+  | 'warehouse'
+  | 'cfs'
+  | 'transportation'
+  | 'commercial'
+  | 'alerts'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'menu'
+  | 'close'
+  | 'bell'
+  | 'building'
+  | 'user'
+  | 'trident'
+  | 'arrow-left'
+  | 'shield-alert'
+  | 'container'
+  | 'lightbulb'
+  | 'clock'
+  | 'globe'
+  | 'thermometer'
+  | 'trending-up'
+  | 'trending-down'
+  | 'check-circle'
+  | 'alert-circle'
+  | 'alert-triangle'
+  | 'sprout';
+
+export interface PageMeta {
+  readonly title: string;
+  readonly section?: string;
+}

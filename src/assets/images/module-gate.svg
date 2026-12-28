@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 128" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e0edff"/>
+      <stop offset="100%" stop-color="#f1f6ff"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#dbe4f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="128" fill="url(#sky)"/>
+  <circle cx="316" cy="26" r="14" fill="#bfdbfe" opacity="0.65"/>
+  <!-- Facility background -->
+  <rect x="18" y="42" width="128" height="58" rx="3" fill="#dbeafe"/>
+  <rect x="28" y="54" width="22" height="46" fill="#93c5fd" opacity="0.7"/>
+  <rect x="58" y="54" width="22" height="46" fill="#93c5fd" opacity="0.7"/>
+  <rect x="88" y="54" width="22" height="46" fill="#93c5fd" opacity="0.7"/>
+  <rect x="118" y="54" width="22" height="46" fill="#60a5fa" opacity="0.5"/>
+  <!-- Ground / Lane -->
+  <rect y="98" width="360" height="30" fill="url(#road)"/>
+  <line x1="0" y1="112" x2="360" y2="112" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 10" opacity="0.8"/>
+  <!-- Guard Booth -->
+  <rect x="172" y="56" width="36" height="44" rx="2" fill="#1e3a8a"/>
+  <rect x="166" y="52" width="48" height="6" rx="2" fill="#1d4ed8"/>
+  <rect x="178" y="64" width="24" height="15" rx="1" fill="#bae6fd"/>
+  <!-- Boom Barrier -->
+  <rect x="208" y="76" width="7" height="24" fill="#334155"/>
+  <path d="M214 78 L272 52" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+  <path d="M225 73 L236 68 M247 63 L258 58" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- Refrigerated Truck -->
+  <rect x="238" y="56" width="78" height="38" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M238 66 h78" stroke="#2563eb" stroke-width="3"/>
+  <path d="M316 68 h18 l10 12 v14 h-28 z" fill="#2563eb"/>
+  <path d="M320 72 h12 l7 8 h-19 z" fill="#bfdbfe"/>
+  <circle cx="256" cy="96" r="8" fill="#1e293b"/>
+  <circle cx="256" cy="96" r="3.5" fill="#94a3b8"/>
+  <circle cx="302" cy="96" r="8" fill="#1e293b"/>
+  <circle cx="302" cy="96" r="3.5" fill="#94a3b8"/>
+  <circle cx="332" cy="96" r="8" fill="#1e293b"/>
+  <circle cx="332" cy="96" r="3.5" fill="#94a3b8"/>
+  <!-- Checkpoint badge -->
+  <circle cx="190" cy="34" r="10" fill="#22c55e"/>
+  <path d="M185.5 34 l3 3 6-6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

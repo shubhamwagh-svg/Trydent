@@ -1,0 +1,54 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  background-color: var(--to-bg-canvas);
+}
+
+.shell-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--to-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin-left var(--to-transition);
+}
+
+.app-shell.is-sidebar-collapsed .shell-main {
+  margin-left: var(--to-sidebar-collapsed-width);
+}
+
+.content-area {
+  flex: 1;
+  padding: 24px;
+  outline: none;
+}
+
+.content-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .shell-main,
+  .app-shell.is-sidebar-collapsed .shell-main {
+    margin-left: 0;
+  }
+
+  .content-area {
+    padding: 16px;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background-color: rgba(15, 27, 45, 0.48);
+  }
+}

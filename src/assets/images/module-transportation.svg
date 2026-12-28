@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 128" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="128" fill="url(#sky)"/>
+  <!-- Rolling hills -->
+  <path d="M0 92 Q90 54 180 84 T360 72 V102 H0 Z" fill="#bbf7d0" opacity="0.7"/>
+  <!-- Highway -->
+  <rect y="94" width="360" height="34" fill="#334155"/>
+  <line x1="0" y1="112" x2="360" y2="112" stroke="#f8fafc" stroke-width="2" stroke-dasharray="14 12" opacity="0.75"/>
+  <!-- Route arc -->
+  <path d="M36 46 Q180 8 322 44" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+  <circle cx="36" cy="46" r="5" fill="#16a34a"/>
+  <circle cx="322" cy="44" r="5" fill="#15803d"/>
+  <!-- Lead Truck -->
+  <rect x="172" y="54" width="90" height="38" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="172" y="64" width="90" height="6" fill="#16a34a"/>
+  <path d="M262 66 h20 l11 12 v14 h-31 z" fill="#15803d"/>
+  <path d="M266 70 h13 l7 8 h-20 z" fill="#bbf7d0"/>
+  <circle cx="192" cy="94" r="8" fill="#0f172a"/>
+  <circle cx="192" cy="94" r="3.5" fill="#94a3b8"/>
+  <circle cx="248" cy="94" r="8" fill="#0f172a"/>
+  <circle cx="248" cy="94" r="3.5" fill="#94a3b8"/>
+  <circle cx="280" cy="94" r="8" fill="#0f172a"/>
+  <circle cx="280" cy="94" r="3.5" fill="#94a3b8"/>
+  <!-- Second distant truck -->
+  <rect x="64" y="64" width="60" height="28" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="64" y="72" width="60" height="4" fill="#0f766e"/>
+  <path d="M124 72 h14 l7 8 v12 h-21 z" fill="#0f766e"/>
+  <circle cx="78" cy="93" r="6" fill="#0f172a"/>
+  <circle cx="114" cy="93" r="6" fill="#0f172a"/>
+  <circle cx="136" cy="93" r="6" fill="#0f172a"/>
+</svg>

@@ -1,0 +1,92 @@
+<article class="module-card" [attr.data-tone]="module().tone">
+  @if (module().externalUrl; as extUrl) {
+    <a
+      class="card-overlay-link"
+      [href]="extUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      [attr.aria-label]="'Open ' + module().title + ' portal in a new tab'"
+    ></a>
+  } @else {
+    <a
+      class="card-overlay-link"
+      [routerLink]="module().route"
+      [attr.aria-label]="'Open ' + module().title"
+    ></a>
+  }
+
+  <div class="card-header">
+    <div class="card-icon" aria-hidden="true">
+      <app-icon [name]="module().icon" [size]="17" [strokeWidth]="1.9" />
+    </div>
+    <div class="card-heading">
+      <h3 class="card-title">
+        <span>{{ module().title }}</span>
+      </h3>
+      <p class="card-desc">{{ module().description }}</p>
+    </div>
+    <span class="card-chevron" aria-hidden="true">
+      <app-icon name="chevron-right" [size]="15" [strokeWidth]="2.2" />
+    </span>
+  </div>
+
+  <div class="card-visual-zone">
+    @if (module().alerts; as alerts) {
+      <ul class="alerts-list" role="list">
+        @for (alert of alerts; track alert.id) {
+          <li class="alert-row" [attr.data-priority]="alert.priority">
+            <span class="alert-icon" aria-hidden="true">
+              <app-icon [name]="alert.icon" [size]="13" [strokeWidth]="2" />
+            </span>
+            <span class="alert-text">{{ alert.title }}</span>
+            <span class="alert-time">{{ alert.timestamp }}</span>
+          </li>
+        }
+      </ul>
+    } @else if (module().isCommercialMap) {
+      <app-world-shipment-map [bars]="module().shipmentBars ?? []" />
+    } @else if (module().imageUrl) {
+      <div class="card-image-wrap">
+        <img
+          [src]="module().imageUrl"
+          [alt]="module().imageAlt ?? module().title"
+          class="module-img"
+          loading="lazy"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="card-metrics">
+    <div class="metric-row">
+      <span class="metric-label">{{ module().primaryMetric.label }}</span>
+      <div class="metric-value-wrap">
+        <span class="metric-value">{{ module().primaryMetric.value }}</span>
+        @if (module().primaryMetric.badge; as badge) {
+          <span class="metric-badge">{{ badge }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="metric-sub-slot">
+      @if (module().secondaryMetric; as secondary) {
+        <div class="progress-meta">
+          <span class="metric-label">{{ secondary.label }}</span>
+          <span class="metric-value sm">{{ secondary.value }}</span>
+        </div>
+      }
+      @if (module().progressPercent !== undefined) {
+        <div
+          class="progress-track"
+          role="progressbar"
+          [attr.aria-valuenow]="module().progressPercent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-label]="module().secondaryMetric?.label ?? 'Utilization'"
+        >
+          <div class="progress-fill" [style.width.%]="module().progressPercent"></div>
+        </div>
+      }
+    </div>
+  </div>
+</article>

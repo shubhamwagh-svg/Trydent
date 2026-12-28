@@ -1,0 +1,57 @@
+.not-found {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.not-found-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 32px;
+  text-align: center;
+  background-color: var(--to-bg-surface);
+  border: 1px solid var(--to-border);
+  border-radius: var(--to-radius-lg);
+}
+
+.error-code {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--to-primary);
+  line-height: 1;
+}
+
+.error-title {
+  margin: 16px 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--to-text-primary);
+}
+
+.error-message {
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: var(--to-text-secondary);
+  line-height: 1.6;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--to-radius-md);
+  background-color: var(--to-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background-color: var(--to-primary-hover);
+  }
+}

@@ -1,0 +1,122 @@
+.placeholder-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.placeholder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+  background-color: var(--to-bg-surface);
+  border: 1px solid var(--to-border);
+  border-radius: var(--to-radius-lg);
+}
+
+.placeholder-title-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.module-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--to-radius-md);
+  background-color: var(--to-primary-light);
+  border: 1px solid var(--to-primary-border);
+  color: var(--to-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.placeholder-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--to-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.placeholder-description {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--to-text-secondary);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--to-primary);
+  background-color: var(--to-primary-light);
+  border: 1px solid var(--to-primary-border);
+  white-space: nowrap;
+}
+
+.placeholder-canvas {
+  background-color: var(--to-bg-surface);
+  border: 1px dashed var(--to-border-strong);
+  border-radius: var(--to-radius-lg);
+  min-height: 360px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.canvas-inner {
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.canvas-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--to-text-muted);
+}
+
+.canvas-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--to-text-secondary);
+  line-height: 1.6;
+}
+
+.route-tag {
+  margin-top: 6px;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--to-radius-sm);
+  background-color: var(--to-bg-subtle);
+  border: 1px solid var(--to-border);
+  color: var(--to-text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .placeholder-header {
+    padding: 16px;
+  }
+
+  .placeholder-canvas {
+    min-height: 280px;
+    padding: 24px 16px;
+  }
+}

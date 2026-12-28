@@ -1,0 +1,24 @@
+<div
+  class="app-shell"
+  [class.is-sidebar-collapsed]="layout.isSidebarCollapsed()"
+>
+  <app-sidebar />
+
+  @if (layout.isMobileMenuOpen()) {
+    <div
+      class="sidebar-backdrop"
+      (click)="layout.closeMobileMenu()"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <div class="shell-main">
+    <app-header />
+
+    <main class="content-area" id="main-content" tabindex="-1">
+      <div class="content-inner">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

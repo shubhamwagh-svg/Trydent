@@ -1,0 +1,20 @@
+<div class="dashboard-view">
+  <!-- KPI Strip (6 equal-size cards in 1 horizontal row on desktop) -->
+  <section class="kpi-grid" aria-label="Key Performance Indicators">
+    @for (kpi of kpis; track kpi.id) {
+      <app-kpi-card [kpi]="kpi" />
+    }
+  </section>
+
+  <!-- Operational Modules (4 columns x 2 rows, uniform card size structure) -->
+  <section class="modules-grid" aria-label="Operational Modules">
+    @for (mod of modules; track mod.id) {
+      <app-module-card [module]="mod" />
+    }
+  </section>
+
+  <!-- Footer -->
+  <footer class="dashboard-footer">
+    <span>Powered by <strong>ProsperInfotech</strong></span>
+  </footer>
+</div>

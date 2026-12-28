@@ -1,0 +1,69 @@
+@if (kpi().externalUrl; as extUrl) {
+  <a
+    class="kpi-card"
+    [attr.data-tone]="kpi().tone"
+    [href]="extUrl"
+    target="_blank"
+    rel="noopener noreferrer"
+    [attr.aria-label]="kpi().title + ': ' + kpi().value + ' — Open dashboard'"
+  >
+    <div class="kpi-header">
+      <div class="kpi-icon" aria-hidden="true">
+        <app-icon [name]="kpi().icon" [size]="17" [strokeWidth]="1.9" />
+      </div>
+      <h2 class="kpi-title">{{ kpi().title }}</h2>
+      <span class="kpi-more" aria-hidden="true">
+        <app-icon name="chevron-right" [size]="14" [strokeWidth]="2.2" />
+      </span>
+    </div>
+
+    <div class="kpi-body">
+      <span class="kpi-value">{{ kpi().value }}</span>
+      <span
+        class="kpi-change"
+        [class.is-positive]="kpi().isPositiveSentiment"
+        [class.is-negative]="!kpi().isPositiveSentiment"
+      >
+        <app-icon
+          [name]="kpi().trendDirection === 'up' ? 'trending-up' : 'trending-down'"
+          [size]="12"
+          [strokeWidth]="2.2"
+        />
+        <span>{{ kpi().changeText }}</span>
+      </span>
+    </div>
+  </a>
+} @else {
+  <a
+    class="kpi-card"
+    [attr.data-tone]="kpi().tone"
+    [routerLink]="kpi().route"
+    [attr.aria-label]="kpi().title + ': ' + kpi().value + ' — View details'"
+  >
+    <div class="kpi-header">
+      <div class="kpi-icon" aria-hidden="true">
+        <app-icon [name]="kpi().icon" [size]="17" [strokeWidth]="1.9" />
+      </div>
+      <h2 class="kpi-title">{{ kpi().title }}</h2>
+      <span class="kpi-more" aria-hidden="true">
+        <app-icon name="chevron-right" [size]="14" [strokeWidth]="2.2" />
+      </span>
+    </div>
+
+    <div class="kpi-body">
+      <span class="kpi-value">{{ kpi().value }}</span>
+      <span
+        class="kpi-change"
+        [class.is-positive]="kpi().isPositiveSentiment"
+        [class.is-negative]="!kpi().isPositiveSentiment"
+      >
+        <app-icon
+          [name]="kpi().trendDirection === 'up' ? 'trending-up' : 'trending-down'"
+          [size]="12"
+          [strokeWidth]="2.2"
+        />
+        <span>{{ kpi().changeText }}</span>
+      </span>
+    </div>
+  </a>
+}
