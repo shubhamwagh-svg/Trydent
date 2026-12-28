@@ -99,9 +99,44 @@ export const routes: Routes = [
         title: 'Smart Gate & Weighbridge — Trident One',
         data: { title: 'Smart Gate & Weighbridge', section: 'Operations' },
         loadComponent: () =>
-          import('./features/gate-appointments/gate-appointments.component').then(
-            (m) => m.GateAppointmentsComponent,
+          import('./features/gate-appointments/components/gate-shell/gate-shell.component').then(
+            (m) => m.GateShellComponent,
           ),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'overview' },
+          {
+            path: 'overview',
+            data: { title: 'Smart Gate & Weighbridge', section: 'Overview' },
+            loadComponent: () =>
+              import('./features/gate-appointments/pages/overview/gate-overview.component').then(
+                (m) => m.GateOverviewComponent,
+              ),
+          },
+          {
+            path: 'gate',
+            data: { title: 'Gate Entries & Passes', section: 'Smart Gate & Weighbridge' },
+            loadComponent: () =>
+              import('./features/gate-appointments/pages/gate-entries/gate-entries.component').then(
+                (m) => m.GateEntriesComponent,
+              ),
+          },
+          {
+            path: 'weighbridge',
+            data: { title: 'Weighbridge', section: 'Smart Gate & Weighbridge' },
+            loadComponent: () =>
+              import('./features/gate-appointments/pages/weighbridge/weighbridge.component').then(
+                (m) => m.GateWeighbridgeComponent,
+              ),
+          },
+          {
+            path: 'reports',
+            data: { title: 'Gate & Weighbridge Reports', section: 'Smart Gate & Weighbridge' },
+            loadComponent: () =>
+              import('./features/gate-appointments/pages/reports/gate-reports.component').then(
+                (m) => m.GateReportsComponent,
+              ),
+          },
+        ],
       },
       {
         path: 'processing-packhouse',

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 128" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#f0fdf4"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="128" fill="url(#sky)"/>
+  <!-- Sun -->
+  <circle cx="308" cy="28" r="14" fill="#fde68a" opacity="0.9"/>
+  <!-- Rolling orchard hills -->
+  <path d="M0 86 Q95 44 195 78 T360 64 V128 H0 Z" fill="#86efac" opacity="0.55"/>
+  <path d="M0 98 Q120 72 240 96 T360 88 V128 H0 Z" fill="#4ade80" opacity="0.45"/>
+  <!-- Orchard rows / trees -->
+  <g>
+    <rect x="44" y="64" width="6" height="28" rx="2" fill="#78350f"/>
+    <circle cx="47" cy="54" r="16" fill="#16a34a"/>
+    <circle cx="40" cy="52" r="3" fill="#f97316"/>
+    <circle cx="53" cy="57" r="3" fill="#f97316"/>
+
+    <rect x="92" y="68" width="6" height="26" rx="2" fill="#78350f"/>
+    <circle cx="95" cy="58" r="14" fill="#15803d"/>
+    <circle cx="90" cy="55" r="2.8" fill="#fb923c"/>
+    <circle cx="100" cy="60" r="2.8" fill="#f97316"/>
+
+    <rect x="138" y="72" width="5" height="22" rx="2" fill="#78350f"/>
+    <circle cx="140.5" cy="63" r="12" fill="#22c55e"/>
+  </g>
+  <!-- Harvest crate foreground -->
+  <rect x="218" y="74" width="76" height="36" rx="3" fill="#b45309"/>
+  <line x1="218" y1="86" x2="294" y2="86" stroke="#92400e" stroke-width="2"/>
+  <line x1="218" y1="98" x2="294" y2="98" stroke="#92400e" stroke-width="2"/>
+  <!-- Fresh produce in crate -->
+  <circle cx="232" cy="72" r="7" fill="#f97316"/>
+  <circle cx="246" cy="70" r="7.5" fill="#fb923c"/>
+  <circle cx="261" cy="72" r="7" fill="#f97316"/>
+  <circle cx="276" cy="70" r="7.5" fill="#ea580c"/>
+  <!-- Traceability leaf badge -->
+  <circle cx="304" cy="66" r="14" fill="#15803d"/>
+  <path d="M298 72 Q302 58 312 58 Q312 69 298 72 Z" fill="#dcfce7"/>
+</svg>

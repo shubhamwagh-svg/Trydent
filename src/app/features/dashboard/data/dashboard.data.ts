@@ -78,6 +78,20 @@ export const DASHBOARD_KPIS: readonly KpiCardData[] = [
 
 export const OPERATIONAL_MODULES: readonly OperationalModuleData[] = [
   {
+    id: 'grower-procurement',
+    title: 'Grower & Procurement',
+    description: 'Farmer onboarding, procurement, intake & traceability.',
+    route: '/grower-procurement',
+    icon: 'sprout',
+    tone: 'green',
+    imageUrl: 'assets/images/module-grower.svg',
+    imageAlt: 'Orchard harvest crates and grower procurement traceability',
+    primaryMetric: {
+      label: 'Active Growers',
+      value: '12',
+    },
+  },
+  {
     id: 'gate-appointments',
     title: 'Smart Gate & Weighbridge',
     description: 'Truck flow, appointments and turnaround.',
@@ -182,47 +196,5 @@ export const OPERATIONAL_MODULES: readonly OperationalModuleData[] = [
     },
     isCommercialMap: true,
     shipmentBars: [34, 52, 46, 68, 58, 76, 84, 72, 92],
-  },
-  {
-    id: 'alerts-actions',
-    title: 'Alerts & Actions',
-    description: 'Exceptions, risks and required actions.',
-    route: '/alerts-actions',
-    icon: 'alerts',
-    tone: 'red',
-    primaryMetric: {
-      label: 'Active Exceptions',
-      value: '4',
-    },
-    alerts: [
-      {
-        id: 'alert-1',
-        title: 'Cold room temperature deviation',
-        priority: 'critical',
-        icon: 'alert-triangle',
-        timestamp: '12m ago',
-      },
-      {
-        id: 'alert-2',
-        title: 'QC hold – Pesticide residue',
-        priority: 'high',
-        icon: 'shield-alert',
-        timestamp: '45m ago',
-      },
-      {
-        id: 'alert-3',
-        title: 'Truck delay – Port congestion',
-        priority: 'medium',
-        icon: 'clock',
-        timestamp: '1h ago',
-      },
-      {
-        id: 'alert-4',
-        title: 'Container ready for pickup',
-        priority: 'info',
-        icon: 'check-circle',
-        timestamp: '2h ago',
-      },
-    ],
   },
 ];
