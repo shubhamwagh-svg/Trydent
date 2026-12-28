@@ -1,52 +1,34 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ModulePlaceholderComponent } from '../../shared/components/module-placeholder/module-placeholder.component';
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-cfs-yard',
   standalone: true,
-  imports: [ModulePlaceholderComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule],
   template: `
-    <app-module-placeholder
-      title="YMS / CFS / Yard"
-      description="Yard visibility, container tracking and intelligent moves."
-      icon="cfs"
-      routePath="/cfs-yard"
-    />
-    <div class="cfs-portal-action">
-      <a
-        class="open-portal-btn"
-        href="https://cfs.prosperinfotech.com/dashboard"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Open Prosper CFS Dashboard
-      </a>
+    <div style="display:flex; flex-direction:column; height:calc(100vh - 96px); border-radius:12px; overflow:hidden; border:1px solid #e2e8f0; background:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 14px; background:#071d36; color:#fff; font-size:12px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <strong style="color:#ffcf00;">PROSPER CFS — LIVE UI</strong>
+          <span style="opacity:.85;">(C:\\Artechnoservices\\cfs-frontend-ui • Auto-logged in via SmartYard API)</span>
+        </div>
+        <a style="background:#ffcf00; color:#071d36; padding:4px 10px; border-radius:6px; font-weight:700; font-size:11px; text-decoration:none;" href="http://localhost:4400/dashboard" target="_blank" rel="noopener noreferrer">
+          Open Full Window
+        </a>
+      </div>
+      <iframe
+        [src]="iframeUrl"
+        title="Prosper CFS Admin UI"
+        style="flex:1; width:100%; height:100%; border:none;"
+        allow="fullscreen"
+      ></iframe>
     </div>
   `,
-  styles: `
-    .cfs-portal-action {
-      margin-top: 16px;
-      display: flex;
-      justify-content: flex-start;
-    }
-
-    .open-portal-btn {
-      display: inline-flex;
-      align-items: center;
-      padding: 10px 18px;
-      border-radius: 8px;
-      background: #071d36;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: background-color 150ms ease;
-
-      &:hover {
-        background: #0f2f54;
-      }
-    }
-  `,
 })
-export class CfsYardComponent {}
+export class CfsYardComponent {
+  iframeUrl: SafeResourceUrl;
+  constructor(sanitizer: DomSanitizer) {
+    this.iframeUrl = sanitizer.bypassSecurityTrustResourceUrl('http://localhost:4400/dashboard');
+  }
+}
