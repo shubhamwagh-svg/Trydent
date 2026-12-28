@@ -23,9 +23,76 @@ export const routes: Routes = [
         title: 'Grower & Procurement — Trident One',
         data: { title: 'Grower & Procurement', section: 'Operations' },
         loadComponent: () =>
-          import('./features/grower-procurement/grower-procurement.component').then(
-            (m) => m.GrowerProcurementComponent,
+          import('./features/grower-procurement/components/gp-shell/gp-shell.component').then(
+            (m) => m.GpShellComponent,
           ),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'overview' },
+          {
+            path: 'overview',
+            data: { title: 'Grower & Procurement', section: 'Overview' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/overview/overview.component').then(
+                (m) => m.GpOverviewComponent,
+              ),
+          },
+          {
+            path: 'growers',
+            data: { title: 'Grower & Farm Master', section: 'Grower & Procurement' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/growers/growers.component').then(
+                (m) => m.GpGrowersComponent,
+              ),
+          },
+          {
+            path: 'harvest',
+            data: { title: 'Harvest Planning', section: 'Grower & Procurement' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/harvest/harvest.component').then(
+                (m) => m.GpHarvestComponent,
+              ),
+          },
+          {
+            path: 'grn',
+            data: { title: 'Inbound Receipt (GRN)', section: 'Grower & Procurement' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/grn/grn.component').then(
+                (m) => m.GpGrnComponent,
+              ),
+          },
+          {
+            path: 'qc-hold',
+            data: { title: 'Quality & Hold Management', section: 'Grower & Procurement' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/qc-hold/qc-hold.component').then(
+                (m) => m.GpQcHoldComponent,
+              ),
+          },
+          {
+            path: 'settlement',
+            data: { title: 'Grading & Settlement', section: 'Grower & Procurement' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/settlement/settlement.component').then(
+                (m) => m.GpSettlementComponent,
+              ),
+          },
+          {
+            path: 'packing',
+            data: { title: 'Packing & Palletization', section: 'Grower & Procurement' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/packing/packing.component').then(
+                (m) => m.GpPackingComponent,
+              ),
+          },
+          {
+            path: 'reports',
+            data: { title: 'Reports & Registers', section: 'Grower & Procurement' },
+            loadComponent: () =>
+              import('./features/grower-procurement/pages/reports/reports.component').then(
+                (m) => m.GpReportsComponent,
+              ),
+          },
+        ],
       },
       {
         path: 'gate-appointments',

@@ -1,0 +1,200 @@
+<div class="alerts-page">
+  <!-- Summary Strip -->
+  <section class="summary-grid" aria-label="Alert summary">
+    <article class="summary-card tone-red">
+      <div class="sum-head">
+        <span class="sum-icon" aria-hidden="true"><app-icon name="alert-triangle" [size]="17" /></span>
+        <span class="sum-label">Critical Active</span>
+      </div>
+      <span class="sum-value">{{ summary().critical }}</span>
+    </article>
+
+    <article class="summary-card tone-orange">
+      <div class="sum-head">
+        <span class="sum-icon" aria-hidden="true"><app-icon name="shield-alert" [size]="17" /></span>
+        <span class="sum-label">Open Actions</span>
+      </div>
+      <span class="sum-value">{{ summary().open }}</span>
+    </article>
+
+    <article class="summary-card tone-blue">
+      <div class="sum-head">
+        <span class="sum-icon" aria-hidden="true"><app-icon name="clock" [size]="17" /></span>
+        <span class="sum-label">In Progress</span>
+      </div>
+      <span class="sum-value">{{ summary().inProgress }}</span>
+    </article>
+
+    <article class="summary-card tone-green">
+      <div class="sum-head">
+        <span class="sum-icon" aria-hidden="true"><app-icon name="check-circle" [size]="17" /></span>
+        <span class="sum-label">Resolved Today</span>
+      </div>
+      <span class="sum-value">{{ summary().resolved }}</span>
+    </article>
+  </section>
+
+  <!-- Filters Toolbar -->
+  <section class="toolbar" aria-label="Filter alerts">
+    <div class="severity-chips" role="group" aria-label="Filter by severity">
+      @for (sev of severityOptions; track sev) {
+        <button
+          type="button"
+          class="chip"
+          [class.is-active]="selectedSeverity() === sev"
+          (click)="setSeverity(sev)"
+        >
+          {{ sev === 'all' ? 'All' : sev }}
+        </button>
+      }
+    </div>
+
+    <div class="toolbar-controls">
+      <input
+        type="search"
+        class="control-input search-input"
+        placeholder="Search alerts, ID, owner..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        aria-label="Search alerts"
+      />
+
+      <select
+        class="control-input"
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="selectedStatus.set($event)"
+        aria-label="Filter by status"
+      >
+        <option value="all">All Statuses</option>
+        <option value="open">Open</option>
+        <option value="in-progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+      </select>
+
+      <select
+        class="control-input"
+        [ngModel]="selectedModule()"
+        (ngModelChange)="selectedModule.set($event)"
+        aria-label="Filter by module"
+      >
+        @for (mod of modules; track mod) {
+          <option [value]="mod">{{ mod }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  <!-- Alerts Queue -->
+  <section class="queue-card" aria-label="Alerts and actions queue">
+    @if (filteredAlerts().length === 0) {
+      <div class="empty-state">
+        <p class="empty-title">No alerts match your current filters.</p>
+        <button type="button" class="btn-secondary" (click)="clearFilters()">Reset filters</button>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="alerts-table">
+          <thead>
+            <tr>
+              <th>Alert</th>
+              <th>Severity</th>
+              <th>Module</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th>SLA</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alert of filteredAlerts(); track alert.id) {
+              <tr
+                class="alert-row"
+                [class.is-selected]="selectedAlertId() === alert.id"
+                (click)="openDetail(alert.id)"
+              >
+                <td class="col-alert">
+                  <div class="alert-meta-line">
+                    <span class="alert-id">{{ alert.id }}</span>
+                    <span class="alert-time">{{ alert.timestamp }}</span>
+                  </div>
+                  <div class="alert-title">{{ alert.title }}</div>
+                  <div class="alert-location">{{ alert.location }}</div>
+                </td>
+                <td>
+                  <span class="badge sev-badge" [attr.data-sev]="alert.severity">
+                    <app-icon [name]="severityIcon(alert.severity)" [size]="12" />
+                    <span>{{ alert.severity }}</span>
+                  </span>
+                </td>
+                <td>
+                  <a
+                    class="module-pill"
+                    [routerLink]="alert.moduleRoute"
+                    (click)="$event.stopPropagation()"
+                  >
+                    {{ alert.module }}
+                  </a>
+                </td>
+                <td class="owner-cell">{{ alert.owner }}</td>
+                <td>
+                  <span class="badge status-badge" [attr.data-status]="alert.status">
+                    {{ statusLabel(alert.status) }}
+                  </span>
+                </td>
+                <td class="sla-cell">{{ alert.slaRemaining }}</td>
+                <td class="col-actions" (click)="$event.stopPropagation()">
+                  <div class="row-actions">
+                    @if (alert.status === 'open') {
+                      <button
+                        type="button"
+                        class="btn-sm btn-primary"
+                        (click)="updateStatus(alert.id, 'in-progress')"
+                      >
+                        Start
+                      </button>
+                    } @else if (alert.status === 'in-progress') {
+                      <button
+                        type="button"
+                        class="btn-sm btn-success"
+                        (click)="updateStatus(alert.id, 'resolved')"
+                      >
+                        Resolve
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-sm btn-secondary"
+                        (click)="updateStatus(alert.id, 'open')"
+                      >
+                        Reopen
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn-sm btn-ghost"
+                      (click)="openDetail(alert.id)"
+                      [attr.aria-label]="'View details for ' + alert.id"
+                    >
+                      Details
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <!-- Detail Slide-Over Drawer -->
+  @if (selectedAlert(); as active) {
+    <app-alert-detail-drawer
+      [alert]="active"
+      (close)="closeDetail()"
+      (statusChange)="updateStatus($event.id, $event.status)"
+      (stepToggle)="toggleStep($event.alertId, $event.stepId)"
+      (noteChange)="updateResolutionNote($event.alertId, $event.note)"
+    />
+  }
+</div>

@@ -1,0 +1,81 @@
+<div class="drawer-backdrop" (click)="close.emit()" aria-hidden="true"></div>
+<aside class="detail-drawer" role="dialog" aria-modal="true" [attr.aria-label]="alert().title">
+  <div class="drawer-header">
+    <div>
+      <span class="alert-id">{{ alert().id }}</span>
+      <h2 class="drawer-title">{{ alert().title }}</h2>
+    </div>
+    <button type="button" class="close-btn" (click)="close.emit()" aria-label="Close details">
+      <app-icon name="close" [size]="18" />
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <div class="drawer-badges">
+      <span class="badge sev-badge" [attr.data-sev]="alert().severity">
+        <app-icon [name]="severityIcon(alert().severity)" [size]="12" />
+        <span>{{ alert().severity }}</span>
+      </span>
+      <span class="badge status-badge" [attr.data-status]="alert().status">
+        {{ statusLabel(alert().status) }}
+      </span>
+    </div>
+
+    <p class="drawer-summary">{{ alert().summary }}</p>
+
+    <dl class="meta-grid">
+      <div><dt>Module</dt><dd><a [routerLink]="alert().moduleRoute" class="inline-link">{{ alert().module }}</a></dd></div>
+      <div><dt>Location</dt><dd>{{ alert().location }}</dd></div>
+      <div><dt>Assigned Owner</dt><dd>{{ alert().owner }}</dd></div>
+      <div><dt>SLA Window</dt><dd>{{ alert().slaRemaining }}</dd></div>
+    </dl>
+
+    <section class="drawer-section">
+      <h3>Recommended Action Checklist</h3>
+      <ul class="steps-list">
+        @for (step of alert().actionSteps; track step.id) {
+          <li>
+            <label class="step-label" [class.is-done]="step.completed">
+              <input
+                type="checkbox"
+                [checked]="step.completed"
+                (change)="stepToggle.emit({ alertId: alert().id, stepId: step.id })"
+              />
+              <span>{{ step.label }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="drawer-section">
+      <h3>Resolution Note</h3>
+      <textarea
+        rows="3"
+        class="note-input"
+        placeholder="Record corrective action or observation..."
+        [ngModel]="alert().resolutionNote"
+        (ngModelChange)="noteChange.emit({ alertId: alert().id, note: $event })"
+      ></textarea>
+    </section>
+  </div>
+
+  <div class="drawer-footer">
+    @if (alert().status === 'open') {
+      <button type="button" class="btn-primary" (click)="statusChange.emit({ id: alert().id, status: 'in-progress' })">
+        Start Action
+      </button>
+      <button type="button" class="btn-success" (click)="statusChange.emit({ id: alert().id, status: 'resolved' })">
+        Mark Resolved
+      </button>
+    } @else if (alert().status === 'in-progress') {
+      <button type="button" class="btn-success" (click)="statusChange.emit({ id: alert().id, status: 'resolved' })">
+        Mark Resolved
+      </button>
+    } @else {
+      <button type="button" class="btn-secondary" (click)="statusChange.emit({ id: alert().id, status: 'open' })">
+        Reopen Alert
+      </button>
+    }
+  </div>
+</aside>
