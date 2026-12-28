@@ -1,0 +1,64 @@
+@host = https://localhost:7190
+@accessToken = paste-login-access-token
+@contextToken = paste-context-access-token
+@clientId = paste-client-guid
+@siteId = paste-site-guid
+@userId = paste-user-guid
+
+### 1. Bootstrap login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "sysadmin", "password": "CfsAdmin!ChangeMe2026" }
+
+### 2. Create client
+POST {{host}}/api/clients
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "name": "Demo CFS Client" }
+
+### 3. Create site (SystemAdmin can do this without context)
+POST {{host}}/api/sites
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "clientId": "{{clientId}}", "name": "Mumbai CFS", "code": "MUM" }
+
+### 4. Select client/site context
+POST {{host}}/api/auth/context
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "clientId": "{{clientId}}", "siteId": "{{siteId}}" }
+
+### 5A. Create site-scoped user directly
+POST {{host}}/api/users
+Authorization: Bearer {{contextToken}}
+Content-Type: application/json
+
+{ "userName": "siteadmin1", "password": "ChangeMe!2026Strong", "firstName": "Site", "lastName": "Admin", "email": "siteadmin1@example.com", "mobileNumber": null, "siteId": "{{siteId}}", "role": "SiteAdmin" }
+
+### 5B. Create ClientAdmin directly
+POST {{host}}/api/users
+Authorization: Bearer {{contextToken}}
+Content-Type: application/json
+
+{ "userName": "clientadmin1", "password": "ChangeMe!2026Strong", "firstName": "Client", "lastName": "Admin", "email": "clientadmin1@example.com", "mobileNumber": null, "clientId": "{{clientId}}", "role": "ClientAdmin" }
+
+### 5C. Create SystemAdmin directly (caller must already be SystemAdmin)
+POST {{host}}/api/users
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "userName": "systemadmin2", "password": "ChangeMe!2026Strong", "firstName": "System", "lastName": "Admin", "email": "systemadmin2@example.com", "mobileNumber": null, "role": "SystemAdmin" }
+
+### 6. Assign SiteAdmin role
+POST {{host}}/api/users/{{userId}}/site-roles
+Authorization: Bearer {{contextToken}}
+Content-Type: application/json
+
+{ "siteId": "{{siteId}}", "role": "SiteAdmin" }
+
+### 7. JWKS public signing keys
+GET {{host}}/.well-known/jwks.json

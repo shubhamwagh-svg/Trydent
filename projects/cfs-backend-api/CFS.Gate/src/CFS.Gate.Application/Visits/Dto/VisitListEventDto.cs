@@ -1,0 +1,2 @@
+namespace CFS.Gate.Application.Visits.Dto; 
+public sealed record VisitListEventDto(string SourceEventId,string EventType,string DeviceId,DateTimeOffset CapturedAt,Guid? CreatedByUserId,string DetectedContainerNumber,decimal? DetectedContainerConfidence,string? DetectedContainerSize,string DetectedTruckNumber,decimal? DetectedTruckConfidence,IReadOnlyList<VisitListImageDto> Images,string? GateStatus = null);

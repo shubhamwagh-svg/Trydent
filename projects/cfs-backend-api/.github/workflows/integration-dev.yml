@@ -1,0 +1,98 @@
+name: CFS Integration - DEV CI/CD
+
+on:
+  push:
+    branches: [ development ]
+    paths:
+      - 'CFS.Integration/**'
+      - '.github/workflows/integration-dev.yml'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: cfs-integration-dev
+  cancel-in-progress: false
+
+env:
+  AZURE_CORE_OUTPUT: none
+  ACR_NAME: cfsdevacr
+  ACR_LOGIN_SERVER: cfsdevacr-atg4f8hgf0apg9e4.azurecr.io
+  AKS_RESOURCE_GROUP: rg-cfs-dev
+  AKS_CLUSTER_NAME: aks-cfs-dev
+  K8S_NAMESPACE: cfs
+  IMAGE_REPOSITORY: cfs-integration
+  DEPLOYMENT_NAME: cfs-integration
+  CONTAINER_NAME: cfs-integration
+  WORKER_DEPLOYMENT_NAME: cfs-integration-worker
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    environment: development
+    defaults:
+      run:
+        working-directory: CFS.Integration
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build --no-restore
+
+      - name: Azure login with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name "$ACR_NAME"
+
+      - name: Build image
+        run: docker build --platform linux/amd64 -t "$ACR_LOGIN_SERVER/$IMAGE_REPOSITORY:$GITHUB_SHA" .
+
+      - name: Push image
+        run: docker push "$ACR_LOGIN_SERVER/$IMAGE_REPOSITORY:$GITHUB_SHA"
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v5
+        with:
+          resource-group: ${{ env.AKS_RESOURCE_GROUP }}
+          cluster-name: ${{ env.AKS_CLUSTER_NAME }}
+          admin: 'true'
+
+      - name: Deploy image
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="$ACR_LOGIN_SERVER/$IMAGE_REPOSITORY:$GITHUB_SHA"
+          kubectl set image "deployment/$DEPLOYMENT_NAME" "$CONTAINER_NAME=$IMAGE" -n "$K8S_NAMESPACE"
+          kubectl set image "deployment/$WORKER_DEPLOYMENT_NAME" "$CONTAINER_NAME=$IMAGE" -n "$K8S_NAMESPACE"
+
+          if ! kubectl rollout status "deployment/$DEPLOYMENT_NAME" -n "$K8S_NAMESPACE" --timeout=300s; then
+            kubectl rollout undo "deployment/$DEPLOYMENT_NAME" -n "$K8S_NAMESPACE"
+            kubectl rollout status "deployment/$DEPLOYMENT_NAME" -n "$K8S_NAMESPACE" --timeout=300s || true
+            exit 1
+          fi
+
+          if ! kubectl rollout status "deployment/$WORKER_DEPLOYMENT_NAME" -n "$K8S_NAMESPACE" --timeout=300s; then
+            kubectl rollout undo "deployment/$WORKER_DEPLOYMENT_NAME" -n "$K8S_NAMESPACE"
+            kubectl rollout status "deployment/$WORKER_DEPLOYMENT_NAME" -n "$K8S_NAMESPACE" --timeout=300s || true
+            exit 1
+          fi

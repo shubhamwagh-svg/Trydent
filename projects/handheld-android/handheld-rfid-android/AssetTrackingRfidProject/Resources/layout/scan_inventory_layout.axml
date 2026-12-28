@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0F19"
+    android:padding="16dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Continuous Inventory Scan"
+        android:textSize="18sp"
+        android:textColor="#F9FAFB"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Press the hardware side trigger or the Scan button below to start continuous RFID scanning. Mapped tags can then be associated with warehouse locations."
+        android:textSize="12sp"
+        android:textColor="#9CA3AF"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Scan Button Section -->
+    <Button
+        android:id="@+id/btnScanInventory"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Start Scanning"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:textAllCaps="false"
+        android:background="@drawable/sweet_login_btn_bg"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Count / List Header Section -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#1E293B"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:layout_marginBottom="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Scanned RFID Items"
+            android:textSize="13sp"
+            android:textColor="#0EA5E9"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Count: "
+            android:textSize="13sp"
+            android:textColor="#9CA3AF" />
+
+        <TextView
+            android:id="@+id/tvScannedInventoryAssetCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0"
+            android:textSize="14sp"
+            android:textColor="#0EA5E9"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/lvScannedInventoryAssets"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="12dp"
+        android:background="#0B0F19"
+        android:divider="#334155"
+        android:dividerHeight="1dp" />
+
+    <TextView
+        android:id="@+id/tvScanInventoryStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Awaiting scanning..."
+        android:textSize="13sp"
+        android:textColor="#9CA3AF"
+        android:gravity="center" />
+
+</LinearLayout>

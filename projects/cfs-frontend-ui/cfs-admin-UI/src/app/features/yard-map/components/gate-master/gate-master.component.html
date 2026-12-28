@@ -1,0 +1,218 @@
+<div
+  class="master-outer-card relative w-full rounded-2xl border border-slate-200/90 bg-white p-5 md:p-6 shadow-xs dark:border-slate-800 dark:bg-[#111a2e]">
+
+  <!-- Header -->
+  <div class="mb-6 flex items-center justify-between gap-3">
+    <div>
+      <h2 class="text-2xl font-black tracking-tight text-[#071330] dark:text-white">{{ 'YARD.TAB_GATE_MASTER' |
+        translate }}</h2>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ 'YARD.GATE_MASTER_DESC' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Gates table -->
+  <div
+    class="master-inner-card overflow-visible rounded-2xl border border-slate-200/80 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#111a2e]">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr
+            class="border-b border-slate-200 bg-[#f4f7fb] text-xs font-bold text-slate-800 dark:border-slate-800 dark:bg-[#17233d] dark:text-slate-200">
+            <th scope="col" class="px-6 py-4">{{ 'YARD.GATE_ID' | translate }}</th>
+            <th scope="col" class="px-6 py-4">{{ 'YARD.GATE_NAME' | translate }}</th>
+            <th scope="col" class="px-6 py-4">{{ 'GATE_EVENTS.FILTER_DIRECTION' | translate }}</th>
+            <th scope="col" class="px-6 py-4">{{ 'YARD.LOCATION_LAT_LNG' | translate }}</th>
+            <th scope="col" class="px-6 py-4 text-center">{{ 'COMMON.STATUS' | translate }}</th>
+            <th scope="col" class="px-6 py-4 text-center">{{ 'COMMON.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs dark:divide-slate-800">
+          @for (gate of gates(); track gate.id) {
+          <tr class="cursor-pointer transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+            [class.bg-blue-50/70]="selectedGate()?.id === gate.id"
+            [class.dark:bg-blue-950/30]="selectedGate()?.id === gate.id" (click)="toggleGateCameras(gate)">
+            <td class="px-6 py-4">
+              <button type="button" (click)="$event.stopPropagation(); toggleGateCameras(gate)"
+                [attr.aria-expanded]="selectedGate()?.id === gate.id"
+                class="cursor-pointer font-bold text-blue-600 hover:underline dark:text-blue-400">{{ gate.gateId
+                }}</button>
+            </td>
+            <td class="px-6 py-4 font-semibold text-slate-800 dark:text-slate-200">{{ gate.name }}</td>
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                [class]="gate.direction === 'IN' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'">
+                <span class="material-icons text-sm">{{ gate.direction === 'IN' ? 'login' : 'logout' }}</span>
+                {{ (gate.direction === 'IN' ? 'NAV.GATE_IN' : 'NAV.GATE_OUT') | translate }}
+              </span>
+            </td>
+            <td class="px-6 py-4 font-mono text-[11px] text-slate-600 dark:text-slate-300">{{ gate.lat | number: '1.6-6'
+              }}, {{ gate.lng | number: '1.6-6' }}</td>
+            <td class="px-6 py-4 text-center">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> {{ 'STATUS.ACTIVE' | translate }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-center">
+              <button type="button" (click)="$event.stopPropagation(); onGateClick(gate)"
+                class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-blue-600 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+                <span class="material-icons text-sm text-blue-500">my_location</span>
+                {{ 'INVENTORY.LOCATE_ON_MAP' | translate }}
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="6" class="px-4 py-12 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">
+              {{ (loading() ? 'YARD.LOADING_GATES' : 'YARD.NO_GATES_FOUND') | translate }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Live Gate Cameras & Status History (shown when a Gate In / Gate Out row is clicked) -->
+  @if (selectedGate(); as sg) {
+  <div class="mt-5" data-gm-cameras>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ sg.name }} · Cameras</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Click a camera to see its status history.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" (click)="reloadDevices()" [disabled]="devicesLoading()"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+          <span class="material-icons text-sm" [class.animate-spin]="devicesLoading()">refresh</span>Refresh
+        </button>
+        <button type="button" (click)="closeCameras()" aria-label="Close cameras"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
+          <span class="material-icons text-sm">close</span>
+        </button>
+      </div>
+    </div>
+
+    @if (devicesError() && !filteredDevices().length) {
+    <div
+      class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-6 text-center text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300"
+      role="alert">
+      Could not load the camera status. <button type="button" class="font-bold underline" (click)="reloadDevices()">Try
+        again</button>
+    </div>
+    } @else if (!filteredDevices().length) {
+    <div class="rounded-xl border border-slate-200 px-4 py-8 text-center text-sm text-slate-500 dark:border-slate-800"
+      role="status">
+      {{ devicesLoading() ? 'Loading camera status…' : 'No camera status received for this gate yet.' }}
+    </div>
+    } @else {
+    <div class="grid items-start gap-4" [class]="openCam() ? 'lg:grid-cols-[minmax(0,1fr)_340px]' : ''">
+      <div class="grid gap-4">
+        @for (d of filteredDevices(); track d.deviceId + '|' + d.location) {
+        <section class="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800"
+          [attr.aria-label]="place(d.location) + ' cameras'">
+          <header
+            class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-[#f4f7fb] px-4 py-3 dark:border-slate-800 dark:bg-[#17233d]">
+            <span class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100">
+              <span class="material-icons text-base"
+                [class]="/OUT/i.test(d.location) ? 'text-rose-600' : 'text-emerald-600'">{{ /OUT/i.test(d.location) ?
+                'logout' : 'login' }}</span>{{ place(d.location) }}
+              <span class="font-mono text-[10px] font-semibold text-slate-500">{{ d.deviceId }}</span>
+            </span>
+            <span class="flex items-center gap-2 text-[11px] font-bold">
+              <span
+                class="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{{
+                d.on }} on</span>
+              <span class="rounded-full px-2 py-0.5"
+                [class]="d.off ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'">{{
+                d.off }} off</span>
+              <span class="text-slate-500">of {{ d.total }}</span>
+            </span>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr
+                  class="border-b border-slate-100 text-[11px] font-bold text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                  <th class="px-4 py-2.5">Camera</th>
+                  <th class="px-4 py-2.5">Status</th>
+                  <th class="px-4 py-2.5">Last heartbeat</th>
+                  <th class="px-4 py-2.5">Status since</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                @for (cam of d.cameras; track cam.id) {
+                <tr class="cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40" tabindex="0" role="button"
+                  [class.bg-blue-50]="isCamOpen(d, cam.id)" [attr.aria-label]="'History of ' + cam.name"
+                  (click)="openHistory(d, cam.id)" (keydown.enter)="openHistory(d, cam.id)">
+                  <td class="px-4 py-3">
+                    <div class="font-bold text-slate-900 dark:text-white">{{ cam.name }}</div>
+                    <div class="font-mono text-[10px] text-slate-500">{{ cam.id }}</div>
+                  </td>
+                  <td class="px-4 py-3"><span
+                      class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold"
+                      [class]="camTone(cam.state)" [title]="cam.status"><span class="h-1.5 w-1.5 rounded-full"
+                        [class]="camDot(cam.state)"></span>{{ cam.state === 'Unknown' ? (cam.status || 'Unknown') :
+                      cam.state }}</span></td>
+                  <td class="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300"
+                    [title]="when(cam.lastHeartbeat)">{{ since(cam.lastHeartbeat) }}</td>
+                  <td class="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300"
+                    [title]="when(cam.lastChange)">{{ since(cam.lastChange) }}</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="border-t border-slate-100 px-4 py-2 text-[10px] text-slate-500 dark:border-slate-800">Reported {{
+            when(d.at) }}</div>
+        </section>
+        }
+      </div>
+
+      @if (openCam(); as o) {
+      <aside
+        class="overflow-hidden rounded-2xl border border-slate-200 bg-white lg:sticky lg:top-20 dark:border-slate-800 dark:bg-[#111a2e]"
+        aria-label="Camera history">
+        <header
+          class="flex items-start justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+          <div>
+            <h3 class="flex items-center gap-1.5 text-sm font-bold text-[#0f2851] dark:text-white"><span
+                class="material-icons-outlined text-[18px] text-slate-400">history</span>Logs · {{ o.name }}</h3>
+            <p class="mt-0.5 text-[11px] text-slate-500">{{ place(o.location) }} · <span class="font-mono">{{ o.deviceId
+                }}</span></p>
+          </div>
+          <button type="button" (click)="closeHistory()"
+            class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            aria-label="Close history"><span class="material-icons text-lg">close</span></button>
+        </header>
+        <ol class="relative mx-4 my-4 ml-6 flex flex-col gap-4 border-l border-slate-200 pl-5 dark:border-slate-700">
+          @for (h of history(); track h.at; let i = $index) {
+          <li class="relative text-xs" [attr.data-state]="h.state">
+            <span class="absolute top-0.5 -left-[27px] h-3 w-3 rounded-full ring-4 ring-white dark:ring-[#111a2e]"
+              [class]="camDot(h.state)"></span>
+            <p class="font-bold text-slate-800 dark:text-slate-100"><span class="log-state">{{ h.state === 'Unknown' ?
+                (h.status || 'Unknown') : h.state }}</span>@if (i === 0) {<span
+                class="ml-1.5 font-normal text-slate-400">now</span>}</p>
+            <p class="log-time text-slate-500 dark:text-slate-400">{{ when(h.at) }}</p>
+            <p class="text-[11px] text-slate-400">{{ i === 0 ? 'For ' : 'Lasted ' }}{{ lasted(i) }} · {{ h.on }} of {{
+              h.total }} cameras on at the gate</p>
+          </li>
+          } @empty {
+          <li class="text-xs text-slate-400">{{ historyLoading() ? 'Loading history…' : 'No records yet.' }}</li>
+          }
+        </ol>
+        <div
+          class="flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-2.5 text-xs dark:border-slate-800">
+          <span class="text-slate-500" role="status">{{ historyLoading() ? 'Loading history…' : historyError() ? 'Could
+            not load older records.' : historyDone() ? 'No older records.' : '' }}</span>
+          @if (!historyDone() && !historyLoading()) {
+          <button type="button" (click)="loadOlder()" class="font-bold text-brand hover:underline">Load older</button>
+          }
+        </div>
+      </aside>
+      }
+    </div>
+    }
+  </div>
+  }
+</div>

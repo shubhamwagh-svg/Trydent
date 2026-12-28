@@ -1,0 +1,133 @@
+name: CFS Alerts - DEV CI/CD
+on:
+  push:
+    branches: [development]
+    paths: ['CFS.Alerts/**', '.github/workflows/alerts-dev.yml']
+  pull_request:
+    branches: [development]
+    paths: ['CFS.Alerts/**', '.github/workflows/alerts-dev.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ACR_NAME: cfsdevacr
+  ACR_LOGIN_SERVER: cfsdevacr-atg4f8hgf0apg9e4.azurecr.io
+  IMAGE_REPOSITORY: cfs-alerts
+  AKS_RESOURCE_GROUP: rg-cfs-dev
+  AKS_CLUSTER_NAME: aks-cfs-dev
+  K8S_NAMESPACE: cfs
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify no private PEM keys
+        working-directory: CFS.Alerts
+        shell: pwsh
+        run: ./scripts/Verify-NoPrivateKeys.ps1
+      - name: Check sanitized settings and initial rollout strategy
+        working-directory: CFS.Alerts
+        run: |
+          set -euo pipefail
+          for f in src/CFS.Alerts.Api/appsettings*.json; do
+            jq -e '((.ConnectionStrings // {}) | length == 0) and
+              ((.Notifications.Email.Password // "") == "") and
+              ((.Notifications.Sms.ApiKey // "") == "") and
+              ((.Azure.SignalR.ConnectionString // "") == "")' "$f" >/dev/null
+          done
+          grep -Eq 'type: +Recreate' k8s/alerts-deployment.yaml
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Restore, build and test
+        working-directory: CFS.Alerts
+        run: |
+          dotnet restore CFS.Alerts.sln
+          dotnet build CFS.Alerts.sln -c Release --no-restore
+          dotnet test tests/CFS.Alerts.Test/CFS.Alerts.Test.csproj -c Release --no-build
+      - name: Check Docker build on pull requests
+        if: github.event_name == 'pull_request'
+        run: docker build --platform linux/amd64 CFS.Alerts
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    environment: development
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: cfs-alerts-dev
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # Mirrors the existing Gate/YardOps dev cluster credentials.
+      - uses: azure/aks-set-context@v5
+        with:
+          resource-group: ${{ env.AKS_RESOURCE_GROUP }}
+          cluster-name: ${{ env.AKS_CLUSTER_NAME }}
+          admin: 'true'
+      - name: Validate prerequisites and render the exact image
+        working-directory: CFS.Alerts/k8s
+        run: |
+          set -euo pipefail
+          kubectl -n "$K8S_NAMESPACE" get secret cfs-alerts-secrets -o json |
+            jq -e '.data | [.ConnectionStrings__Alerts,.ConnectionStrings__Gate,.ConnectionStrings__Admin,.ConnectionStrings__YardOps] | all(. != null and . != "")' >/dev/null
+          kubectl -n "$K8S_NAMESPACE" get secret cfs-alerts-jwt-public -o json |
+            jq -e '.data["cfs-admin-rsa-1-public.pem"] | length > 0' >/dev/null
+          kubectl -n "$K8S_NAMESPACE" get gateway cfs-private-gateway
+          image="$ACR_LOGIN_SERVER/$IMAGE_REPOSITORY:$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          sed -E "s|^([ ]*)image: .*|\1image: $image|" alerts-deployment.yaml > "$RUNNER_TEMP/rendered.yaml"
+          grep -Fq "image: $image" "$RUNNER_TEMP/rendered.yaml"
+          kubectl -n cfs apply --dry-run=server -f alerts-configmap.yaml -f "$RUNNER_TEMP/rendered.yaml" -f alerts-route.yaml
+      - name: Build and push
+        run: |
+          set -euo pipefail
+          az acr login --name "$ACR_NAME"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGE" CFS.Alerts
+          docker push "$IMAGE"
+      - name: Create or update Alerts
+        working-directory: CFS.Alerts/k8s
+        run: |
+          set -euo pipefail
+          previous=$(kubectl -n cfs get deploy cfs-alerts --ignore-not-found -o jsonpath='{.status.availableReplicas}')
+          kubectl -n cfs apply -f alerts-configmap.yaml -f "$RUNNER_TEMP/rendered.yaml"
+          if ! kubectl -n cfs rollout status deployment/cfs-alerts --timeout=5m; then
+            kubectl -n cfs get pods -l app=cfs-alerts -o wide || true
+            if [[ "${previous:-0}" -gt 0 ]]; then
+              kubectl -n cfs rollout undo deployment/cfs-alerts
+              kubectl -n cfs rollout status deployment/cfs-alerts --timeout=5m
+            fi
+            exit 1
+          fi
+          kubectl -n cfs port-forward svc/cfs-alerts 18080:80 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:18080/health/ready
+          curl -fsS http://127.0.0.1:18080/swagger/v1/swagger.json > "$RUNNER_TEMP/alerts.json"
+          jq -e '.paths["/api/alerts"].get and .paths["/api/alerts/hub/negotiate"].post' "$RUNNER_TEMP/alerts.json"
+          kubectl -n cfs apply -f alerts-route.yaml
+          for i in {1..30}; do
+            if kubectl -n cfs get httproute cfs-alerts-route -o json | jq -e '
+              .metadata.generation as $g | any(.status.parents[]?;
+              .parentRef.name == "cfs-private-gateway" and
+              ([.conditions[]? | select(.observedGeneration == $g and .status == "True") | .type] | contains(["Accepted","ResolvedRefs"])))' >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          kubectl -n cfs describe httproute cfs-alerts-route
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alerts-openapi
+          path: ${{ runner.temp }}/alerts.json

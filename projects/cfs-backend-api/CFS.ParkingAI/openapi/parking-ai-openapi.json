@@ -1,0 +1,3096 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CFS SmartYard Parking Decision Service",
+    "description": "Explainable parking, equipment-selection and cascading decision engine for CFS operations. Authoritative inventory remains owned by CFS.YardOps.",
+    "version": "3.1.2"
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Liveness",
+        "operationId": "liveness_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Readiness",
+        "operationId": "readiness_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Readiness",
+        "operationId": "readiness_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/planning/locations/recommend": {
+      "post": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Recommend Parking Location",
+        "operationId": "recommend_parking_location_api_v2_planning_locations_recommend_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/planning/containers/pick": {
+      "post": {
+        "tags": [
+          "Execution"
+        ],
+        "summary": "Plan Container Pick",
+        "operationId": "plan_container_pick_api_v2_planning_containers_pick_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/planning/decide": {
+      "post": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Unified Container Move Planner",
+        "description": "Unified AI Container Movement & Parking Decision Endpoint:\n\n- If source_location is 'GATE' (or GATE-IN):\n  Executes BEST PARKING SPOT allocation logic from Gate-In:\n  Validates continuous support, structural tier rules, 40FT logical stack pairing,\n  companion 20FT side-fill prioritization on Tier 1, and assigns the best Reach Stacker.\n  Location format: {Bay}-{Stack}-{Row}-{Tier} where Tier is 'G', '1', '2', '3'.\n\n- If source_location is NOT 'GATE' (e.g. 'B-21-F-G' or yard slot):\n  Executes OUTBOUND RETRIEVAL & CASCADING UNSTACKING logic:\n  Checks for blocking containers on upper tiers, provides step-by-step unstacking moves,\n  and calculates optimal buffer slots restricted strictly to the same block.",
+        "operationId": "unified_container_move_planner_api_v2_planning_decide_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnifiedContainerMoveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedContainerMoveResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/planning/plan": {
+      "post": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Unified Container Move Planner",
+        "description": "Unified AI Container Movement & Parking Decision Endpoint:\n\n- If source_location is 'GATE' (or GATE-IN):\n  Executes BEST PARKING SPOT allocation logic from Gate-In:\n  Validates continuous support, structural tier rules, 40FT logical stack pairing,\n  companion 20FT side-fill prioritization on Tier 1, and assigns the best Reach Stacker.\n  Location format: {Bay}-{Stack}-{Row}-{Tier} where Tier is 'G', '1', '2', '3'.\n\n- If source_location is NOT 'GATE' (e.g. 'B-21-F-G' or yard slot):\n  Executes OUTBOUND RETRIEVAL & CASCADING UNSTACKING logic:\n  Checks for blocking containers on upper tiers, provides step-by-step unstacking moves,\n  and calculates optimal buffer slots restricted strictly to the same block.",
+        "operationId": "unified_container_move_planner_api_v2_planning_plan_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnifiedContainerMoveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedContainerMoveResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/planning/container-move": {
+      "post": {
+        "tags": [
+          "Planning"
+        ],
+        "summary": "Unified Container Move Planner",
+        "description": "Unified AI Container Movement & Parking Decision Endpoint:\n\n- If source_location is 'GATE' (or GATE-IN):\n  Executes BEST PARKING SPOT allocation logic from Gate-In:\n  Validates continuous support, structural tier rules, 40FT logical stack pairing,\n  companion 20FT side-fill prioritization on Tier 1, and assigns the best Reach Stacker.\n  Location format: {Bay}-{Stack}-{Row}-{Tier} where Tier is 'G', '1', '2', '3'.\n\n- If source_location is NOT 'GATE' (e.g. 'B-21-F-G' or yard slot):\n  Executes OUTBOUND RETRIEVAL & CASCADING UNSTACKING logic:\n  Checks for blocking containers on upper tiers, provides step-by-step unstacking moves,\n  and calculates optimal buffer slots restricted strictly to the same block.",
+        "operationId": "unified_container_move_planner_api_v2_planning_container_move_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnifiedContainerMoveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedContainerMoveResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/planning/scenarios/analyze": {
+      "post": {
+        "tags": [
+          "Scenarios"
+        ],
+        "summary": "Analyze Operational Scenario",
+        "operationId": "analyze_operational_scenario_api_v2_planning_scenarios_analyze_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/planning/yard/status": {
+      "get": {
+        "tags": [
+          "Yard"
+        ],
+        "summary": "Get Yard Status",
+        "operationId": "get_yard_status_api_v2_planning_yard_status_get",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/planning/yard/spots": {
+      "get": {
+        "tags": [
+          "Yard"
+        ],
+        "summary": "Get Yard Spots Geojson",
+        "operationId": "get_yard_spots_geojson_api_v2_planning_yard_spots_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 1,
+              "default": 1500,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/yard/gate-in": {
+      "get": {
+        "tags": [
+          "Yard"
+        ],
+        "summary": "Get Gate In Survey",
+        "operationId": "get_gate_in_survey_api_v2_yard_gate_in_get",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/equipment/stackers": {
+      "get": {
+        "tags": [
+          "Equipment"
+        ],
+        "summary": "Get Equipment Stackers",
+        "operationId": "get_equipment_stackers_api_v2_equipment_stackers_get",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Equipment"
+        ],
+        "summary": "Create Equipment Stacker",
+        "operationId": "create_equipment_stacker_api_v2_equipment_stackers_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StackerCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "405": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/equipment/stackers/{equipment_id}": {
+      "get": {
+        "tags": [
+          "Equipment"
+        ],
+        "summary": "Get Equipment Stacker By Id",
+        "operationId": "get_equipment_stacker_by_id_api_v2_equipment_stackers__equipment_id__get",
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Equipment Id"
+            }
+          },
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReachStacker"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/equipment/stackers/{equipment_id}/telemetry": {
+      "put": {
+        "tags": [
+          "Equipment"
+        ],
+        "summary": "Update Stacker Telemetry",
+        "operationId": "update_stacker_telemetry_api_v2_equipment_stackers__equipment_id__telemetry_put",
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Equipment Id"
+            }
+          },
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StackerTelemetryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "405": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/equipment/stackers/{equipment_id}/status": {
+      "put": {
+        "tags": [
+          "Equipment"
+        ],
+        "summary": "Update Stacker Status",
+        "operationId": "update_stacker_status_api_v2_equipment_stackers__equipment_id__status_put",
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Equipment Id"
+            }
+          },
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StackerStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "405": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/integration/config": {
+      "get": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Get Integration Config",
+        "operationId": "get_integration_config_api_v2_integration_config_get",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/integration/sync/all": {
+      "post": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Sync All External Data",
+        "operationId": "sync_all_external_data_api_v2_integration_sync_all_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/integration/sync/gate-visits": {
+      "post": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Sync Live Gate Visits",
+        "operationId": "sync_live_gate_visits_api_v2_integration_sync_gate_visits_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/integration/containers/{container_number}/gate-visit": {
+      "get": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Get Container Gate Visit Info",
+        "operationId": "get_container_gate_visit_info_api_v2_integration_containers__container_number__gate_visit_get",
+        "parameters": [
+          {
+            "name": "container_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Container Number"
+            }
+          },
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/integration/sync/drop-locations": {
+      "post": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Sync Live Drop Locations",
+        "operationId": "sync_live_drop_locations_api_v2_integration_sync_drop_locations_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v2/integration/sync/parking-spots": {
+      "post": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Sync Live Parking Spots",
+        "operationId": "sync_live_parking_spots_api_v2_integration_sync_parking_spots_post",
+        "parameters": [
+          {
+            "name": "X-Client-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Client-Id"
+            }
+          },
+          {
+            "name": "X-Site-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Site-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ServiceKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CandidateScoreBreakdown": {
+        "properties": {
+          "travel_cost": {
+            "type": "number",
+            "title": "Travel Cost",
+            "description": "Normalized travel / distance cost [0,1]"
+          },
+          "rehandle_cost": {
+            "type": "number",
+            "title": "Rehandle Cost",
+            "description": "Risk of future unstacking / blocking [0,1]"
+          },
+          "departure_cost": {
+            "type": "number",
+            "title": "Departure Cost",
+            "description": "Outbound transit accessibility [0,1]"
+          },
+          "congestion_cost": {
+            "type": "number",
+            "title": "Congestion Cost",
+            "description": "Current traffic density in block [0,1]"
+          },
+          "fragmentation_cost": {
+            "type": "number",
+            "title": "Fragmentation Cost",
+            "description": "Penalty for splitting 40FT contiguous twin slots [0,1]"
+          },
+          "energy_cost": {
+            "type": "number",
+            "title": "Energy Cost",
+            "description": "Lifting & machine energy [0,1]"
+          },
+          "total_cost": {
+            "type": "number",
+            "title": "Total Cost",
+            "description": "Weighted total score (lower is better, 0-100)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "travel_cost",
+          "rehandle_cost",
+          "departure_cost",
+          "congestion_cost",
+          "fragmentation_cost",
+          "energy_cost",
+          "total_cost"
+        ],
+        "title": "CandidateScoreBreakdown"
+      },
+      "CargoType": {
+        "type": "string",
+        "enum": [
+          "DRY",
+          "REEFER",
+          "HAZMAT",
+          "OOG",
+          "EMPTY"
+        ],
+        "title": "CargoType"
+      },
+      "CascadingStep": {
+        "properties": {
+          "step_number": {
+            "type": "integer",
+            "title": "Step Number"
+          },
+          "buffer_recommendation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffer Recommendation Id"
+          },
+          "blocker_container_number": {
+            "type": "string",
+            "title": "Blocker Container Number"
+          },
+          "blocker_size": {
+            "type": "integer",
+            "title": "Blocker Size"
+          },
+          "blocker_weight_kg": {
+            "type": "number",
+            "title": "Blocker Weight Kg"
+          },
+          "current_location": {
+            "type": "string",
+            "title": "Current Location"
+          },
+          "current_tier": {
+            "type": "integer",
+            "title": "Current Tier"
+          },
+          "current_coordinates": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coordinate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommended_buffer_slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Buffer Slot"
+          },
+          "buffer_coordinates": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coordinate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggested_buffer_slots": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationCandidate"
+            },
+            "type": "array",
+            "title": "Suggested Buffer Slots"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step_number",
+          "blocker_container_number",
+          "blocker_size",
+          "blocker_weight_kg",
+          "current_location",
+          "current_tier",
+          "instruction"
+        ],
+        "title": "CascadingStep"
+      },
+      "ContainerPlacement": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "container_number": {
+            "type": "string",
+            "title": "Container Number"
+          },
+          "size": {
+            "$ref": "#/components/schemas/ContainerSize"
+          },
+          "bay": {
+            "type": "string",
+            "title": "Bay"
+          },
+          "logical_stack": {
+            "type": "integer",
+            "title": "Logical Stack"
+          },
+          "row_code": {
+            "type": "string",
+            "title": "Row Code"
+          },
+          "tier": {
+            "type": "integer",
+            "title": "Tier"
+          },
+          "parking_location": {
+            "type": "string",
+            "title": "Parking Location"
+          },
+          "weight_kg": {
+            "type": "number",
+            "title": "Weight Kg",
+            "default": 15000.0
+          },
+          "cargo_type": {
+            "$ref": "#/components/schemas/CargoType",
+            "default": "DRY"
+          },
+          "weight_verified": {
+            "type": "boolean",
+            "title": "Weight Verified",
+            "default": false
+          },
+          "cargo_verified": {
+            "type": "boolean",
+            "title": "Cargo Verified",
+            "default": false
+          },
+          "hold_verified": {
+            "type": "boolean",
+            "title": "Hold Verified",
+            "default": false
+          },
+          "hold_type": {
+            "$ref": "#/components/schemas/HoldType",
+            "default": "NONE"
+          },
+          "etd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etd"
+          },
+          "center_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Coordinate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "placed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Placed At"
+          },
+          "removed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed At"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/PlacementCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          }
+        },
+        "type": "object",
+        "required": [
+          "container_number",
+          "size",
+          "bay",
+          "logical_stack",
+          "row_code",
+          "tier",
+          "parking_location"
+        ],
+        "title": "ContainerPlacement"
+      },
+      "ContainerSize": {
+        "type": "integer",
+        "enum": [
+          20,
+          40,
+          45
+        ],
+        "title": "ContainerSize"
+      },
+      "Coordinate": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "Coordinate"
+      },
+      "EquipmentStatus": {
+        "type": "string",
+        "enum": [
+          "FREE",
+          "BUSY",
+          "MAINTENANCE",
+          "OFFLINE"
+        ],
+        "title": "EquipmentStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HoldType": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "CUSTOMS",
+          "REGULATORY",
+          "SECURITY",
+          "SYSTEM"
+        ],
+        "title": "HoldType"
+      },
+      "PickRequest": {
+        "properties": {
+          "container_number": {
+            "type": "string",
+            "title": "Container Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "container_number"
+        ],
+        "title": "PickRequest"
+      },
+      "PickResult": {
+        "properties": {
+          "cascade_plan_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cascade Plan Id"
+          },
+          "plan_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Expires At"
+          },
+          "container_number": {
+            "type": "string",
+            "title": "Container Number"
+          },
+          "parking_location": {
+            "type": "string",
+            "title": "Parking Location"
+          },
+          "size": {
+            "$ref": "#/components/schemas/ContainerSize"
+          },
+          "tier": {
+            "type": "integer",
+            "title": "Tier"
+          },
+          "tier_code": {
+            "type": "string",
+            "title": "Tier Code",
+            "default": "G"
+          },
+          "physical_spot_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Physical Spot Ids"
+          },
+          "is_blocked": {
+            "type": "boolean",
+            "title": "Is Blocked"
+          },
+          "can_pick_immediately": {
+            "type": "boolean",
+            "title": "Can Pick Immediately",
+            "default": true
+          },
+          "total_blockers": {
+            "type": "integer",
+            "title": "Total Blockers",
+            "default": 0
+          },
+          "blocking_containers": {
+            "items": {
+              "$ref": "#/components/schemas/ContainerPlacement"
+            },
+            "type": "array",
+            "title": "Blocking Containers"
+          },
+          "cascade_moves_required": {
+            "type": "integer",
+            "title": "Cascade Moves Required",
+            "default": 0
+          },
+          "cascading_steps": {
+            "items": {
+              "$ref": "#/components/schemas/CascadingStep"
+            },
+            "type": "array",
+            "title": "Cascading Steps"
+          },
+          "instructions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Instructions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "container_number",
+          "parking_location",
+          "size",
+          "tier",
+          "physical_spot_ids",
+          "is_blocked"
+        ],
+        "title": "PickResult"
+      },
+      "PlacementCell": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "placement_id": {
+            "type": "string",
+            "title": "Placement Id"
+          },
+          "parking_spot_id": {
+            "type": "string",
+            "title": "Parking Spot Id"
+          },
+          "tier": {
+            "type": "integer",
+            "title": "Tier"
+          },
+          "occupied_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occupied At"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "placement_id",
+          "parking_spot_id",
+          "tier"
+        ],
+        "title": "PlacementCell"
+      },
+      "ReachStacker": {
+        "properties": {
+          "equipment_id": {
+            "type": "string",
+            "title": "Equipment Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EquipmentStatus",
+            "default": "FREE"
+          },
+          "spreader_capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/ContainerSize"
+            },
+            "type": "array",
+            "title": "Spreader Capabilities"
+          },
+          "current_spreader_mode": {
+            "$ref": "#/components/schemas/ContainerSize",
+            "default": 20
+          },
+          "current_coordinate": {
+            "$ref": "#/components/schemas/Coordinate"
+          },
+          "assigned_bay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Bay"
+          },
+          "fuel_percent": {
+            "type": "number",
+            "title": "Fuel Percent",
+            "default": 85.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "equipment_id",
+          "name"
+        ],
+        "title": "ReachStacker"
+      },
+      "RecommendRequest": {
+        "properties": {
+          "container_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 4,
+            "title": "Container Number"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size",
+            "description": "20, 40 or 45. If omitted, resolve from Gate data."
+          },
+          "cargo_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CargoType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "is_reefer": {
+            "type": "boolean",
+            "title": "Is Reefer",
+            "default": false
+          },
+          "requires_power": {
+            "type": "boolean",
+            "title": "Requires Power",
+            "default": false
+          },
+          "imo_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imo Class"
+          },
+          "hold_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "etd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etd"
+          },
+          "line_operator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Operator"
+          },
+          "is_oog": {
+            "type": "boolean",
+            "title": "Is Oog",
+            "default": false
+          },
+          "task_purpose": {
+            "type": "string",
+            "title": "Task Purpose",
+            "default": "PARK"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Coordinate"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 3
+          },
+          "target_bay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Bay"
+          }
+        },
+        "type": "object",
+        "required": [
+          "container_number"
+        ],
+        "title": "RecommendRequest"
+      },
+      "RecommendResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "recommendation_id": {
+            "type": "string",
+            "title": "Recommendation Id"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "container_number": {
+            "type": "string",
+            "title": "Container Number"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "recommended_slot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationCandidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nearest_slot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationCandidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "ai_rationale": {
+            "type": "string",
+            "title": "Ai Rationale"
+          },
+          "data_sources": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Data Sources"
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp Utc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "recommendation_id",
+          "expires_at",
+          "container_number",
+          "size",
+          "ai_rationale"
+        ],
+        "title": "RecommendResponse"
+      },
+      "RecommendationCandidate": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "title": "Candidate Id"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank",
+            "default": 0
+          },
+          "ai_score": {
+            "type": "number",
+            "title": "Ai Score",
+            "description": "Human-facing efficiency score 0-100; higher is better",
+            "default": 0.0
+          },
+          "parking_location": {
+            "type": "string",
+            "title": "Parking Location"
+          },
+          "tier": {
+            "type": "integer",
+            "title": "Tier"
+          },
+          "tier_code": {
+            "type": "string",
+            "title": "Tier Code",
+            "default": "G"
+          },
+          "logical_stack": {
+            "type": "integer",
+            "title": "Logical Stack"
+          },
+          "bay": {
+            "type": "string",
+            "title": "Bay"
+          },
+          "row_code": {
+            "type": "string",
+            "title": "Row Code"
+          },
+          "physical_spot_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Physical Spot Names"
+          },
+          "physical_spot_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Physical Spot Ids"
+          },
+          "center_coord": {
+            "$ref": "#/components/schemas/Coordinate"
+          },
+          "distance_meters": {
+            "type": "number",
+            "title": "Distance Meters"
+          },
+          "score": {
+            "$ref": "#/components/schemas/CandidateScoreBreakdown"
+          },
+          "hard_checks": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Hard Checks"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "is_nearest": {
+            "type": "boolean",
+            "title": "Is Nearest",
+            "default": false
+          },
+          "is_recommended": {
+            "type": "boolean",
+            "title": "Is Recommended",
+            "default": false
+          },
+          "assigned_stacker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReachStacker"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stacker_distance_meters": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stacker Distance Meters"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parking_location",
+          "tier",
+          "logical_stack",
+          "bay",
+          "row_code",
+          "physical_spot_names",
+          "physical_spot_ids",
+          "center_coord",
+          "distance_meters",
+          "score",
+          "explanation"
+        ],
+        "title": "RecommendationCandidate"
+      },
+      "ScenarioRequest": {
+        "properties": {
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioType",
+            "default": "GATE_IN_ARRIVAL"
+          },
+          "container_number": {
+            "type": "string",
+            "title": "Container Number"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "cargo_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CargoType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "hold_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "etd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etd"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Coordinate"
+          },
+          "target_bay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Bay"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "container_number"
+        ],
+        "title": "ScenarioRequest"
+      },
+      "ScenarioType": {
+        "type": "string",
+        "enum": [
+          "GATE_IN_ARRIVAL",
+          "GATE_OUT_RETRIEVAL",
+          "HOUSEKEEPING_DEFRAG",
+          "CUSTOMS_EXAMINATION",
+          "REEFER_STORAGE",
+          "HAZMAT_STORAGE"
+        ],
+        "title": "ScenarioType"
+      },
+      "StackerCreateRequest": {
+        "properties": {
+          "equipment_id": {
+            "type": "string",
+            "title": "Equipment Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EquipmentStatus",
+            "default": "FREE"
+          },
+          "current_spreader_mode": {
+            "$ref": "#/components/schemas/ContainerSize",
+            "default": 20
+          },
+          "current_coordinate": {
+            "$ref": "#/components/schemas/Coordinate"
+          },
+          "assigned_bay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Bay"
+          },
+          "fuel_percent": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Fuel Percent",
+            "default": 100
+          }
+        },
+        "type": "object",
+        "required": [
+          "equipment_id",
+          "name",
+          "current_coordinate"
+        ],
+        "title": "StackerCreateRequest"
+      },
+      "StackerStatusRequest": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/EquipmentStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "StackerStatusRequest"
+      },
+      "StackerTelemetryRequest": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "spreader_mode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spreader Mode"
+          },
+          "fuel_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "StackerTelemetryRequest"
+      },
+      "UnifiedContainerMoveRequest": {
+        "properties": {
+          "container_number": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 3,
+            "title": "Container Number",
+            "description": "Container number, e.g. MSCU9876543"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size",
+            "description": "20 or 40 (FT)",
+            "default": 20
+          },
+          "source_location": {
+            "type": "string",
+            "title": "Source Location",
+            "description": "'GATE' for inbound allocation; or current slot e.g. 'B-21-F-G' for pick/cascading",
+            "default": "GATE"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 60000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg",
+            "default": 16000.0
+          },
+          "cargo_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CargoType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "DRY"
+          },
+          "is_reefer": {
+            "type": "boolean",
+            "title": "Is Reefer",
+            "default": false
+          },
+          "requires_power": {
+            "type": "boolean",
+            "title": "Requires Power",
+            "default": false
+          },
+          "hold_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "NONE"
+          },
+          "etd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etd"
+          },
+          "target_bay": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Bay",
+            "description": "Optional target Bay filter, e.g. 'B'"
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "container_number"
+        ],
+        "title": "UnifiedContainerMoveRequest"
+      },
+      "UnifiedContainerMoveResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "description": "'ALLOCATION' when source_location is GATE; 'CASCADING_PICK' when source is a yard slot"
+          },
+          "source_location": {
+            "type": "string",
+            "title": "Source Location"
+          },
+          "container_number": {
+            "type": "string",
+            "title": "Container Number"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "tier_scheme": {
+            "type": "string",
+            "title": "Tier Scheme",
+            "default": "G-1-2-3 (G=Ground, 1=Tier 1, 2=Tier 2, 3=Tier 3)"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "default": "SUCCESS"
+          },
+          "recommendation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation Id"
+          },
+          "recommended_slot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationCandidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nearest_slot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationCandidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "target_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Location"
+          },
+          "target_tier": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Tier"
+          },
+          "target_tier_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Tier Code"
+          },
+          "can_pick_immediately": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Can Pick Immediately"
+          },
+          "total_blockers": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Blockers"
+          },
+          "cascading_steps": {
+            "items": {
+              "$ref": "#/components/schemas/CascadingStep"
+            },
+            "type": "array",
+            "title": "Cascading Steps"
+          },
+          "direct_pick_stacker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReachStacker"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assigned_stacker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReachStacker"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_rationale": {
+            "type": "string",
+            "title": "Ai Rationale"
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp Utc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "source_location",
+          "container_number",
+          "size",
+          "ai_rationale"
+        ],
+        "title": "UnifiedContainerMoveResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "CFS.Admin RS256 access token"
+      },
+      "ServiceKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Service-Key",
+        "description": "Trusted backend-only YardOps service key; also send X-Client-Id and X-Site-Id"
+      }
+    }
+  }
+}

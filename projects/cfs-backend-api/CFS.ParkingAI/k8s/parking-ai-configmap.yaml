@@ -1,0 +1,64 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cfs-parking-ai-config
+  namespace: cfs
+data:
+  APP_ENVIRONMENT: "Production"
+  PORT: "8088"
+  ENABLE_DOCS: "false"
+  LOG_LEVEL: "INFO"
+
+  CFS_DB_PORT: "5432"
+  CFS_DB_NAME: "cfs_yardops"
+  CFS_DB_SSLMODE: "require"
+  CFS_PERSISTENCE_ENABLED: "false"
+  CFS_AUTO_MIGRATE: "false"
+  CFS_DB_POOL_MIN: "1"
+  CFS_DB_POOL_MAX: "8"
+
+  # Surveyed parking geometry is read from the existing cfs_yardops parking_spots table.
+  PARKING_DB_PORT: "5432"
+  PARKING_DB_NAME: "cfs_yardops"
+  PARKING_DB_SSLMODE: "require"
+
+  # Set true when a read-only Gate DB account is configured in the Secret.
+  GATE_DB_ENABLED: "true"
+  GATE_DB_PORT: "5432"
+  GATE_DB_NAME: "cfs_gate"
+  GATE_DB_SSLMODE: "require"
+  GATE_DB_POOL_MIN: "1"
+  GATE_DB_POOL_MAX: "6"
+
+  # Direct read-only DB adapters are the production default. Enable API sync only
+  # during a controlled transition if a source view is not yet available.
+  SMARTYARD_API_SYNC_ENABLED: "true"
+  SMARTYARD_LOGIN_API: "https://api.smartyard.prosperinfotech.com/admin/api/auth/login"
+  SMARTYARD_DROP_LOCATIONS_API: "https://api.smartyard.prosperinfotech.com/yardops/api/tasks/drop-locations"
+  SMARTYARD_PARKING_SPOTS_API: "https://api.smartyard.prosperinfotech.com/yardops/api/parking-spots"
+  SMARTYARD_GATE_VISITS_API: "https://api.smartyard.prosperinfotech.com/gate/api/v1/gate/visits"
+  SMARTYARD_GATE_PAGE_SIZE: "200"
+  SMARTYARD_GATE_MAX_PAGES: "50"
+
+  AUTH_ENABLED: "true"
+  JWT_AUTH_ENABLED: "true"
+  JWT_ISSUER: "CFS.Admin"
+  JWT_AUDIENCE: "cfs-api"
+  JWT_ALGORITHM: "RS256"
+  JWT_PUBLIC_KEY_PATH: "/mnt/jwt/public.pem"
+  JWT_MANAGE_PERMISSION: "site.manage"
+  SERVICE_API_KEY_ENABLED: "true"
+  CORS_ALLOWED_ORIGINS: "https://smartyard.prosperinfotech.com"
+
+  STATE_REFRESH_SECONDS: "30"
+  STATE_STALE_AFTER_SECONDS: "600"
+  STACKER_TELEMETRY_MAX_AGE_SECONDS: "120"
+  RESERVATION_TTL_MINUTES: "15"
+  RECOMMENDATION_TTL_MINUTES: "10"
+  REQUIRE_CONTAINER_WEIGHT: "true"
+  REQUIRE_CARGO_CLASSIFICATION: "true"
+  REQUIRE_HOLD_STATUS: "true"
+  REQUIRE_PARKING_POLICY: "false"
+  REQUIRE_RESERVATION_IDEMPOTENCY_KEY: "true"
+  ALLOW_CSV_FALLBACK: "true"
+  ALLOW_SEED_INVENTORY: "false"

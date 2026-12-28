@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+appsettings.Local.json
+local.settings.json
+**/local.settings.json
+
+# CFS.Gate must never contain CFS.Admin private signing keys.
+**/*private*.pem
+**/private*.pem

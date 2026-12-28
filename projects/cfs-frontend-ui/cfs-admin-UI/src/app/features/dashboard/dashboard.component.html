@@ -1,0 +1,137 @@
+<!-- Layout follows PN120 board M06, screen 2 "Main Dashboard". -->
+<div class="dashboard-page">
+  <!-- Header: title + breadcrumb, date range on the right -->
+  <header class="flex flex-wrap items-start justify-between gap-3 min-w-0">
+    <div class="min-w-0">
+      <h1 class="dashboard-title">{{ 'NAV.DASHBOARD' | translate }}</h1>
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <!-- Customs officers: quick links, in line with the date picker -->
+      @if (auth.isCustomsOfficer()) {
+        @for (l of customsLinks; track l.label) {
+          <a [routerLink]="l.to" [queryParams]="l.query" data-customs-link
+            class="flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold shadow-xs transition-all active:scale-95"
+            [class]="l.primary ? 'border-transparent bg-red-600 text-white ring-2 ring-red-600/20 hover:bg-red-700' : 'border-slate-200 bg-white text-brand-navy hover:bg-slate-50 dark:border-slate-700 dark:bg-[#111a2e] dark:text-white'">
+            <span class="material-icons-outlined text-base">{{ l.icon }}</span>{{ l.label | translate }}
+          </a>
+        }
+      }
+      <app-date-range-preset-picker [value]="dashboardService.range()" (valueChange)="dashboardService.range.set($event)"
+        [(timeFrom)]="dashboardService.timeFrom" [(timeTo)]="dashboardService.timeTo" [cancelResets]="true" />
+    </div>
+  </header>
+
+  <!-- Row 1: six KPI tiles -->
+  <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 min-[900px]:grid-cols-6 min-w-0" [attr.aria-label]="'DASHBOARD.KEY_METRICS_ARIA' | translate">
+    @for (metric of dashboardService.kpiMetrics(); track metric.id) {
+      <app-kpi-metric-card [metric]="metric" class="dashboard-kpi-card" />
+    }
+  </section>
+
+  <!-- Row 2: Container Movement Trend | Yard Inventory + Dwell Monitoring donuts | Gate Summary -->
+  <section class="grid grid-cols-1 gap-3.5 md:grid-cols-2 min-[900px]:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,0.7fr)] items-stretch min-w-0">
+    <app-gate-performance class="dashboard-panel min-w-0 md:col-span-2 min-[900px]:col-span-1"
+      [activities]="dashboardService.seriesPending() ? [] : dashboardService.gateActivities()" [start]="dashboardService.rangeBounds().start"
+      [end]="dashboardService.rangeBounds().end" [series]="dashboardService.gateSeries()" [totals]="dashboardService.gate24()"
+      [inYardAt]="dashboardService.inYardAt" [showInYard]="dashboardService.longRange() && !dashboardService.seriesPending()" />
+    <app-yard-capacity-utilization class="dashboard-panel min-w-0" />
+
+    @if (auth.isCustomsOfficer()) {
+    <!-- Customs officers: Customs Hold Summary in place of Gate Summary -->
+    <div class="dashboard-panel min-w-0" data-customs-summary>
+      <div class="dashboard-card flex h-full flex-col p-4">
+        <div class="mb-3 flex items-baseline justify-between gap-2">
+          <h3 class="card-title">{{ 'DASHBOARD.CUSTOMS_HOLD_SUMMARY' | translate }}</h3>
+          <a routerLink="/customs-holds" class="card-link">{{ 'COMMON.VIEW_ALL' | translate }}</a>
+        </div>
+        <div class="flex flex-1 flex-col justify-center divide-y divide-[var(--db-line)]">
+          <div class="flex items-center gap-2.5 pb-3 hold-on">
+            <span class="gate-icon" aria-hidden="true"><span class="material-icons-outlined text-xl">lock</span></span>
+            <div class="flex min-w-0 flex-col">
+              <span class="gate-count" data-hold-count>{{ holdSummary().onHold }}</span>
+              <span class="gate-sub truncate">{{ 'DASHBOARD.CONTAINERS_ON_HOLD' | translate }}</span>
+            </div>
+            <span class="gate-chip ml-auto !self-center">{{ 'CUSTOMS.KPI_ON_HOLD' | translate }}</span>
+          </div>
+          @for (r of holdSummary().rows; track r.key) {
+            <div class="flex items-center gap-2.5 py-2.5 last:pb-0" [class]="'hold-' + r.key">
+              <span class="material-icons-outlined text-lg hold-ic">{{ r.icon }}</span>
+              <span class="gate-sub flex-1 !text-xs font-semibold">{{ r.label | translate }}</span>
+              <b class="text-base" style="color: var(--db-text)">{{ r.count }}</b>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+    } @else {
+    <div class="dashboard-panel min-w-0">
+      <div class="dashboard-card flex h-full flex-col p-4">
+        <div class="mb-3 flex items-baseline justify-between gap-2">
+          <h3 class="card-title">{{ 'DASHBOARD.GATE_SUMMARY' | translate }}</h3>
+          <a routerLink="/gate-events" class="gate-sub whitespace-nowrap hover:underline">{{ 'COMMON.TOTAL' | translate }} <b class="text-base" style="color: var(--db-text)">{{ gateTotal()?.toLocaleString('en-US') ?? '—' }}</b></a>
+        </div>
+        <!-- Gate In on top, a line, then Gate Out: each on one row -->
+        <div class="flex flex-1 flex-col justify-center divide-y divide-[var(--db-line)]">
+          @for (g of gateSummary(); track g.key) {
+            <div class="flex items-center gap-2.5 py-3 first:pt-0 last:pb-0" [class]="'gate-' + g.key">
+              <span class="gate-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38a1 1 0 0 0-.78-.38H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" /></svg>
+              </span>
+              <div class="flex min-w-0 flex-col">
+                <span class="gate-count">{{ g.count ?? '—' }}</span>
+                <span class="gate-sub truncate">{{ dashboardService.gateCounts() && !dashboardService.gateSeries() ? ('COMMON.TOTAL' | translate) : dashboardService.rangeLabel() }}</span>
+              </div>
+              <div class="ml-auto flex flex-col items-end gap-1">
+                <span class="gate-chip !self-end">{{ g.label }}</span>
+                <span class="gate-sub whitespace-nowrap">{{ 'DASHBOARD.AVG' | translate }} <b style="color: var(--db-text)">{{ g.avg ?? '—' }} / {{ g.unit }}</b></span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+    }
+  </section>
+
+  <!-- Row 3: Shipping Line wise Inventory | Block wise Inventory with Empty Slots | Yard Map (Live) -->
+  <section class="grid grid-cols-1 gap-3.5 md:grid-cols-2 min-[900px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,0.95fr)] items-stretch min-w-0">
+    <app-shipping-line-inventory class="dashboard-panel min-w-0" />
+
+    <app-block-inventory class="dashboard-panel min-w-0" />
+
+    @if (auth.isCustomsOfficer()) {
+    <!-- Customs officers: the 4 most recent containers put on hold, in place of Yard Map (Live) -->
+    <div class="dashboard-panel min-w-0" data-customs-list>
+      <div class="dashboard-card flex h-full flex-col p-4">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h3 class="card-title truncate">{{ 'DASHBOARD.CUSTOMS_HOLD_CONTAINERS' | translate }}</h3>
+          <a routerLink="/customs-holds" class="card-link">{{ 'COMMON.VIEW_ALL' | translate }}</a>
+        </div>
+        <ul class="flex flex-1 flex-col divide-y divide-[var(--db-line)]">
+          @for (h of holdList(); track (h.id || h.ref || h.containerNo + '|' + h.type)) {
+            <li class="py-2" data-customs-row>
+              <div class="flex items-center justify-between gap-2">
+                <a class="font-mono text-xs font-bold hover:underline" style="color: var(--db-accent)" [routerLink]="['/inventory/container', h.containerNo]">{{ h.containerNo }}</a>
+                <span class="whitespace-nowrap rounded-md bg-rose-50 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">{{ heldFor(h.createdAt) }}</span>
+              </div>
+              <p class="text-[10.5px]" style="color: var(--db-muted)">{{ 'DASHBOARD.SINCE' | translate }} {{ holdWhen(h.createdAt) }}</p>
+            </li>
+          } @empty {
+            <li class="flex flex-1 flex-col items-center justify-center py-6 text-center">
+              <span class="material-icons-outlined text-3xl" style="color: var(--db-muted)">gpp_good</span>
+              <span class="gate-sub mt-1">{{ 'CUSTOMS.EMPTY_ACTIVE' | translate }}</span>
+            </li>
+          }
+        </ul>
+        @if (holdMore()) {
+          <a routerLink="/customs-holds" data-customs-more class="mt-2 flex h-8 items-center justify-center gap-1 rounded-lg border text-xs font-bold hover:opacity-80" style="border-color: var(--db-line); color: var(--db-accent)">
+            +{{ holdMore() }} {{ 'DASHBOARD.MORE' | translate }} <span class="material-icons text-sm">chevron_right</span>
+          </a>
+        }
+      </div>
+    </div>
+    } @else {
+    <app-yard-overview class="dashboard-panel min-w-0" />
+    }
+  </section>
+</div>

@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfs-gate
+  namespace: cfs
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: cfs-gate
+  template:
+    metadata:
+      labels:
+        app: cfs-gate
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.azure.com/agentpool: appb2s
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cfs-gate
+          image: cfsdevacr-atg4f8hgf0apg9e4.azurecr.io/cfs-gate:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: cfs-gate-config
+            - secretRef:
+                name: cfs-gate-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          volumeMounts:
+            - name: jwt-public-key
+              mountPath: /mnt/jwt
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: data-protection
+              mountPath: /home/app/.aspnet/DataProtection-Keys
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: jwt-public-key
+          secret:
+            secretName: cfs-gate-jwt-public
+            items:
+              - key: cfs-admin-rsa-1-public.pem
+                path: cfs-admin-rsa-1-public.pem
+        - name: tmp
+          emptyDir: {}
+        - name: data-protection
+          emptyDir: {}

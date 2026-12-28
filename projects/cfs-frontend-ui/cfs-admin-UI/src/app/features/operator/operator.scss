@@ -1,0 +1,181 @@
+/* The real Yard Map page, shown map-only inside the operator screens (the Yard Map tab, .op-full, shows it whole). Styled from here so the Yard Map module itself is untouched:
+   hide its header, stat cards, tabs, and (inside the map card) the side controls, layer/legend panel, telemetry and slot drawer. */
+.op app-yard-map:not(.op-full) { display: block; height: 100%; > div { height: 100%; padding: 0; gap: 0; background: transparent; } }
+.op app-yard-map:not(.op-full) > div > *:not(.yard-map-main-card) { display: none !important; }
+.op app-yard-map:not(.op-full) .yard-map-main-card { height: 100% !important; min-height: 0 !important; border-radius: 12px; }
+.op app-yard-map:not(.op-full) .yard-map-main-card > *:not(:first-child) { display: none !important; }
+/* Operator Yard Map tab: the module's toolbar (search, filters, full screen) and map, without its title and count cards. */
+.op app-yard-map.op-full :is(.yard-head, .yard-kpis) { display: none !important; }
+/* !important: these beat the Yard Map's Tailwind classes, and Tailwind is `important` in this app */
+.op app-yard-map.op-full > div { padding: 0 !important; gap: 4px !important; background: transparent !important; }
+.op app-yard-map.op-full > div > .my-1\.5 { margin-top: 0 !important; }
+.op .op-back.sm { width: 32px; height: 32px; border-radius: 10px; .material-icons { font-size: 20px; } }
+/* GPS coordinates card on the map: compact, so it does not cover the map controls next to it. */
+.op app-yard-map.op-full .yard-gps-card { width: 190px !important; padding: 8px !important; transform: scale(.85); transform-origin: bottom left; }
+.op app-yard-map.op-full .yard-gps-card > div:first-child { padding-bottom: 4px !important; margin-bottom: 4px !important; }
+.op app-yard-map.op-full .yard-gps-card > div:last-child { gap: 2px !important; }
+.op app-yard-map.op-full .yard-gps-card > div:last-child > div { padding: 2px 8px !important; }
+/* Map fills the screen down to the bottom bar: 64px top bar, page padding, ~52px toolbar, bottom-bar room (shell zoom 0.88). */
+.op app-yard-map.op-full .yard-map-main-card:not(.fixed) { min-height: 360px !important; height: calc(100dvh / 0.88 - 250px) !important; }
+
+/* Route drawn on the Yard Map's Leaflet map (pins, stacker marker, animated flow). */
+.op-pin-host { background: none; border: 0; }
+.op-pin { position: relative; --c: #1a73e8;
+  b { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 3px solid #fff; color: #fff; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+  span { position: absolute; bottom: 22px; left: 0; transform: translateX(-50%); white-space: nowrap; background: var(--c); color: #fff; padding: 4px 10px; border-radius: 6px; font: 700 12px ui-monospace, Consolas, monospace; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+  em { font: 800 10px Inter, sans-serif; text-transform: uppercase; letter-spacing: .06em; opacity: .9; margin-right: 4px; font-style: normal; }
+  .material-icons { font-size: 16px; }
+}
+.op-slot-host { background: none; border: 0; }
+.op-slot { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; }
+.op-slot.hot { color: #ffc20e; font-weight: 800; }
+.op-route-flow { stroke-dasharray: 1 14; animation: op-flow 1.2s linear infinite; }
+@keyframes op-flow { to { stroke-dashoffset: -15; } }
+@media (prefers-reduced-motion: reduce) { .op-route-flow { animation: none; } }
+
+/* Stacker Operator module. Rendered inside the CFS shell, so it follows the site theme (light by default, .dark for dark). */
+.op {
+  --card: #ffffff; --inset: #f1f5f9; --line: #e2e8f0; --head: #0f2851; --text: #1e293b; --muted: #64748b; --chip: #e2e8f0; --chip-text: #334155;
+  --blue: #0066ff; --green: #12a150; --orange: #d97706; --red: #e5322d; --yellow: #ffc20e;
+  color: var(--text);
+  h1, h2, h3, p { margin: 0; }
+  * { box-sizing: border-box; }
+  padding-bottom: 6.5rem; /* room for the fixed bottom bar */
+  /* Zoomed in (or a narrow window): the tablet layout keeps its width and the page scrolls sideways / down instead of
+     squeezing. ponytail: 960px fits an 8" and 10" tablet in landscape; lower it if a smaller device needs it. */
+  min-width: 960px;
+
+  .op-tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: #07264f; border-top: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.2);
+  }
+  .op-tabbar a {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 60px; padding: 6px 4px; border-radius: 12px; color: #e2e8f0; text-decoration: none;
+    font-size: 12px; font-weight: 600; text-align: center; line-height: 1.15;
+  }
+  .op-tabbar a .material-icons { font-size: 26px; }
+  /* Hide / show the bottom bar: handle on the bar's top-right corner; when hidden, a Menu button in the same corner */
+  .op-bar-toggle {
+    position: absolute; right: 14px; top: -30px; display: grid; place-items: center; width: 44px; height: 30px;
+    border: 0; border-radius: 10px 10px 0 0; background: #07264f; color: #fff; cursor: pointer; box-shadow: 0 -4px 10px rgba(0, 0, 0, .15);
+  }
+  .op-bar-toggle .material-icons { font-size: 24px; }
+  .op-bar-open {
+    position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40;
+    display: inline-flex; align-items: center; gap: 4px; height: 46px; padding: 0 16px 0 10px; border: 0; border-radius: 999px;
+    background: #07264f; color: #fff; font: 700 14px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+  }
+  .op-bar-open .material-icons { font-size: 26px; }
+  .op-bar-open b { margin-left: 4px; min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--red); font-size: 12px; text-align: center; }
+  &.bar-off { padding-bottom: 4.5rem; }
+  .op-tabbar a:hover { background: rgba(255, 255, 255, 0.08); }
+  .op-tabbar a.on { background: var(--blue); color: #fff; }
+  .op-tabbar a b {
+    position: absolute; top: 2px; left: calc(50% + 6px); min-width: 20px; padding: 0 5px; border-radius: 999px;
+    background: var(--red); color: #fff; font-size: 11px; line-height: 20px;
+  }
+  @media (min-width: 900px) { .op-tabbar a { font-size: 15px; min-height: 72px; } .op-tabbar a .material-icons { font-size: 30px; } }
+
+  .op-back { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--head); cursor: pointer; }
+  .op-back:hover { background: var(--inset); }
+
+  /* Cascading task progress in the header: Sub 1 > Sub 2 > Main */
+  .op-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .op-chain .step { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; text-decoration: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+  .op-chain .step .material-icons { font-size: 18px; } .op-chain .step b { color: var(--head); } .op-chain .step small { font-size: 11px; }
+  .op-chain .step.done .material-icons { color: #12a150; } .op-chain .step.active .material-icons { color: var(--blue); }
+  .op-chain .step.here { background: color-mix(in srgb, var(--blue) 12%, transparent); outline: 1.5px solid var(--blue); }
+  .op-chain .arrow { font-size: 18px; color: var(--muted); } .op-chain .done-count { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .op-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--muted); text-decoration: none; }
+  .op-icon:hover { background: var(--inset); color: var(--head); }
+  .op-icon.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* building blocks */
+  .op-title { font-size: 18px; font-weight: 900; letter-spacing: -.01em; color: var(--head); margin-bottom: 4px; }
+  /* Page title with the Back arrow in one row (screens without the header row) */
+  .op-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .op-head .op-back { flex: none; } .op-head .op-title { margin: 0; font-size: 22px; }
+  .op-sub { color: var(--muted); font-size: 13px; font-weight: 500; margin-bottom: 14px; }
+  .op-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+  .op-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  .op-grid.c2 { grid-template-columns: 1fr 1fr; }
+  @media (min-width: 720px) { .op-grid.m2 { grid-template-columns: 1fr 1fr; } .op-grid.m3 { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1100px) { .op-grid.d4 { grid-template-columns: repeat(4, 1fr); } .op-grid.d3 { grid-template-columns: repeat(3, 1fr); } }
+  .op-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .op-between { justify-content: space-between; }
+  .op-muted { color: var(--muted); }
+  .op-mono { font-family: ui-monospace, Consolas, monospace; letter-spacing: .5px; }
+  .op-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+  .op-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid transparent; font: 700 15px Inter, sans-serif; cursor: pointer; background: var(--blue); color: #fff; text-decoration: none;
+    &.green { background: var(--green); } &.danger { background: var(--red); } &.orange { background: var(--orange); }
+    &.ghost { background: var(--card); border-color: var(--line); color: var(--text); }
+    &.block { width: 100%; } &:disabled { opacity: .4; cursor: not-allowed; }
+    &:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  }
+  .op-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--chip); color: var(--chip-text);
+    &.high, &.red, &.normal, &.medium, &.blue, &.green, &.ok, &.orange, &.gray, &.low { color: #fff; }
+    &.high, &.red { background: var(--red); } &.normal, &.medium, &.blue { background: var(--blue); } &.low, &.gray { background: #64748b; } &.green, &.ok { background: var(--green); } &.orange { background: var(--orange); }
+  }
+  .op-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; &.off { background: var(--red); } }
+  .op-field { display: block; margin-bottom: 12px; span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; } }
+  .op-table { width: 100%; border-collapse: collapse; th { text-align: left; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 8px; } td { padding: 12px 8px; border-top: 1px solid var(--line); } }
+  .material-icons { font-size: 22px; line-height: 1; vertical-align: middle; }
+
+  /* modal */
+  .op-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, .6); display: grid; place-items: center; padding: 16px; }
+  .op-modal { width: min(440px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+    .ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px; background: var(--blue); color: #fff; .material-icons { font-size: 34px; } }
+    &.warn .ic { background: var(--orange); } &.danger .ic { background: var(--red); } &.ok .ic { background: var(--green); }
+    h2 { font-size: 20px; font-weight: 800; color: var(--head); margin-bottom: 8px; } p { color: var(--muted); margin-bottom: 18px; }
+    .acts { display: grid; gap: 10px; }
+  }
+}
+
+.dark .op {
+  --card: #111a2e; --inset: #0d1527; --line: #1e3a8a; --head: #ffffff; --text: #e2e8f0; --muted: #94a3b8; --chip: #1e293b; --chip-text: #e2e8f0; --blue: #0171fd;
+  .op-card { box-shadow: 0 4px 16px -2px rgba(0, 0, 0, .45); }
+}
+
+/* Search boxes: the blue border + glow goes on the whole box, never on the text field inside it. The app styles every
+   focused input that way (!important), so the inner field is reset here and the box lights up with :focus-within. */
+/* :not(#_) lifts these above the global input:not(...)x5:focus rule in styles.scss, which otherwise still draws a
+   border + glow on the text field inside the box. */
+.op .sbox input:not(#_),
+.op .mm-input input:not(#_),
+.op .yard-quick-search input:not(#_) {
+  &, &:hover, &:focus { border-color: transparent !important; box-shadow: none !important; outline: none !important; }
+}
+.op .sbox, .op .mm-input { transition: border-color .15s, box-shadow .15s; }
+.op .sbox:focus-within,
+.op .mm-input:focus-within,
+.op .tsearch:focus {
+  border-color: #0069bc !important; box-shadow: 0 0 0 3px rgba(0, 105, 188, .15) !important; outline: none !important;
+}
+.dark .op .sbox:focus-within,
+.dark .op .mm-input:focus-within,
+.dark .op .tsearch:focus { border-color: #60a5fa !important; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2) !important; }
+
+/* Stacker Operator Yard Map: a bigger, wider map search (the main Yard Map keeps its compact one). The outer box
+   (icon + text + clear) has the border and the blue glow on focus, like the task search; the text field inside has no
+   border, line or highlight of its own. Its result list matches its width. */
+.op .yard-quick-search {
+  display: flex; align-items: center; width: min(460px, 42vw); height: 44px;
+  border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s;
+  input {
+    &, &:hover, &:focus { border: 0 !important; box-shadow: none !important; outline: none !important; background: transparent !important; }
+    height: 100% !important; width: 100% !important; padding-left: 40px !important; padding-right: 34px !important; font-size: 15px !important; border-radius: 10px !important;
+  }
+  &:focus-within { border-color: #0069bc; box-shadow: 0 0 0 3px rgba(0, 105, 188, .15); }
+  > .material-icons { font-size: 22px !important; left: 11px !important; color: #64748b !important; }
+  button .material-icons { font-size: 18px !important; }
+  .yard-popup-card { width: 100% !important; min-width: 320px; }
+}
+.dark .op .yard-quick-search {
+  border-color: #475569; background: #111a2e;
+  &:focus-within { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, .2); }
+}

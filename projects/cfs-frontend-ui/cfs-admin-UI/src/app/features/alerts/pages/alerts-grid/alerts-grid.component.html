@@ -1,0 +1,315 @@
+<div class="w-full space-y-4 pt-1">
+
+  <!-- Module Tabs + Actionable KPI Summary Strip -->
+  @if (!code() && showCounts()) {
+    <app-alert-module-tabs [module]="module()" [summary]="overall()" (picked)="pickModule($event)" />
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" data-alert-counts>
+      @for (c of cards(); track c.id) {
+        <button type="button" (click)="pickStatus(c.id)" [attr.aria-pressed]="status() === c.id"
+          class="group cursor-pointer rounded-xl border bg-white px-4 py-3 text-left shadow-2xs transition hover:border-brand hover:shadow-xs dark:bg-[#111a2e]"
+          [class]="status() === c.id ? 'border-brand ring-2 ring-brand/15' : 'border-slate-200 dark:border-slate-800'">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ c.label | translate }}</span>
+          </div>
+          <div class="mt-1.5 text-2xl font-black leading-none tracking-tight" [class]="c.tone">{{ c.value ?? '—' }}</div>
+        </button>
+      }
+      <div class="rounded-xl border border-rose-200/80 bg-rose-50/60 px-4 py-3 dark:border-rose-900/60 dark:bg-rose-950/25">
+        <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-rose-700 dark:text-rose-300">
+          <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+          {{ 'ALERTS.CRITICAL_OPEN' | translate }}
+        </div>
+        <div class="mt-1.5 text-2xl font-black leading-none tracking-tight text-rose-700 dark:text-rose-300">{{ summary()?.criticalOpen ?? '—' }}</div>
+      </div>
+      <div class="rounded-xl border border-orange-200/80 bg-orange-50/60 px-4 py-3 dark:border-orange-900/60 dark:bg-orange-950/25">
+        <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-orange-700 dark:text-orange-300">
+          <span class="material-icons text-[14px]">schedule</span>
+          {{ 'ALERTS.OVERDUE_SLA' | translate }}
+        </div>
+        <div class="mt-1.5 text-2xl font-black leading-none tracking-tight text-orange-700 dark:text-orange-300">{{ summary()?.overdueSla ?? '—' }}</div>
+      </div>
+    </div>
+  }
+
+  <!-- Clean Search & Filter Bar -->
+  <section class="overflow-visible rounded-xl border border-slate-200 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#111a2e]">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="relative flex min-w-[240px] max-w-md flex-1 items-center">
+        <span class="material-icons-outlined pointer-events-none absolute left-3 text-base text-slate-400">search</span>
+        <input type="text" data-alert-search [ngModel]="search()" (ngModelChange)="onSearch($event)"
+          [placeholder]="'ALERTS.SEARCH_ALERTS_PLACEHOLDER' | translate"
+          [attr.aria-label]="'ALERTS.SEARCH_ALERTS_PLACEHOLDER' | translate"
+          class="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 pl-9 text-xs font-medium text-slate-800 outline-none transition-all focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" (click)="filtersOpen.set(!filtersOpen())" [attr.aria-expanded]="filtersOpen()"
+          class="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all"
+          [class]="filtersOpen() || activeFilterCount() > 0 ? 'border-brand bg-brand/10 text-brand' : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'">
+          <span class="material-icons-outlined text-base">tune</span>
+          <span>{{ 'COMMON.FILTERS' | translate }}</span>
+          @if (activeFilterCount() > 0) {<span class="rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{{ activeFilterCount() }}</span>}
+        </button>
+        @if (activeFilterCount() > 0 || search()) {
+          <button type="button" (click)="resetFilters()" class="flex h-9 cursor-pointer items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100">✕ {{ 'COMMON.CLEAR' | translate }}</button>
+        }
+        <button type="button" (click)="reload()" [disabled]="loading()" class="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300">
+          <span class="material-icons text-base" [class.animate-spin]="loading()">refresh</span> {{ 'COMMON.REFRESH' | translate }}
+        </button>
+      </div>
+    </div>
+
+    @if (filtersOpen()) {
+      <div class="grid grid-cols-1 gap-4 border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-[#0f172a]">
+        <label class="text-[11px] font-bold text-slate-500">{{ 'ALERTS.COL_SEVERITY' | translate }}
+          <select data-alert-level class="mt-1 h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" [ngModel]="level()" (ngModelChange)="setFilter('level', $event)">
+            <option value="">{{ 'ALERTS.OPT_ALL_SEVERITIES' | translate }}</option>
+            @for (l of levels; track l) {<option [value]="l">{{ levelKey[l] | translate }}</option>}
+          </select>
+        </label>
+        <label class="text-[11px] font-bold text-slate-500">{{ 'COMMON.STATUS' | translate }}
+          <select data-alert-status class="mt-1 h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" [ngModel]="status()" (ngModelChange)="setFilter('status', $event)">
+            <option value="">{{ 'ALERTS.OPT_ALL_STATUSES' | translate }}</option>
+            @for (s of states; track s) {<option [value]="s">{{ stateKey[s] | translate }}</option>}
+          </select>
+        </label>
+        @if (!showCounts()) {
+          <label class="text-[11px] font-bold text-slate-500">{{ 'ALERTS.COL_MODULE' | translate }}
+            <select data-alert-module class="mt-1 h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" [ngModel]="module()" (ngModelChange)="setFilter('module', $event)">
+              <option value="">{{ 'ALERTS.OPT_ALL_MODULES' | translate }}</option>
+              @for (m of modules; track m) {<option [value]="m">{{ moduleName(m) }}</option>}
+            </select>
+          </label>
+        }
+        <label class="text-[11px] font-bold text-slate-500">{{ 'ALERTS.TIME_RANGE' | translate }}
+          <select data-alert-range class="mt-1 h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" [ngModel]="range()" (ngModelChange)="setRange($event)">
+            @for (r of ranges; track r.id) {<option [value]="r.id">{{ r.label | translate }}</option>}
+          </select>
+        </label>
+      </div>
+    }
+  </section>
+
+  <!-- Scannable, Action-First 6-Column Alerts Table (click any row for full details & history) -->
+  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left" data-alert-table>
+        <thead>
+          <tr class="select-none border-b border-slate-200 bg-[#f4f7fb] text-[11px] font-extrabold uppercase tracking-wide text-slate-600 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-300">
+            <th class="whitespace-nowrap px-4 py-3">ID</th>
+            <th class="px-4 py-3">Alerts</th>
+            <th class="whitespace-nowrap px-4 py-3">{{ 'COMMON.STATUS' | translate }}</th>
+            <th class="whitespace-nowrap px-4 py-3">{{ 'ALERTS.COL_TIME' | translate }}</th>
+            <th class="whitespace-nowrap px-4 py-3 text-right">{{ 'COMMON.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-700 dark:divide-slate-800 dark:text-slate-300">
+          @if (error()) {
+            <tr><td colspan="5" class="py-12 text-center font-semibold text-rose-600" data-alert-error>{{ error() }}</td></tr>
+          } @else {
+            @for (a of rows(); track a.id) {
+              <tr class="cursor-pointer transition hover:bg-slate-50/90 dark:hover:bg-slate-800/60"
+                [class]="levelBar(a.level) + (openId() === a.id ? ' bg-blue-50/70 dark:bg-blue-950/30' : '')"
+                (click)="openDetail(a)" data-alert-row>
+                <!-- Column 1: ID -->
+                <td class="whitespace-nowrap px-4 py-3.5 font-bold text-[#0052cc] dark:text-sky-400">
+                  {{ a.id }}
+                </td>
+
+                <!-- Column 2: Alert Title + Severity Pill + Module -->
+                <td class="min-w-[260px] max-w-[520px] px-4 py-3.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-md border px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" [class]="levelCls[a.level]">{{ levelKey[a.level] | translate }}</span>
+                    <span class="truncate text-[13px] font-bold text-slate-900 dark:text-white">{{ a.title || a.code }}</span>
+                  </div>
+                  <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    <span class="font-semibold">{{ moduleName(a.module) }}</span>
+                    @if (a.occurrenceCount && a.occurrenceCount > 1) {
+                      <span>·</span>
+                      <span class="rounded bg-slate-100 px-1.5 py-0.2 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">×{{ a.occurrenceCount }}</span>
+                    }
+                  </div>
+                </td>
+
+                <!-- Column 3: Status -->
+                <td class="whitespace-nowrap px-4 py-3.5">
+                  <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold" [class]="displayStatusClass(a)">{{ displayStatusLabel(a) }}</span>
+                </td>
+
+                <!-- Column 4: Time -->
+                <td class="whitespace-nowrap px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                  {{ when(a.raisedAt) }}
+                </td>
+
+                <!-- Column 5: One-Click Primary Action + More Menu -->
+                <td class="whitespace-nowrap px-4 py-3.5 text-right" (click)="$event.stopPropagation()">
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    @if (quickAction(a); as qa) {
+                      <button type="button" [attr.data-alert-quick]="qa" (click)="startAction(a, qa)"
+                        class="cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold transition"
+                        [class]="qa === 'resolve'
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
+                          : 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300'">
+                        {{ qa === 'resolve' ? ('ALERTS.RESOLVE' | translate) : 'Ack' }}
+                      </button>
+                    }
+                    @if (actionsFor(a).length) {
+                      <button type="button" (click)="toggleMenu(a.id, $event)" aria-haspopup="menu"
+                        [attr.aria-label]="('ALERTS.MORE_ACTIONS_FOR' | translate) + ' ' + a.id"
+                        class="cursor-pointer rounded-lg px-1.5 py-1 text-base font-black leading-none text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">⋮</button>
+                    }
+                  </div>
+                  @if (menuFor() === a.id) {
+                    <div role="menu" class="fixed z-50 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left shadow-xl dark:border-slate-700 dark:bg-[#111a2e]" [style.top.px]="menuPos().top" [style.left.px]="menuPos().left">
+                      @for (k of actionsFor(a); track k) {
+                        <button type="button" role="menuitem" [attr.data-alert-action]="k" (click)="startAction(a, k)" class="block w-full cursor-pointer px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800">{{ actionKey[k] | translate }}</button>
+                      }
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="py-12 text-center font-medium text-slate-400">{{ (loading() ? 'ALERTS.LOADING_ALERTS' : 'ALERTS.NO_ALERTS_FOUND') | translate }}</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (total() > 0) {
+      <div class="border-t border-slate-100 px-4 py-2 dark:border-slate-800">
+        <app-pagination [totalItems]="total()" [currentPage]="page()" [pageSize]="pageSize()" [pageSizeOptions]="[10, 25, 50, 100]" [itemLabel]="'ALERTS.ALERTS_WORD' | translate"
+          (pageChange)="setPage($event)" (pageSizeChange)="setPageSize($event)" />
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Alert detail drawer: full description, structured business facts, notes & audit timeline -->
+@if (detail(); as d) {
+  <div class="fixed inset-0 z-[1070] bg-slate-900/30" (click)="closeDetail()"></div>
+  <aside class="fixed inset-y-0 right-0 z-[1071] flex w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0b1324]" role="dialog" aria-modal="true" [attr.aria-label]="d.alert.id" data-alert-detail>
+    <header class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+      <div>
+        <div class="text-xs font-bold text-[#0052cc] dark:text-sky-400">{{ d.alert.id }} · {{ moduleName(d.alert.module) }}</div>
+        <h2 class="mt-0.5 text-lg font-extrabold text-[#0f2851] dark:text-white">{{ d.alert.title || d.alert.code }}</h2>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold" [class]="levelCls[d.alert.level]">{{ levelKey[d.alert.level] | translate }}</span>
+          <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-bold" [class]="displayStatusClass(d.alert)">{{ displayStatusLabel(d.alert) }}</span>
+          @if (overdue(d.alert)) {<span class="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-600">{{ 'ALERTS.OVERDUE' | translate }}</span>}
+        </div>
+      </div>
+      <button type="button" (click)="closeDetail()" class="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" [attr.aria-label]="'COMMON.CLOSE' | translate"><span class="material-icons">close</span></button>
+    </header>
+
+    <div class="flex-1 space-y-5 overflow-y-auto px-5 py-4 text-xs">
+      @if (d.alert.description) {
+        <p class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+          {{ d.alert.description }}
+        </p>
+      }
+
+      <dl class="grid grid-cols-2 gap-3.5 rounded-xl border border-slate-100 p-3.5 dark:border-slate-800">
+        @for (f of [
+          ['TABLE.CONTAINER_NO', d.alert.containerNo],
+          ['ALERTS.TASK_WORD', d.alert.taskId],
+          ['COMMON.LOCATION', d.alert.location],
+          ['ALERTS.DEVICE', d.alert.deviceId],
+          ['ALERTS.ASSIGNED_TO', d.alert.assignedTo],
+          ['ALERTS.RAISED_AT', when(d.alert.raisedAt)],
+          ['SLA / Due', d.alert.dueAt ? (overdue(d.alert) ? 'Overdue · ' + when(d.alert.dueAt) : when(d.alert.dueAt)) : (overdue(d.alert) ? 'Overdue' : '')],
+          ['ALERTS.EXPECTED_ACTUAL', d.alert.expectedValue || d.alert.actualValue ? (d.alert.expectedValue || '—') + ' / ' + (d.alert.actualValue || '—') : ''],
+          ['ALERTS.ACTION_TAKEN', d.alert.actionTaken]
+        ]; track f[0]) {
+          @if (f[1]) {
+            <div>
+              <dt class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400">{{ $any(f[0]) | translate }}</dt>
+              <dd class="mt-0.5 font-semibold text-slate-800 dark:text-slate-100">{{ f[1] }}</dd>
+            </div>
+          }
+        }
+      </dl>
+
+      @if (d.alert.images.length) {
+        <div>
+          <h3 class="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'ALERTS.EVIDENCE' | translate }}</h3>
+          <div class="flex flex-wrap gap-2">
+            @for (img of d.alert.images; track img) {<a [href]="img" target="_blank" rel="noopener"><img [src]="img" alt="" loading="lazy" decoding="async" class="h-20 w-28 rounded-lg border border-slate-200 object-cover dark:border-slate-700" /></a>}
+          </div>
+        </div>
+      }
+
+      @if (d.notes.length) {
+        <div>
+          <h3 class="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'ALERTS.NOTES' | translate }}</h3>
+          <div class="space-y-2">
+            @for (n of d.notes; track n.id) {
+              <div class="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900" data-alert-note>
+                <div class="text-slate-700 dark:text-slate-200">{{ n.text }}</div>
+                <div class="mt-1 text-[10.5px] text-slate-400">{{ n.createdBy }} · {{ when(n.createdAt) }}</div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <div>
+        <h3 class="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'ALERTS.HISTORY' | translate }}</h3>
+        @if (detailError()) {<p class="font-semibold text-rose-600">{{ detailError() }}</p>}
+        <ol class="space-y-2.5 border-l-2 border-slate-200 pl-3 dark:border-slate-700">
+          @for (h of d.history; track h.id) {
+            <li data-alert-history>
+              <div class="font-semibold text-slate-800 dark:text-slate-100">{{ historyLine(h) }}</div>
+              <div class="text-[10.5px] text-slate-400">{{ h.performedBy || '—' }} · {{ when(h.performedAt) }}</div>
+            </li>
+          } @empty {<li class="text-slate-400">{{ (detailLoading() ? 'COMMON.LOADING' : 'ALERTS.NO_HISTORY') | translate }}</li>}
+        </ol>
+      </div>
+    </div>
+
+    @if (actionsFor(d.alert).length) {
+      <footer class="flex flex-wrap gap-2 border-t border-slate-100 px-5 py-3 dark:border-slate-800">
+        @for (k of actionsFor(d.alert); track k) {
+          <button type="button" (click)="startAction(d.alert, k)" class="flex-1 cursor-pointer rounded-lg border px-3 py-2 text-xs font-bold"
+            [class]="k === 'resolve' ? 'border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700' : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800'">{{ actionKey[k] | translate }}</button>
+        }
+      </footer>
+    }
+  </aside>
+}
+
+<!-- Action popup: Acknowledge / Assign / Add Note / Resolve -->
+@if (action(); as act) {
+  <div class="fixed inset-0 z-[1080] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" (click)="cancelAction()">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#0b1324]" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" data-alert-dialog>
+      <h2 class="text-lg font-extrabold text-[#0f2851] dark:text-white">{{ actionKey[act.kind] | translate }} · {{ act.alert.id }}</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ act.alert.title || act.alert.code }}</p>
+      @switch (act.kind) {
+        @case ('ack') {
+          <textarea class="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" rows="2" [(ngModel)]="text" [placeholder]="'ALERTS.NOTE_OPTIONAL' | translate"></textarea>
+        }
+        @case ('assign') {
+          <input class="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" [(ngModel)]="text" [placeholder]="'ALERTS.ASSIGNEE_PLACEHOLDER' | translate" [attr.aria-label]="'ALERTS.ASSIGN_TO' | translate" data-alert-input />
+        }
+        @case ('note') {
+          <textarea class="mt-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" rows="3" [(ngModel)]="text" [placeholder]="'ALERTS.NOTE_PLACEHOLDER' | translate" data-alert-input></textarea>
+        }
+        @case ('resolve') {
+          <label class="mt-3 block text-xs font-bold text-slate-600 dark:text-slate-300">{{ 'ALERTS.ACTION_TAKEN' | translate }} *
+            <textarea class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" rows="2" [(ngModel)]="text" data-alert-input></textarea>
+          </label>
+          <label class="mt-2 block text-xs font-bold text-slate-600 dark:text-slate-300">{{ 'ALERTS.CLOSURE_REASON' | translate }}
+            <input class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" [(ngModel)]="reason" />
+          </label>
+          <p class="mt-2 text-[11px] text-slate-500">{{ 'ALERTS.RESOLVE_HOLD_NOTE' | translate }}</p>
+        }
+      }
+      @if (actionError()) {<p class="mt-2 text-xs font-semibold text-rose-600" data-alert-action-error>{{ actionError() }}</p>}
+      <div class="mt-4 flex gap-3">
+        <button type="button" (click)="cancelAction()" [disabled]="actionBusy()" class="flex-1 cursor-pointer rounded-lg border border-slate-300 bg-slate-100 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="button" (click)="submitAction()" [disabled]="!canSubmit()" data-alert-submit
+          class="flex-1 cursor-pointer rounded-lg py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          [class]="act.kind === 'resolve' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'">{{ (actionBusy() ? 'COMMON.SAVING' : actionKey[act.kind]) | translate }}</button>
+      </div>
+    </div>
+  </div>
+}

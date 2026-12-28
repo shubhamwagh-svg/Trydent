@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfs-integration-worker
+  namespace: cfs
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cfs-integration-worker
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: cfs-integration-worker
+    spec:
+      nodeSelector:
+        kubernetes.azure.com/agentpool: appb2s
+      containers:
+        - name: cfs-integration
+          image: cfsdevacr-atg4f8hgf0apg9e4.azurecr.io/cfs-integration:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: Workers__Enabled
+              value: "true"
+            - name: PartnerBootstrap__Enabled
+              value: "true"
+          envFrom:
+            - configMapRef:
+                name: cfs-integration-config
+            - secretRef:
+                name: cfs-integration-secrets
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: jwt-public
+              mountPath: /mnt/jwt
+              readOnly: true
+      volumes:
+        - name: jwt-public
+          secret:
+            secretName: cfs-integration-jwt-public

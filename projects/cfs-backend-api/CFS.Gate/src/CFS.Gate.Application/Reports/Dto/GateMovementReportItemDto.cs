@@ -1,0 +1,25 @@
+namespace CFS.Gate.Application.Reports.Dto;
+
+public sealed record GateMovementReportItemDto(
+    Guid VisitId,
+    string VisitNumber,
+    string Status,
+    Guid ClientId,
+    Guid SiteId,
+    string TruckNumber,
+    decimal? TruckNumberConfidence,
+    string? DriverName,
+    string? DriverId,
+    string ContainerNumber,
+    decimal? ContainerNumberConfidence,
+    string? ContainerSize,
+    DateTimeOffset? ArrivedAt,
+    DateTimeOffset? DepartedAt,
+    double? DwellTimeMinutes,
+    string? DwellTimeFormatted,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    GateMovementEventDetailDto? GateIn,
+    GateMovementEventDetailDto? GateOut,
+    IReadOnlyList<GateMovementContainerDto> Containers,
+    IReadOnlyList<GateMovementEventDetailDto> Events);

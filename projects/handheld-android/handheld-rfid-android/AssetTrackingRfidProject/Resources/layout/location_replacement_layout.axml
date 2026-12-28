@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#080C16"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:clickable="true"
+        android:focusable="true">
+
+        <!-- TITLE BADGE -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+            
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="COLD STORAGE RACK SETUP"
+                android:textSize="11sp"
+                android:textColor="#38BDF8"
+                android:textStyle="bold"
+                android:letterSpacing="0.05" />
+                
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2 OPTIONS AVAILABLE"
+                android:textSize="10sp"
+                android:textColor="#10B981"
+                android:textStyle="bold"
+                android:background="#064E3B"
+                android:paddingLeft="6dp"
+                android:paddingRight="6dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp" />
+        </LinearLayout>
+
+        <!-- MODE SELECTION: 2 OPTIONS (RFID TAG or BARCODE) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp">
+
+            <Button
+                android:id="@+id/btnRegModeRfid"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="📶 RFID Location Tag"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/tab_pill_active"
+                android:layout_marginRight="4dp"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/btnRegModeBarcode"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="📷 Barcode / QR Code"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#94A3B8"
+                android:background="@drawable/tab_pill_inactive"
+                android:layout_marginLeft="4dp"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <!-- CARD 1: SCAN LOCATION TAG OR BARCODE -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/login_card_bg"
+            android:padding="14dp"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:id="@+id/tvRegLocationLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="1. Scan Location Tag (RFID EPC or Barcode)"
+                android:textSize="13sp"
+                android:textColor="#F8FAFC"
+                android:textStyle="bold"
+                android:layout_marginBottom="6dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="12dp">
+
+                <EditText
+                    android:id="@+id/etNewEpc"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:hint="Scan Location RFID or Barcode"
+                    android:textColor="#F9FAFB"
+                    android:textColorHint="#64748B"
+                    android:textSize="14sp"
+                    android:background="@drawable/sweet_input_selector"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp" />
+
+                <Button
+                    android:id="@+id/btnScanNew"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="Scan Tag"
+                    android:layout_marginLeft="8dp"
+                    android:background="@drawable/sweet_login_btn_bg"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Physical Rack Identifier / Code"
+                android:textSize="12sp"
+                android:textColor="#94A3B8"
+                android:layout_marginBottom="4dp" />
+
+            <EditText
+                android:id="@+id/etOldEpc"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:hint="e.g. CR-01-RK-A2-S3"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#64748B"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp" />
+        </LinearLayout>
+
+        <!-- CARD 2: COLD STORAGE UNIT COORDINATES -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/login_card_bg"
+            android:padding="14dp"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="2. Chamber &amp; Rack Coordinates"
+                android:textSize="13sp"
+                android:textColor="#F8FAFC"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cold Room / Chamber Name"
+                android:textSize="12sp"
+                android:textColor="#94A3B8"
+                android:layout_marginBottom="4dp" />
+
+            <EditText
+                android:id="@+id/etWarehouse"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:hint="e.g. Cold Chamber 1 (Chilled 4°C)"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#64748B"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="10dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginRight="6dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Aisle / Bay"
+                        android:textSize="12sp"
+                        android:textColor="#94A3B8"
+                        android:layout_marginBottom="4dp" />
+
+                    <EditText
+                        android:id="@+id/etAisle"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:hint="Aisle 01"
+                        android:textColor="#F9FAFB"
+                        android:textColorHint="#64748B"
+                        android:textSize="14sp"
+                        android:background="@drawable/sweet_input_selector"
+                        android:paddingLeft="10dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginLeft="6dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Rack / Row"
+                        android:textSize="12sp"
+                        android:textColor="#94A3B8"
+                        android:layout_marginBottom="4dp" />
+
+                    <EditText
+                        android:id="@+id/etRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:hint="Rack 03"
+                        android:textColor="#F9FAFB"
+                        android:textColorHint="#64748B"
+                        android:textSize="14sp"
+                        android:background="@drawable/sweet_input_selector"
+                        android:paddingLeft="10dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginRight="6dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Shelf Level"
+                        android:textSize="12sp"
+                        android:textColor="#94A3B8"
+                        android:layout_marginBottom="4dp" />
+
+                    <EditText
+                        android:id="@+id/etShelf"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:hint="Shelf 2"
+                        android:textColor="#F9FAFB"
+                        android:textColorHint="#64748B"
+                        android:textSize="14sp"
+                        android:background="@drawable/sweet_input_selector"
+                        android:paddingLeft="10dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginLeft="6dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Compartment / Bin"
+                        android:textSize="12sp"
+                        android:textColor="#94A3B8"
+                        android:layout_marginBottom="4dp" />
+
+                    <EditText
+                        android:id="@+id/etCompartment"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:hint="Bin 01"
+                        android:textColor="#F9FAFB"
+                        android:textColorHint="#64748B"
+                        android:textSize="14sp"
+                        android:background="@drawable/sweet_input_selector"
+                        android:paddingLeft="10dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnReplace"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Register Cold Storage Location"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:textAllCaps="false"
+            android:background="@drawable/sweet_login_btn_bg"
+            android:layout_marginBottom="10dp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select mode (RFID or Barcode) and scan location"
+            android:textSize="12sp"
+            android:textColor="#94A3B8"
+            android:gravity="center"
+            android:layout_marginBottom="16dp" />
+
+    </LinearLayout>
+</ScrollView>

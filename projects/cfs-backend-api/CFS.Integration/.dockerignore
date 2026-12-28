@@ -1,0 +1,10 @@
+**/bin
+**/obj
+.vs
+.git
+tests
+docs
+scripts
+k8s
+*.zip
+*.md

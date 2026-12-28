@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfs-alerts
+  namespace: cfs
+spec:
+  # Keep 1 active replica while AlertEvaluationBackgroundService,
+  # AlertEscalationBackgroundService, and in-process SignalR hub run inside the API pod.
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cfs-alerts
+  template:
+    metadata:
+      labels:
+        app: cfs-alerts
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.azure.com/agentpool: appb2s
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cfs-alerts
+          image: cfsdevacr-atg4f8hgf0apg9e4.azurecr.io/cfs-alerts:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: cfs-alerts-config
+            - secretRef:
+                name: cfs-alerts-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          volumeMounts:
+            - name: jwt-public-key
+              mountPath: /mnt/jwt
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: data-protection
+              mountPath: /home/app/.aspnet/DataProtection-Keys
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: jwt-public-key
+          secret:
+            secretName: cfs-alerts-jwt-public
+            items:
+              - key: cfs-admin-rsa-1-public.pem
+                path: cfs-admin-rsa-1-public.pem
+        - name: tmp
+          emptyDir: {}
+        - name: data-protection
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cfs-alerts
+  namespace: cfs
+spec:
+  type: ClusterIP
+  selector:
+    app: cfs-alerts
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080

@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B0F19"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:clickable="true"
+        android:focusable="true">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Select Scan Mode"
+            android:textSize="14sp"
+            android:textColor="#F9FAFB"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spnRegistryScanMode"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/sweet_input_selector" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. Scan Tag EPC"
+            android:textSize="14sp"
+            android:textColor="#F9FAFB"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <EditText
+                android:id="@+id/etEpc"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:hint="RFID Tag EPC"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp" />
+
+            <Button
+                android:id="@+id/btnScanEpc"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="Scan"
+                android:layout_marginLeft="8dp"
+                android:background="@drawable/sweet_login_btn_bg"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="3. Select Tag Type"
+            android:textSize="14sp"
+            android:textColor="#F9FAFB"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <Spinner
+            android:id="@+id/spnTagType"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/sweet_input_selector"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvDynamicHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="4. Tag Details"
+            android:textSize="14sp"
+            android:textColor="#F9FAFB"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <!-- MEDICINE FIELDS -->
+        <LinearLayout
+            android:id="@+id/llMedicineFields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <Spinner
+                android:id="@+id/spnMedicine"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/sweet_input_selector"
+                android:layout_marginBottom="12dp" />
+
+            <LinearLayout
+                android:id="@+id/llMedicineDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#1E293B"
+                android:padding="12dp"
+                android:layout_marginBottom="12dp">
+                <EditText
+                    android:id="@+id/etMedDetailsName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Medicine Name"
+                    android:textSize="14sp"
+                    android:textColor="#F9FAFB"
+                    android:textColorHint="#9CA3AF"
+                    android:background="@drawable/sweet_input_selector"
+                    android:padding="8dp"
+                    android:layout_marginBottom="8dp"/>
+                <EditText
+                    android:id="@+id/etMedDetailsSku"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="SKU Code"
+                    android:textSize="14sp"
+                    android:textColor="#F9FAFB"
+                    android:textColorHint="#9CA3AF"
+                    android:background="@drawable/sweet_input_selector"
+                    android:padding="8dp"
+                    android:layout_marginBottom="8dp"/>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+                    <EditText
+                        android:id="@+id/etMedDetailsBatch"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:hint="Batch No"
+                        android:textSize="14sp"
+                        android:textColor="#F9FAFB"
+                        android:textColorHint="#9CA3AF"
+                        android:background="@drawable/sweet_input_selector"
+                        android:padding="8dp"
+                        android:layout_marginRight="4dp"/>
+                    <EditText
+                        android:id="@+id/etMedDetailsLot"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:hint="Lot No"
+                        android:textSize="14sp"
+                        android:textColor="#F9FAFB"
+                        android:textColorHint="#9CA3AF"
+                        android:background="@drawable/sweet_input_selector"
+                        android:padding="8dp"
+                        android:layout_marginLeft="4dp"/>
+                </LinearLayout>
+                <EditText
+                    android:id="@+id/etMedDetailsExpiry"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Expiry Date (yyyy-MM-dd)"
+                    android:textSize="14sp"
+                    android:textColor="#F9FAFB"
+                    android:textColorHint="#9CA3AF"
+                    android:background="@drawable/sweet_input_selector"
+                    android:padding="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:cursorVisible="false"/>
+                <EditText
+                    android:id="@+id/etMedDetailsMfg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Manufacturer"
+                    android:textSize="14sp"
+                    android:textColor="#F9FAFB"
+                    android:textColorHint="#9CA3AF"
+                    android:background="@drawable/sweet_input_selector"
+                    android:padding="8dp"
+                    android:layout_marginBottom="8dp"/>
+                <EditText
+                    android:id="@+id/etMedDetailsDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Description"
+                    android:textSize="14sp"
+                    android:textColor="#F9FAFB"
+                    android:textColorHint="#9CA3AF"
+                    android:background="@drawable/sweet_input_selector"
+                    android:padding="8dp" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/etMedicineAmount"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Amount on one strip"
+                android:inputType="number"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+        </LinearLayout>
+
+        <!-- BOX/CARTON FIELDS -->
+        <LinearLayout
+            android:id="@+id/llBoxFields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <EditText
+                android:id="@+id/etBoxName"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Box / Carton Name"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+        </LinearLayout>
+
+        <!-- SHELF LOCATION FIELDS -->
+        <LinearLayout
+            android:id="@+id/llLocationFields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <EditText
+                android:id="@+id/etLocationCode"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Location Code (e.g. WH-A-1)"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+            <EditText
+                android:id="@+id/etWarehouse"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Warehouse Location"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+            <EditText
+                android:id="@+id/etAisle"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Aisle"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+            <EditText
+                android:id="@+id/etRow"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Row"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+            <EditText
+                android:id="@+id/etShelf"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Shelf Details"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+        </LinearLayout>
+
+        <!-- GENERIC FIELDS -->
+        <LinearLayout
+            android:id="@+id/llGenericFields"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <EditText
+                android:id="@+id/etManufacturer"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Manufacturer"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+
+            <EditText
+                android:id="@+id/etVendor"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Vendor"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+
+            <EditText
+                android:id="@+id/etMemoryBank"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="Memory Bank (e.g. EPC, USER)"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#9CA3AF"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:layout_marginBottom="12dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="4. Select Tag Status"
+            android:textSize="14sp"
+            android:textColor="#F9FAFB"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <Spinner
+            android:id="@+id/spnStatus"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/sweet_input_selector"
+            android:layout_marginBottom="16dp" />
+
+        <EditText
+            android:id="@+id/etRemarks"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:hint="Remarks"
+            android:textColor="#F9FAFB"
+            android:textColorHint="#9CA3AF"
+            android:textSize="14sp"
+            android:background="@drawable/sweet_input_selector"
+            android:padding="12dp"
+            android:gravity="top|left"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btnRegister"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="Register Tag"
+            android:background="@drawable/sweet_login_btn_bg"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:textAllCaps="false"
+            android:layout_marginBottom="16dp" />
+            
+    </LinearLayout>
+</ScrollView>

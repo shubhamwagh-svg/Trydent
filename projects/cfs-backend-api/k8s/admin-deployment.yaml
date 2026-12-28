@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: cfs-admin
+  namespace: cfs
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: cfs-admin
+
+  template:
+    metadata:
+      labels:
+        app: cfs-admin
+
+    spec:
+      nodeSelector:
+        kubernetes.azure.com/agentpool: appb2s
+
+      containers:
+        - name: cfs-admin
+
+          image: cfsdevacr-atg4f8hgf0apg9e4.azurecr.io/cfs-admin:1.0.1
+
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: cfs-admin-config
+
+            - secretRef:
+                name: cfs-admin-secrets
+
+          volumeMounts:
+            - name: jwt-keys
+              mountPath: /mnt/jwt
+              readOnly: true
+
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+      volumes:
+        - name: jwt-keys
+          secret:
+            secretName: cfs-admin-jwt

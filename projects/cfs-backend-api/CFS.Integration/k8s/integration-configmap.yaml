@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cfs-integration-config
+  namespace: cfs
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  Jwt__Issuer: "CFS.Admin"
+  Jwt__Audience: "cfs-api"
+  Jwt__PublicKeyPath: "/mnt/jwt/jwt-public.pem"
+  ServiceBus__BusinessEventsTopic: "cfs-business-events"
+  ServiceBus__IntegrationSubscription: "integration-webhooks"
+  ServiceBus__GateCommandsQueue: "gate-commands"
+  Workers__Enabled: "false"
+  Workers__PollIntervalSeconds: "5"
+  Workers__BatchSize: "50"
+  Workers__WebhookTimeoutSeconds: "30"
+  PartnerBootstrap__Enabled: "true"
+  PartnerBootstrap__Code: "sarveshwar-cfs"
+  PartnerBootstrap__Name: "Sarveshwar CFS"
+  PartnerBootstrap__ExpectedSender: "Sarveshwar-CFS"
+  PartnerBootstrap__ExpectedReceiver: "Prosper-SYMS"
+  PartnerBootstrap__WebhookAuthType: "HmacSha256"
+  PartnerBootstrap__WebhookSecretName: "SarveshwarWebhookSecret"

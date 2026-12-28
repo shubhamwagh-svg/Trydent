@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="app_name">UHF</string>
+	<string name="rdoBtn_singleScan">Single</string>
+	<string name="rdoBtn_continuous">Auto</string>
+	<string name="chkAnti">Anti</string>
+	<string name="btnScan">Start</string>
+	<string name="tab_Scan">Scan</string>
+	<string name="tab_WriteData">Write</string>
+	<string name="tab_ReadData">Read</string>
+	<string name="tab_set">Config</string>
+	<string name="btnClear">Clear</string>
+	<string name="tvTotal">Total</string>
+	<string name="tvBank">Bank:</string>
+	<string name="tvAddress">Ptr:</string>
+	<string name="tvPassword">Access Pwd:</string>
+	<string name="tvLeng">Len:</string>
+	<string name="tvData">Data:</string>
+	<string name="btnReadData">Read</string>
+	<string name="btnSetFre">FrequencySet</string>
+    <string name="btnGetFre">Read Frequency</string>
+    <string name="btnGetPower">Read power</string>
+    <string name="btnSetPower">PowerSet</string>   
+    <string name="tvTime">Work</string>
+    <string name="tvWait">Wait</string>
+    <string name="btnGetTime">Read Pwn</string>
+    <string name="btnSetTime">PwmSet</string>
+    <string name="tvWorkMode">Frequency</string>
+    <string name="tvPower">power</string>
+    <string name="tvQValues">Q value:</string>
+    <string name="tvTagUii">Tag</string>
+    <string name="tvTagLen">Leng</string>
+    <string name="tvTagCount">num</string>
+    <string name="btnWriteData">Write</string>
+  <string name="btnSetSession">Set Session</string>
+  <string name="btnGetSession">Get Session</string>
+  <string name="tvSession">Session ID</string>
+  <string name="tvInventoried">Inventoried Flag</string>
+  <string name="btnFilter">Filter</string>
+  <string name="tvPtr">Start Add.</string>
+  <string name="tvLen">Length</string>
+  <string name="tvData2">Data</string>
+	<string name="dash_check_out">Check Out</string>
+	<string name="dash_check_in">Check In</string>
+	<string name="dash_start_inventory">Start Inventory</string>
+	<string name="dash_equipments">Equipments</string>
+	<string name="dash_transfer_equipment">Transfer Equipment</string>
+	<string name="dash_add_equipment">Add Equipment by RFID Tag</string>
+<string-array name="arrayAntiQ">
+	    <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+</string-array>
+ <string-array name="arrayBank">
+        <item>RESERVED</item>
+        <item>EPC</item>
+        <item>TID</item>
+        <item>USER</item>
+ </string-array>
+  <string-array name="arraySession">
+    <item>S0</item>
+    <item>S1</item>
+    <item>S2</item>
+    <item>S3</item>
+  </string-array>
+  <string-array name="arrayInventoried">
+    <item>A</item>
+    <item>B</item>
+  </string-array>
+  <string name="China_Standard_plus">China Standard plus(920~925MHz)</string>
+  <string name="ETSI_Standard">ETSI Standard(865~868MHz)</string>
+  <string name="United_States_Standard">United States Standard(902~928MHz)</string>
+  <string name="Fixed_Frequency_915MHz">Fixed Frequency(915MHz)</string>
+  <string name="China_Standard_840_845MHz">China Standard(840~845MHz)</string>
+  <string name="China_Standard_920_925MHz">China Standard(920~925MHz)</string>
+  <string name="vietnam_918_923MHz">Vietnam(918~923MHz)</string>
+  <string name="South_Africa_915_919MHz">South Africa(915~919MHz)</string>
+  <string name="Korea">Korea</string>
+  <string name="Japan">Japan</string>
+  <string name="Morocco">Morocco</string>
+  <string name="Russia_860_867MHZ">Russia( 860MHz-867.6MHz)</string>
+  <string name="TAIWAN">Taiwan</string>
+  <string name="Peru_915_928MHz">Peru(915MHz-928MHz)</string>
+   <string-array name="arrayMode">
+        <item>@string/China_Standard_840_845MHz</item>
+        <item>@string/China_Standard_920_925MHz</item>
+        <item>@string/ETSI_Standard</item>
+        <item>@string/United_States_Standard</item>
+        <item>@string/Korea</item>
+        <item>@string/Japan</item>
+        <item>@string/South_Africa_915_919MHz</item>
+        <item>@string/TAIWAN</item>
+        <item>@string/vietnam_918_923MHz</item>
+        <item>@string/Peru_915_928MHz</item>
+        <item>@string/Russia_860_867MHZ</item>
+        <item>@string/Morocco</item>
+  </string-array>
+    <string-array name="arrayPower">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+        <item>16</item>
+        <item>17</item>
+        <item>18</item>
+        <item>20</item>
+        <item>21</item>
+        <item>22</item>
+        <item>23</item>
+        <item>24</item>
+        <item>25</item>
+        <item>26</item>
+        <item>27</item>
+        <item>28</item>
+        <item>29</item>
+        <item>30</item>
+    </string-array>
+    <string-array name="arrayAssetType">
+        <item>Select an item</item>
+		<item>Line Trimmer</item>
+		<item>Chainsaw</item>
+		<item>Trimmer</item>
+		<item>Equipment</item>
+		<item>Spreader</item>
+		<item>Blower</item>
+		<item>Chipper</item>
+		<item>Shears</item>
+		<item>Truck</item>
+		<item>Mower</item>
+    </string-array>
+    <string name="login_title">Member Login</string>
+    <string name="login_username_hint">Email</string>
+    <string name="login_password_hint">Password</string>
+    <string name="login_btn_text">LOGIN</string>
+    <string name="login_error_empty">Please enter email and password</string>
+    <string name="login_error_invalid">Invalid email or password</string>
+    <string name="checkout_type_title">Select Check-Out Type</string>
+    <string name="checkout_type_truck">Truck-Based</string>
+    <string name="checkout_type_truck_desc">Assign to a specific truck and crew</string>
+    <string name="checkout_type_individual">Individual</string>
+    <string name="checkout_type_individual_desc">Assign to an individual employee</string>
+    <string name="checkout_type_driver">Driver-Based</string>
+    <string name="checkout_type_driver_desc">Assign to a specific driver / supervisor</string>
+    <string name="btn_continue">Continue</string>
+    <string name="checkout_details_title">Check-Out - Select Truck</string>
+    <string name="label_select_truck">Select Truck</string>
+    <string name="label_crew_member">Crew Member</string>
+    <string name="label_job_site">Job Site</string>
+    <string name="btn_start_scanning">Start Scanning</string>
+    <string name="checkout_summary_title">4. Checkout Summary</string>
+    <string name="btn_confirm_send">Confirm &amp; Send</string>
+    <string name="checkin_details_title">Check-In - Select Truck</string>
+    <string name="btn_continue_to_checkin">Continue to Check-In</string>
+    <string name="checkin_summary_title">Return Summary</string>
+    <string name="label_returned_items">Returned Items</string>
+    <string name="label_missing_items">Missing Items</string>
+    <string name="label_extra_items">Extra Items</string>
+    <string name="btn_confirm_return">Confirm Return</string>
+</resources>

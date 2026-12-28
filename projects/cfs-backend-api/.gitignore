@@ -1,0 +1,41 @@
+## Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+
+## Build and publish outputs
+**/bin/
+**/obj/
+**/publish/
+**/publish_syapi/
+**/publish_admin/
+*.zip
+
+## Environment and local configs
+appsettings.Local.json
+local.settings.json
+**/local.settings.json
+.env
+
+## RSA development keys
+keys/*.pem
+!CFS.Admin/src/CFS.Admin.Api/keys/dev-private.pem
+!CFS.Admin/src/CFS.Admin.Api/keys/dev-public.pem
+!CFS.Gate/src/CFS.Gate.Api/keys/dev-public.pem
+
+## Frontend UI
+cfs-admin-UI/
+
+# Local secrets
+*.env
+*.secret
+*.secrets
+admin-db-secret.env
+
+# Kubernetes local secret files
+k8s/*secret*.env
+k8s/*.secret
+k8s/*.secrets

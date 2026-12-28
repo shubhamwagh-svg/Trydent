@@ -1,0 +1,51 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11626.88 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CFS.Gate.Domain", "src\CFS.Gate.Domain\CFS.Gate.Domain.csproj", "{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CFS.Gate.Application", "src\CFS.Gate.Application\CFS.Gate.Application.csproj", "{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CFS.Gate.Infrastructure", "src\CFS.Gate.Infrastructure\CFS.Gate.Infrastructure.csproj", "{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CFS.Gate.Api", "src\CFS.Gate.Api\CFS.Gate.Api.csproj", "{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CFS.Gate.Functions", "src\CFS.Gate.Functions\CFS.Gate.Functions.csproj", "{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C005}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CFS.Gate.Test", "tests\CFS.Gate.Test\CFS.Gate.Test.csproj", "{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C007}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C007}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C007}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C007}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B50D0D0C-1B3A-4DC4-93F0-13DAB1A8C007}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

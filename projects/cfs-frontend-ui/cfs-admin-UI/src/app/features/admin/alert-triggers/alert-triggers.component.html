@@ -1,0 +1,188 @@
+<div class="flex flex-col gap-4">
+  <app-page-header [back]="true" backFallback="/admin" [title]="'ADMIN.AT_TITLE' | translate" [subtitle]="'ADMIN.AT_RULE_NOTE' | translate">
+    @if (!loading()) {
+    <ng-container header-actions>
+    @let rm = roleMail();
+    <!-- Role-wise mail, one switch for every module, at the top right beside the title -->
+    <div class="flex items-center gap-3 rounded-xl border-2 px-4 py-2.5 shadow-sm"
+      [class]="rm ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'"
+      [title]="'ADMIN.AT_ROLE_MAIL_HINT' | translate">
+      <span class="material-icons-outlined text-[22px]" [class]="rm ? 'text-emerald-600' : 'text-slate-400'">groups</span>
+      <span class="flex flex-col leading-tight">
+        <span class="text-sm font-bold text-[#0f2851] dark:text-white">{{ 'ADMIN.AT_ROLE_MAIL' | translate }}</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">{{ 'ADMIN.AT_ROLE_MAIL_ALL' | translate }}</span>
+      </span>
+      <button type="button" role="switch" data-role-mail [attr.aria-checked]="rm" (click)="toggleRoleMail()" [disabled]="!canEdit() || !!roleMailProgress()"
+        [attr.aria-label]="'ADMIN.AT_ROLE_MAIL' | translate"
+        class="relative ml-2 h-7 w-12 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed cursor-pointer" [class]="rm ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'">
+        <span class="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all" [class]="rm ? 'left-[22px]' : 'left-0.5'"></span>
+      </button>
+      <span class="w-7 text-sm font-extrabold" [class]="rm ? 'text-emerald-600' : 'text-slate-400'">{{ (rm ? 'COMMON.ON' : 'COMMON.OFF') | translate }}</span>
+    </div>
+    </ng-container>
+    }
+  </app-page-header>
+
+  @if (!canEdit()) {<p class="text-xs text-slate-500">{{ 'ADMIN.AT_READ_ONLY' | translate }}</p>}
+
+  @if (loading()) {
+  <p class="py-16 text-center text-sm text-slate-500">{{ 'ADMIN.AT_LOADING' | translate }}</p>
+  } @else {
+  <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)] min-[1440px]:grid-cols-[220px_minmax(0,1fr)_300px]">
+  <!-- Modules as cards down the left -->
+  <nav class="flex flex-row gap-2 overflow-x-auto lg:sticky lg:top-20 lg:flex-col lg:overflow-visible" [attr.aria-label]="'ADMIN.AT_MODULES' | translate">
+    @for (g of groups(); track g.module) {
+    @let on = !search() && g.module === currentGroup()?.module;
+    <button type="button" (click)="selectModule(g.module)" [attr.aria-current]="on ? 'page' : null"
+      class="flex min-w-[190px] shrink-0 items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left lg:min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand"
+      [class]="on ? 'border-[#0f2851] bg-[#0f2851] text-white shadow-sm dark:border-blue-600 dark:bg-blue-600' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:shadow-xs dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-200'">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" [class]="on ? 'bg-white/15' : 'bg-slate-100 text-[#0f2851] dark:bg-slate-800 dark:text-blue-200'">
+        <span class="material-icons-outlined text-[20px]">{{ moduleIcon(g.module) }}</span></span>
+      <span class="min-w-0">
+        <span class="block text-sm leading-tight font-bold">{{ g.label }}</span>
+        <span class="block text-[11px]" [class]="on ? 'text-white/70' : 'text-slate-400'">{{ 'ADMIN.AT_COUNT_TITLE' | translate:{ set: configured(g.rules), total: g.rules.length } }}</span>
+      </span>
+    </button>
+    }
+  </nav>
+    <!-- Alerts of the module -->
+    <section class="flex min-w-0 flex-col rounded-[14px] border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111a2e]">
+      <header class="flex flex-col gap-3 border-b border-slate-100 px-5 pt-4 pb-3 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-xl font-black text-[#0f2851] dark:text-white">
+            {{ search() ? ('ADMIN.AT_SEARCH_RESULTS' | translate:{ count: visible().length }) : currentGroup()?.label }}
+          </h2>
+          <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" [placeholder]="'ADMIN.AT_SEARCH' | translate" [attr.aria-label]="'ADMIN.AT_SEARCH' | translate"
+            class="ml-auto h-9 w-full max-w-[240px] rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm focus:border-brand focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
+          @if (canEdit() && !search()) {
+          <button type="button" (click)="bulkOpen.set(!bulkOpen())" [attr.aria-expanded]="bulkOpen()"
+            class="flex h-9 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-bold text-white hover:bg-brand-dark cursor-pointer">
+            <span class="material-icons-outlined text-base">group_add</span>{{ 'ADMIN.AT_BULK_APPLY' | translate }}</button>
+          }
+        </div>
+        @if (roleMailProgress(); as p) {<p class="text-xs text-slate-500">{{ 'ADMIN.AT_BULK_PROGRESS' | translate:p }}</p>}
+        @if (roleMailMsg(); as m) {<p class="text-xs" [class]="m.kind === 'ok' ? 'text-emerald-600' : 'text-rose-600'">{{ m.text }}</p>}
+
+        @if (!search() && currentGroup(); as g) {
+        <!-- Priority chips: filter the module's alerts -->
+        <div class="flex flex-wrap gap-1.5" role="group" [attr.aria-label]="'ADMIN.AT_PRIORITY' | translate">
+          <button type="button" (click)="levelFilter.set('ALL')" [attr.aria-pressed]="levelFilter() === 'ALL'"
+            class="rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer"
+            [class]="levelFilter() === 'ALL' ? 'border-[#0f2851] bg-[#0f2851] text-white dark:border-blue-500 dark:bg-blue-600' : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300'">
+            {{ 'COMMON.ALL' | translate }} {{ g.rules.length }}</button>
+          @for (lv of levels; track lv) {
+          @let n = levelCount(g.rules, lv);
+          @if (n) {
+          <button type="button" (click)="levelFilter.set(levelFilter() === lv ? 'ALL' : lv)" [attr.aria-pressed]="levelFilter() === lv"
+            class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize cursor-pointer"
+            [class]="levelFilter() === lv ? levelPill(lv) + ' border-transparent' : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300'">
+            @if (levelFilter() !== lv) {<span class="h-2 w-2 rounded-full" [class]="levelBg(lv)"></span>}
+            {{ lv.toLowerCase() }} {{ n }}</button>
+          }
+          }
+        </div>
+        }
+
+        @if (bulkOpen() && canEdit() && !search()) {
+        <div class="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800/40">
+          <input type="text" [value]="bulkText()" (input)="bulkText.set($any($event.target).value)" (keydown.enter)="applyToModule()" [disabled]="!!bulkProgress()"
+            [placeholder]="'ADMIN.AT_BULK_LABEL' | translate:{ module: currentGroup()?.label }" [attr.aria-label]="'ADMIN.AT_BULK_LABEL' | translate:{ module: currentGroup()?.label }"
+            class="h-8 min-w-[220px] flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm focus:border-brand focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
+          <button type="button" (click)="applyToModule()" [disabled]="!!bulkProgress() || !bulkText().trim()"
+            class="h-8 rounded-md bg-brand px-3 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-40 cursor-pointer">
+            {{ bulkProgress() ? ('ADMIN.AT_BULK_PROGRESS' | translate:{ done: bulkProgress()!.done, total: bulkProgress()!.total }) : ('COMMON.SAVE' | translate) }}</button>
+        </div>
+        }
+        @if (bulkMsg(); as m) {<p class="text-xs" [class]="m.kind === 'ok' ? 'text-emerald-600' : 'text-rose-600'">{{ m.text }}</p>}
+      </header>
+
+      <!-- One row per alert, its priority as the left strip -->
+      <ul class="flex flex-col gap-2 p-3">
+        @for (r of visible(); track r.code) {
+        @let v = view(r);
+        <li class="relative overflow-hidden rounded-xl border border-slate-100 py-3 pr-4 pl-5 transition-colors hover:border-slate-200 dark:border-slate-800"
+          [class]="v.enabled ? 'bg-white dark:bg-slate-900/40' : 'bg-slate-50 dark:bg-slate-900/70'">
+          <span class="absolute inset-y-0 left-0 w-1.5" [class]="levelBg(r.level)" aria-hidden="true"></span>
+          <div class="flex items-center gap-2.5" [class.opacity-50]="!v.enabled">
+            <span class="rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wide" [class]="levelPill(r.level)">{{ r.level }}</span>
+            <span class="truncate font-semibold text-slate-800 dark:text-slate-100">{{ r.title }}</span>
+            @if (search()) {<span class="text-[11px] text-slate-400">{{ moduleName(r.module) }}</span>}
+            <span class="material-icons-outlined cursor-help text-[16px] text-slate-300 hover:text-slate-500" [title]="details(r)" [attr.aria-label]="details(r)" tabindex="0">info</span>
+            <button type="button" role="switch" [attr.aria-checked]="v.enabled" (click)="toggle(r)" [disabled]="!canEdit()"
+              [attr.aria-label]="(v.enabled ? 'ADMIN.AT_TURN_OFF' : 'ADMIN.AT_TURN_ON') | translate:{ alert: r.title }"
+              class="relative ml-auto h-5 w-9 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed cursor-pointer" [class]="v.enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'">
+              <span class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all" [class]="v.enabled ? 'left-[18px]' : 'left-0.5'"></span>
+            </button>
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            @for (e of v.recipients; track e) {
+            <span class="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white py-0.5 pr-1 pl-0.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <span class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white" [class]="avatar(e)">{{ initial(e) }}</span>{{ e }}
+              @if (canEdit()) {
+              <button type="button" (click)="removeEmail(r, e)" [attr.aria-label]="'ADMIN.AT_REMOVE' | translate:{ email: e }" class="flex h-4 w-4 items-center justify-center rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer">
+                <span class="material-icons text-[12px]">close</span></button>
+              }
+            </span>
+            }
+            @if (canEdit()) {
+            @if (addOpen() === r.code || inputs()[r.code]) {
+            <input [id]="'at-add-' + r.code" type="text" [value]="inputs()[r.code] ?? ''" (input)="setInput(r.code, $any($event.target).value)" (keydown)="onKey(r, $event)"
+              (keydown.escape)="addOpen.set(null)" (blur)="inputs()[r.code]?.trim() ? addEmails(r) : addOpen.set(null)"
+              placeholder="name@company.com" [attr.aria-label]="'ADMIN.AT_ADD_EMAIL_FOR' | translate:{ alert: r.title }"
+              class="h-7 min-w-[200px] rounded-full border border-brand/40 bg-white px-3 text-xs focus:border-brand focus:outline-none dark:bg-slate-900" />
+            } @else {
+            <button type="button" (click)="openAdd(r.code)" [attr.aria-label]="'ADMIN.AT_ADD_EMAIL_FOR' | translate:{ alert: r.title }"
+              class="flex h-7 items-center gap-1 rounded-full border border-dashed border-slate-300 px-2.5 text-xs font-semibold text-slate-500 hover:border-brand hover:text-brand cursor-pointer dark:border-slate-600 dark:text-slate-400">
+              <span class="material-icons text-[14px]">add</span>{{ 'ADMIN.AT_ADD_EMAIL' | translate }}</button>
+            }
+            } @else if (!v.recipients.length) {
+            <span class="text-xs text-slate-400">{{ 'ADMIN.AT_NO_EMAILS' | translate }}</span>
+            }
+          </div>
+
+          @if (messages()[r.code] || (dirty(r) && canEdit())) {
+          <div class="mt-2 flex items-center gap-2 text-xs">
+            @if (messages()[r.code]; as m) {<span [class]="m.kind === 'ok' ? 'text-emerald-600' : 'text-rose-600'">{{ m.text }}</span>}
+            @if (dirty(r) && canEdit()) {
+            <button type="button" (click)="undo(r)" class="ml-auto rounded-md px-2 py-1 font-semibold text-slate-500 hover:bg-slate-100 cursor-pointer dark:hover:bg-slate-800">{{ 'COMMON.CANCEL' | translate }}</button>
+            <button type="button" (click)="save(r)" [disabled]="saving().has(r.code)" class="rounded-md bg-brand px-3 py-1 font-bold text-white hover:bg-brand-dark disabled:opacity-50 cursor-pointer">
+              {{ (saving().has(r.code) ? 'ADMIN.AT_SAVING' : 'COMMON.SAVE') | translate }}</button>
+            }
+          </div>
+          }
+        </li>
+        } @empty {
+        <li class="py-10 text-center text-sm text-slate-500">{{ 'ADMIN.AT_NO_MATCH' | translate }}</li>
+        }
+      </ul>
+    </section>
+
+    <!-- Logs of the module: who changed what, and when -->
+    @if (!search()) {
+    <aside class="rounded-[14px] border border-slate-200 bg-white p-4 lg:col-start-2 min-[1440px]:col-start-auto min-[1440px]:sticky min-[1440px]:top-20 dark:border-slate-800 dark:bg-[#111a2e]">
+      <h3 class="mb-3 flex items-center gap-1.5 text-sm font-bold text-[#0f2851] dark:text-white">
+        <span class="material-icons-outlined text-[18px] text-slate-400">history</span>{{ 'ADMIN.AT_LOGS' | translate }}
+        @if (historyLoading()) {<span class="ml-auto text-[11px] font-medium text-slate-400">{{ 'COMMON.LOADING' | translate }}</span>}</h3>
+      @let all = moduleLogs();
+      <ol class="relative ml-2.5 flex flex-col gap-4 border-l border-slate-200 pl-5 dark:border-slate-700">
+        @for (l of showAllLogs() ? all : all.slice(0, 6); track $index) {
+        <li class="relative text-xs">
+          <span class="absolute top-0 -left-[31px] flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white ring-4 ring-white dark:ring-[#111a2e]" [class]="avatar(l.by)">{{ initial(l.by) }}</span>
+          <p class="text-slate-700 dark:text-slate-200"><b>{{ l.by }}</b> · {{ l.title }}</p>
+          <p class="text-slate-500 dark:text-slate-400">{{ l.changes.length ? l.changes.join(', ') : ('ADMIN.AT_LOG_UPDATED' | translate) }}</p>
+          <p class="mt-0.5 text-[11px] text-slate-400">{{ when(l.at) }}</p>
+        </li>
+        } @empty {
+        <li class="text-xs text-slate-400">{{ 'ADMIN.AT_NO_LOGS' | translate }}</li>
+        }
+      </ol>
+      @if (all.length > 6) {
+      <button type="button" (click)="showAllLogs.set(!showAllLogs())" class="mt-3 text-xs font-semibold text-brand hover:underline cursor-pointer dark:text-blue-300">
+        {{ (showAllLogs() ? 'ADMIN.AT_LOGS_LESS' : 'ADMIN.AT_LOGS_ALL') | translate:{ count: all.length } }}</button>
+      }
+    </aside>
+    }
+  </div>
+  }
+</div>

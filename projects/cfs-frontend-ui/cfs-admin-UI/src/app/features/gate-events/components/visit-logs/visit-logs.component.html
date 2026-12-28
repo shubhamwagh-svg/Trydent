@@ -1,0 +1,16 @@
+<!-- Logs: who changed this gate entry, when, and what -->
+<div class="flex flex-col gap-2">
+  <h3 class="text-sm font-bold text-[#0f2851] dark:text-white">{{ 'GATE_EVENTS.LOGS' | translate }}</h3>
+  @for (l of logs(); track $index) {
+  <div class="rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-slate-500"><b class="text-slate-900 dark:text-white">{{ l.action }}</b>&nbsp;by&nbsp;<b class="text-slate-800 dark:text-slate-200">{{ l.who }}</b></span>
+      <span class="text-[11px] text-slate-500">{{ when(l.at) }}</span>
+    </div>
+    @for (c of l.changes; track c) { <div class="font-mono text-[11px] text-slate-700 dark:text-slate-300">{{ c }}</div> }
+    @if (l.notes) { <div class="mt-0.5 text-slate-600 dark:text-slate-400">{{ 'CUSTOMS.NOTES_LABEL' | translate }}: {{ l.notes }}</div> }
+  </div>
+  } @empty {
+  <p class="text-xs text-slate-500 dark:text-slate-400">{{ 'GATE_EVENTS.NO_LOGS' | translate }}</p>
+  }
+</div>

@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cfs-alerts-config
+  namespace: cfs
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+  HttpsRedirection__Enabled: "false"
+  Swagger__Enabled: "true"
+
+  Jwt__Issuer: "CFS.Admin"
+  Jwt__Audience: "cfs-api"
+  Jwt__ClockSkewSeconds: "30"
+  Jwt__Keys__0__KeyId: "cfs-admin-rsa-1"
+  Jwt__Keys__0__PublicKeyPath: "/mnt/jwt/cfs-admin-rsa-1-public.pem"
+
+  Alerts__Enabled: "true"
+  Alerts__RealTimeOnly: "true"
+  AlertsWorker__Enabled: "true"
+  AlertsWorker__EvaluationIntervalSeconds: "30"
+  AlertsWorker__EscalationIntervalSeconds: "30"
+
+  ReportsWorker__Enabled: "true"
+  ReportsWorker__PollIntervalSeconds: "30"
+  ReportsWorker__MaxExportRows: "100000"
+  ReportsWorker__RetentionDays: "90"
+
+  Notifications__Email__Enabled: "true"
+  Notifications__Email__Host: "smtp.gmail.com"
+  Notifications__Email__Port: "587"
+  Notifications__Email__EnableSsl: "true"
+  Notifications__Email__FromName: "CFS Alerts"
+  Notifications__Email__DefaultRecipients__0: "prosperinfotechadmin@gmail.com"
+  Notifications__Email__ExcludedRecipients__0: "abhay@prosperinfotech.com"
+  Notifications__Email__ExcludedRecipients__1: "prajwal@prosperinfotech.com"
+
+  Cors__AllowedOrigins__0: "http://localhost:4200"
+  Cors__AllowedOrigins__1: "https://icy-grass-066c5d100.2.azurestaticapps.net"
+  Cors__AllowedOrigins__2: "https://smartyard.prosperinfotech.com"
+  Cors__AllowedOrigins__3: "https://cfs.prosperinfotech.com"

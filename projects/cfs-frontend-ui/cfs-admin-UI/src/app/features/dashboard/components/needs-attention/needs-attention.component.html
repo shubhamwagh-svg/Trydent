@@ -1,0 +1,26 @@
+<div class="dashboard-card flex h-full flex-col p-4">
+  <div class="mb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <h3 class="card-title truncate">{{ 'DASHBOARD.RECENT_ALERTS' | translate }}</h3>
+      @if (isDemo()) {
+        <span class="demo-tag" [title]="'DASHBOARD.DEMO_ALERTS_TITLE' | translate">{{ 'DASHBOARD.DEMO' | translate }}</span>
+      }
+    </div>
+    <a routerLink="/alerts" class="card-link">{{ 'COMMON.VIEW_ALL' | translate }}</a>
+  </div>
+
+  <ul class="flex flex-1 flex-col">
+    @for (r of rows(); track $index) {
+      <li class="alert-row">
+        <span class="level" [class]="'level-' + r.level.toLowerCase()">
+          <i></i>{{ r.level }}
+        </span>
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="alert-title">{{ r.title }}</span>
+          <span class="alert-detail truncate">{{ r.detail }}</span>
+        </span>
+        <span class="alert-ago">{{ r.ago }}</span>
+      </li>
+    }
+  </ul>
+</div>
