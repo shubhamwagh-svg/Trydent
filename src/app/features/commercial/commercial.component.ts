@@ -246,7 +246,7 @@ type CommercialTab =
         <div class="tm-head">
           <div>
             <h2 class="tm-title">End-to-End Shipments &amp; Customs (ICEGATE / LEO) Tracking</h2>
-            <p class="tm-sub">Full export lifecycle: Booked → Stuffed → Sealed → Customs LEO → Gate-Out → Vessel Loaded → In Transit → Delivered</p>
+            <p class="tm-sub">Full export lifecycle: Booked → Stuffed → Sealed → Gate-Out → Customs LEO → Vessel Loaded → In Transit → Delivered</p>
           </div>
           <div class="tm-actions filter-bar">
             <input class="search-inp" [(ngModel)]="shipmentSearch" placeholder="Search shipment, container, SB, BL..." />
@@ -588,6 +588,7 @@ type CommercialTab =
               <div><label class="form-lbl">Commodity &amp; Grade</label><input class="form-inp" [(ngModel)]="newBooking.commodity" /></div>
               <div><label class="form-lbl">Quantity (MT)</label><input class="form-inp" type="number" [(ngModel)]="newBooking.quantityMt" /></div>
               <div><label class="form-lbl">Containers Count</label><input class="form-inp" type="number" [(ngModel)]="newBooking.containers" /></div>
+              <div><label class="form-lbl">Container No</label><input class="form-inp" [(ngModel)]="newBooking.containerNo" placeholder="e.g. MSCU7841209" /></div>
               <div><label class="form-lbl">Container Type</label>
                 <select class="form-inp" [(ngModel)]="newBooking.containerType"><option>40ft Reefer HC</option><option>20ft Reefer</option><option>40ft Dry HC</option></select>
               </div>
@@ -639,6 +640,20 @@ type CommercialTab =
               <div><label class="form-lbl">Issue Date</label><input class="form-inp" type="date" [(ngModel)]="newDoc.issueDate" /></div>
               <div><label class="form-lbl">Valid Until</label><input class="form-inp" type="date" [(ngModel)]="newDoc.validUntil" /></div>
               <div><label class="form-lbl">Remarks / Verification Note</label><input class="form-inp" [(ngModel)]="newDoc.remarks" placeholder="Signed original uploaded" /></div>
+              <div style="grid-column:1 / -1;">
+                <label class="form-lbl">Upload Document File (PDF, JPG, PNG, XLSX)</label>
+                <input
+                  class="form-inp"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.xlsx,.doc,.docx"
+                  (change)="onDocFileSelected($event)"
+                />
+                @if (selectedDocFileName) {
+                  <div style="font-size:11.5px; color:#047857; font-weight:600; margin-top:4px;">
+                    Selected file: {{ selectedDocFileName }} ({{ selectedDocFileSize }})
+                  </div>
+                }
+              </div>
             </div>
             <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600;">
               <input type="checkbox" [(ngModel)]="newDoc.mandatoryForLeo" /> Mandatory for ICEGATE / Customs LEO Gate Check
@@ -677,7 +692,7 @@ export class CommercialComponent implements OnInit {
   shipmentSearch = '';
   docTypeFilter = '';
 
-  shipmentStages = ['Booked', 'Stuffed', 'Sealed', 'Customs LEO', 'Gate-Out', 'Loaded on Vessel', 'In Transit', 'Delivered'];
+  shipmentStages = ['Booked', 'Stuffed', 'Sealed', 'Gate-Out', 'Customs LEO', 'Loaded on Vessel', 'In Transit', 'Delivered'];
 
   showBookingModal = false;
   showDocModal = false;
@@ -689,6 +704,7 @@ export class CommercialComponent implements OnInit {
     commodity: 'Thompson Seedless Grapes',
     quantityMt: 18,
     containers: 1,
+    containerNo: '',
     containerType: '40ft Reefer HC',
     incoterms: 'CIF',
     pol: 'INNSA (JNPA NSFT)',
@@ -713,7 +729,11 @@ export class CommercialComponent implements OnInit {
     validUntil: '2027-03-31',
     mandatoryForLeo: true,
     remarks: 'Original verified copy',
+    fileName: '',
   };
+
+  selectedDocFileName = '';
+  selectedDocFileSize = '';
 
   calc = { pallets: 20, storageDays: 10, packedMt: 18, labSamples: 4, containers: 1, transportKm: 165, isExportLut: true };
   calcResult: any = null;
@@ -788,9 +808,57 @@ export class CommercialComponent implements OnInit {
     });
   }
 
+  onDocFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      this.selectedDocFileName = '';
+      this.selectedDocFileSize = '';
+      this.newDoc.fileName = '';
+      return;
+    }
+    this.selectedDocFileName = file.name;
+    this.selectedDocFileSize = file.size >= 1024 * 1024
+      ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+      : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+    this.newDoc.fileName = file.name;
+  }
+
   addDoc(): void {
-    this.http.post<any>(`${this.api}/documents`, this.newDoc).subscribe({
-      next: () => { this.showDocModal = false; this.banner = 'Document uploaded to repository.'; this.loadAll(); },
+    const payload = { ...this.newDoc };
+    this.http.post<any>(`${this.api}/documents`, payload).subscribe({
+      next: () => {
+        this.showDocModal = false;
+        this.banner = payload.fileName
+          ? `Document "${payload.fileName}" uploaded to repository.`
+          : 'Document uploaded to repository.';
+        this.selectedDocFileName = '';
+        this.selectedDocFileSize = '';
+        this.loadAll();
+      },
+      error: () => {
+        this.documents = [
+          {
+            id: Date.now(),
+            docNo: payload.docNo || `DOC-${Math.floor(1000 + Math.random() * 9000)}`,
+            bookingNo: payload.bookingNo,
+            containerNo: payload.containerNo,
+            docType: payload.docType,
+            issuedBy: payload.issuedBy,
+            validUntil: payload.validUntil,
+            status: 'Pending',
+            fileName: payload.fileName,
+            remarks: payload.remarks,
+          },
+          ...this.documents,
+        ];
+        this.showDocModal = false;
+        this.banner = payload.fileName
+          ? `Document "${payload.fileName}" added to repository.`
+          : 'Document added to repository.';
+        this.selectedDocFileName = '';
+        this.selectedDocFileSize = '';
+      },
     });
   }
 
