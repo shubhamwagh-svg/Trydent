@@ -589,22 +589,38 @@ type CommercialTab =
         </div>
       }
 
-      <!-- NEW BOOKING MODAL -->
+      <!-- NEW BOOKING MODAL (FULL REAL-LIFE ERP ORDER FORM) -->
       @if (showBookingModal) {
         <div class="modal-backdrop" (click)="showBookingModal = false">
-          <div class="modal-card" (click)="$event.stopPropagation()">
-            <h3 style="margin:0; font-size:16px;">Create Commercial Booking / Order</h3>
-            <div class="form-grid">
-              <div><label class="form-lbl">Customer Name</label><input class="form-inp" [(ngModel)]="newBooking.customerName" /></div>
+          <div class="modal-card" style="max-width:740px;" (click)="$event.stopPropagation()">
+            <h3 style="margin:0; font-size:16px;">Create Commercial Booking / Export Order</h3>
+            <div class="form-grid" style="grid-template-columns:repeat(3,1fr);">
+              <div><label class="form-lbl">Customer / Buyer</label><input class="form-inp" [(ngModel)]="newBooking.customerName" /></div>
+              <div><label class="form-lbl">PO / Order Ref No</label><input class="form-inp" [(ngModel)]="newBooking.orderRef" placeholder="PO-EU-2026-..." /></div>
               <div><label class="form-lbl">CHA Partner</label><input class="form-inp" [(ngModel)]="newBooking.chaPartner" /></div>
-              <div><label class="form-lbl">Commodity</label><input class="form-inp" [(ngModel)]="newBooking.commodity" /></div>
-              <div><label class="form-lbl">Quantity (MT)</label><input class="form-inp" type="number" [(ngModel)]="newBooking.quantityMt" /></div>
               <div><label class="form-lbl">Trade Type</label>
                 <select class="form-inp" [(ngModel)]="newBooking.tradeType"><option>Export</option><option>Domestic</option></select>
               </div>
-              <div><label class="form-lbl">Destination Market</label><input class="form-inp" [(ngModel)]="newBooking.destinationMarket" /></div>
+              <div><label class="form-lbl">Commodity &amp; Grade</label><input class="form-inp" [(ngModel)]="newBooking.commodity" /></div>
+              <div><label class="form-lbl">Quantity (MT)</label><input class="form-inp" type="number" [(ngModel)]="newBooking.quantityMt" /></div>
+              <div><label class="form-lbl">Containers Count</label><input class="form-inp" type="number" [(ngModel)]="newBooking.containers" /></div>
+              <div><label class="form-lbl">Container Type</label>
+                <select class="form-inp" [(ngModel)]="newBooking.containerType"><option>40ft Reefer HC</option><option>20ft Reefer</option><option>40ft Dry HC</option></select>
+              </div>
+              <div><label class="form-lbl">Incoterms</label>
+                <select class="form-inp" [(ngModel)]="newBooking.incoterms"><option>CIF</option><option>FOB</option><option>CFR</option><option>DDP</option></select>
+              </div>
+              <div><label class="form-lbl">Port of Loading (POL)</label><input class="form-inp" [(ngModel)]="newBooking.pol" /></div>
+              <div><label class="form-lbl">Destination / POD</label><input class="form-inp" [(ngModel)]="newBooking.destinationMarket" /></div>
               <div><label class="form-lbl">Shipping Line</label><input class="form-inp" [(ngModel)]="newBooking.shippingLine" /></div>
+              <div><label class="form-lbl">Vessel / Voyage</label><input class="form-inp" [(ngModel)]="newBooking.vesselVoyage" placeholder="MV Maersk..." /></div>
+              <div><label class="form-lbl">ETD Date</label><input class="form-inp" type="date" [(ngModel)]="newBooking.etdDate" /></div>
+              <div><label class="form-lbl">Set Temp (°C)</label><input class="form-inp" type="number" step="0.5" [(ngModel)]="newBooking.setTempC" /></div>
               <div><label class="form-lbl">Estimated Value (USD)</label><input class="form-inp" type="number" [(ngModel)]="newBooking.estimatedValueUsd" /></div>
+              <div><label class="form-lbl">Payment Terms</label>
+                <select class="form-inp" [(ngModel)]="newBooking.paymentTerms"><option>LC at Sight</option><option>TT Advance</option><option>Credit 30 Days</option><option>DA 60 Days</option></select>
+              </div>
+              <div><label class="form-lbl">Special / MRL Notes</label><input class="form-inp" [(ngModel)]="newBooking.notes" placeholder="EU MRL Pass, Pre-cool" /></div>
             </div>
             <div style="display:flex; justify-content:flex-end; gap:8px;">
               <button class="tm-btn tm-btn-outline" (click)="showBookingModal = false">Cancel</button>
@@ -614,13 +630,14 @@ type CommercialTab =
         </div>
       }
 
-      <!-- UPLOAD DOC MODAL -->
+      <!-- UPLOAD DOC MODAL (FULL) -->
       @if (showDocModal) {
         <div class="modal-backdrop" (click)="showDocModal = false">
-          <div class="modal-card" (click)="$event.stopPropagation()">
+          <div class="modal-card" style="max-width:620px;" (click)="$event.stopPropagation()">
             <h3 style="margin:0; font-size:16px;">Register Trade Document</h3>
             <div class="form-grid">
               <div><label class="form-lbl">Booking No</label><input class="form-inp" [(ngModel)]="newDoc.bookingNo" /></div>
+              <div><label class="form-lbl">Shipment / Container No</label><input class="form-inp" [(ngModel)]="newDoc.containerNo" placeholder="MSKU..." /></div>
               <div><label class="form-lbl">Document No</label><input class="form-inp" [(ngModel)]="newDoc.docNo" placeholder="Auto if blank" /></div>
               <div><label class="form-lbl">Document Type</label>
                 <select class="form-inp" [(ngModel)]="newDoc.docType">
@@ -630,10 +647,18 @@ type CommercialTab =
                   <option>Lab COA (Residue/MRL)</option>
                   <option>Certificate of Origin</option>
                   <option>Packing List</option>
+                  <option>Commercial Invoice</option>
+                  <option>E-Way Bill</option>
                 </select>
               </div>
-              <div><label class="form-lbl">Issued By</label><input class="form-inp" [(ngModel)]="newDoc.issuedBy" /></div>
+              <div><label class="form-lbl">Issued By / Authority</label><input class="form-inp" [(ngModel)]="newDoc.issuedBy" /></div>
+              <div><label class="form-lbl">Issue Date</label><input class="form-inp" type="date" [(ngModel)]="newDoc.issueDate" /></div>
+              <div><label class="form-lbl">Valid Until</label><input class="form-inp" type="date" [(ngModel)]="newDoc.validUntil" /></div>
+              <div><label class="form-lbl">Remarks / Verification Note</label><input class="form-inp" [(ngModel)]="newDoc.remarks" placeholder="Signed original uploaded" /></div>
             </div>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600;">
+              <input type="checkbox" [(ngModel)]="newDoc.mandatoryForLeo" /> Mandatory for ICEGATE / Customs LEO Gate Check
+            </label>
             <div style="display:flex; justify-content:flex-end; gap:8px;">
               <button class="tm-btn tm-btn-outline" (click)="showDocModal = false">Cancel</button>
               <button class="tm-btn tm-btn-amber" (click)="addDoc()">Save Document</button>
@@ -675,22 +700,35 @@ export class CommercialComponent implements OnInit {
 
   newBooking = {
     customerName: 'EuroFresh Imports BV',
+    orderRef: 'PO-EU-2026-991',
     chaPartner: 'Skyline Customs & CHA',
     commodity: 'Thompson Seedless Grapes',
     quantityMt: 18,
     containers: 1,
     containerType: '40ft Reefer HC',
+    incoterms: 'CIF',
+    pol: 'INNSA (JNPA NSFT)',
     tradeType: 'Export',
     destinationMarket: 'Rotterdam, NL',
     shippingLine: 'Maersk Line',
+    vesselVoyage: 'MV Maersk Sentosa / 612W',
+    etdDate: '2027-01-03',
+    setTempC: 1.5,
     estimatedValueUsd: 42000,
+    paymentTerms: 'LC at Sight',
+    notes: 'EU MRL Pass, Pre-cool to 1.5°C',
   };
 
   newDoc = {
     bookingNo: 'BKG-2026-902',
+    containerNo: 'HLXU4412098',
     docNo: '',
     docType: 'Phytosanitary Certificate',
     issuedBy: 'NPQS Plant Quarantine',
+    issueDate: '2026-12-29',
+    validUntil: '2027-03-31',
+    mandatoryForLeo: true,
+    remarks: 'Original verified copy',
   };
 
   calc = { pallets: 20, storageDays: 10, packedMt: 18, labSamples: 4, containers: 1, transportKm: 165, isExportLut: true };

@@ -570,38 +570,66 @@ type WmsTab =
       <app-gp-audit-drawer />
       <app-gp-qr-modal />
 
-      <!-- BILTY MODAL -->
+      <!-- BILTY MODAL (FULL REAL-LIFE ERP CONSIGNMENT NOTE) -->
       @if (showBilty) {
         <div class="tm-modal-bg">
-          <div class="tm-modal">
-            <div class="tm-modal-head"><span>Generate Bilty / LR (Consignment Note)</span><button class="tm-btn tm-btn-outline" (click)="showBilty = false">Close</button></div>
-            <div class="tm-modal-body tm-form-grid">
+          <div class="tm-modal" style="max-width:780px;">
+            <div class="tm-modal-head"><span>Generate Bilty / LR (Consignment Note — Full ERP)</span><button class="tm-btn tm-btn-outline" (click)="showBilty = false">Close</button></div>
+            <div class="tm-modal-body tm-form-grid" style="grid-template-columns:repeat(3,1fr);">
               <div class="tm-field"><label>Direction</label><select class="tm-select" [(ngModel)]="biltyForm.direction"><option>Inbound</option><option>Outbound</option></select></div>
-              <div class="tm-field"><label>Ref PO/ASN/DN</label><input class="tm-input" [(ngModel)]="biltyForm.refDocCode"></div>
-              <div class="tm-field"><label>Consignor</label><input class="tm-input" [(ngModel)]="biltyForm.consignor"></div>
-              <div class="tm-field"><label>Consignee</label><input class="tm-input" [(ngModel)]="biltyForm.consignee"></div>
-              <div class="tm-field"><label>Transporter</label><input class="tm-input" [(ngModel)]="biltyForm.transporter"></div>
+              <div class="tm-field"><label>Ref PO / ASN / DN</label><input class="tm-input" [(ngModel)]="biltyForm.refDocCode"></div>
+              <div class="tm-field"><label>E-Way Bill No</label><input class="tm-input" [(ngModel)]="biltyForm.eWayBillNo" placeholder="EWB-24100..."></div>
+              <div class="tm-field"><label>Consignor (Sender)</label><input class="tm-input" [(ngModel)]="biltyForm.consignor"></div>
+              <div class="tm-field"><label>Consignor GSTIN</label><input class="tm-input" [(ngModel)]="biltyForm.consignorGstin" placeholder="27AAACS..."></div>
+              <div class="tm-field"><label>From City / Hub</label><input class="tm-input" [(ngModel)]="biltyForm.fromCity"></div>
+              <div class="tm-field"><label>Consignee (Receiver)</label><input class="tm-input" [(ngModel)]="biltyForm.consignee"></div>
+              <div class="tm-field"><label>Consignee GSTIN</label><input class="tm-input" [(ngModel)]="biltyForm.consigneeGstin" placeholder="27AAACT..."></div>
+              <div class="tm-field"><label>To City / Port</label><input class="tm-input" [(ngModel)]="biltyForm.toCity"></div>
+              <div class="tm-field"><label>Transporter (GTA)</label><input class="tm-input" [(ngModel)]="biltyForm.transporter"></div>
               <div class="tm-field"><label>Vehicle No</label><input class="tm-input" [(ngModel)]="biltyForm.vehicleNo"></div>
-              <div class="tm-field"><label>Goods</label><input class="tm-input" [(ngModel)]="biltyForm.goodsDesc"></div>
-              <div class="tm-field"><label>Freight</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.freightAmount"></div>
+              <div class="tm-field"><label>Driver Name</label><input class="tm-input" [(ngModel)]="biltyForm.driverName"></div>
+              <div class="tm-field"><label>Driver Phone</label><input class="tm-input" [(ngModel)]="biltyForm.driverPhone" placeholder="+91 ..."></div>
+              <div class="tm-field"><label>Driver License (DL)</label><input class="tm-input" [(ngModel)]="biltyForm.driverDl" placeholder="DL-MH15-..."></div>
+              <div class="tm-field"><label>Goods Description</label><input class="tm-input" [(ngModel)]="biltyForm.goodsDesc"></div>
+              <div class="tm-field"><label>Packages / Boxes</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.packages"></div>
+              <div class="tm-field"><label>Actual Weight (kg)</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.actualWeightKg"></div>
+              <div class="tm-field"><label>Charged Weight (kg)</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.chargedWeightKg"></div>
+              <div class="tm-field"><label>Declared Value (₹)</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.declaredValue"></div>
+              <div class="tm-field"><label>Freight Amount (₹)</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.freightAmount"></div>
+              <div class="tm-field"><label>Freight Basis</label><select class="tm-select" [(ngModel)]="biltyForm.freightBasis"><option>To Pay</option><option>Paid</option><option>TBB</option></select></div>
+              <div class="tm-field"><label>Hamali / Loading (₹)</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.hamaliCharges"></div>
+              <div class="tm-field"><label>Toll &amp; Bilty Chg (₹)</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.tollCharges"></div>
+              <div class="tm-field"><label>Advance Paid (₹)</label><input class="tm-input" type="number" [(ngModel)]="biltyForm.advancePaid"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 14px; background:#f8fafc; border-top:1px solid #e2e8f0; font-size:12px;">
+              <label style="display:flex; align-items:center; gap:6px; font-weight:600;"><input type="checkbox" [(ngModel)]="biltyForm.gstRcmApplicable"> 5% GST Reverse Charge (RCM)</label>
+              <div><strong>Balance To Pay: ₹{{ (biltyForm.freightAmount + biltyForm.hamaliCharges + biltyForm.tollCharges - biltyForm.advancePaid) | number }}</strong></div>
             </div>
             <div class="tm-modal-foot"><button class="tm-btn tm-btn-amber" (click)="saveBilty()">Generate Bilty / LR</button></div>
           </div>
         </div>
       }
 
-      <!-- WEIGHBRIDGE MODAL -->
+      <!-- WEIGHBRIDGE MODAL (FULL) -->
       @if (showWeigh) {
         <div class="tm-modal-bg">
-          <div class="tm-modal">
+          <div class="tm-modal" style="max-width:640px;">
             <div class="tm-modal-head"><span>Log Weighbridge Slip &amp; Gate Pass</span><button class="tm-btn tm-btn-outline" (click)="showWeigh = false">Close</button></div>
             <div class="tm-modal-body tm-form-grid">
+              <div class="tm-field"><label>Direction</label><select class="tm-select" [(ngModel)]="weighForm.direction"><option>Inbound</option><option>Outbound</option></select></div>
               <div class="tm-field"><label>Bilty / LR No</label><input class="tm-input" [(ngModel)]="weighForm.biltyNo"></div>
               <div class="tm-field"><label>Vehicle No</label><input class="tm-input" [(ngModel)]="weighForm.vehicleNo"></div>
+              <div class="tm-field"><label>Driver Name</label><input class="tm-input" [(ngModel)]="weighForm.driverName"></div>
+              <div class="tm-field"><label>Weighbridge Bay</label><select class="tm-select" [(ngModel)]="weighForm.weighBay"><option>WB-01 (Main In-Gate)</option><option>WB-02 (Out-Gate Export)</option></select></div>
+              <div class="tm-field"><label>Commodity / Boxes</label><input class="tm-input" [(ngModel)]="weighForm.commodity"></div>
               <div class="tm-field"><label>Gross Weight (kg)</label><input class="tm-input" type="number" [(ngModel)]="weighForm.grossWeightKg"></div>
               <div class="tm-field"><label>Tare Weight (kg)</label><input class="tm-input" type="number" [(ngModel)]="weighForm.tareWeightKg"></div>
+              <div class="tm-field" style="grid-column:span 2;"><label>Seal / Inspection Remarks</label><input class="tm-input" [(ngModel)]="weighForm.remarks" placeholder="ANPR verified, seal checked"></div>
             </div>
-            <div class="tm-modal-foot"><button class="tm-btn tm-btn-primary" (click)="saveWeigh()">Save Slip</button></div>
+            <div style="padding:8px 14px; background:#f0fdfa; border-top:1px solid #b2dcd8; font-size:13px; font-weight:700; color:#0f766e;">
+              Calculated Net Weight: {{ (weighForm.grossWeightKg - weighForm.tareWeightKg) | number }} kg ({{ ((weighForm.grossWeightKg - weighForm.tareWeightKg) / 1000).toFixed(2) }} MT)
+            </div>
+            <div class="tm-modal-foot"><button class="tm-btn tm-btn-primary" (click)="saveWeigh()">Save Weighbridge Slip &amp; Gate Pass</button></div>
           </div>
         </div>
       }
@@ -646,18 +674,31 @@ type WmsTab =
         </div>
       }
 
-      <!-- CREATE GST INVOICE MODAL -->
+      <!-- CREATE GST INVOICE MODAL (FULL) -->
       @if (showGstCreate) {
         <div class="tm-modal-bg">
-          <div class="tm-modal">
-            <div class="tm-modal-head"><span>Create GST / Export Tax Invoice</span><button class="tm-btn tm-btn-outline" (click)="showGstCreate = false">Close</button></div>
-            <div class="tm-modal-body tm-form-grid">
-              <div class="tm-field"><label>Invoice Type</label><select class="tm-select" [(ngModel)]="gstForm.invoiceType"><option>Intra-State Tax Invoice</option><option>Inter-State Tax Invoice</option><option>Export Invoice (LUT)</option><option>Cold Storage Service Bill</option></select></div>
+          <div class="tm-modal" style="max-width:740px;">
+            <div class="tm-modal-head"><span>Create GST / Export Tax Invoice (Full ERP)</span><button class="tm-btn tm-btn-outline" (click)="showGstCreate = false">Close</button></div>
+            <div class="tm-modal-body tm-form-grid" style="grid-template-columns:repeat(3,1fr);">
+              <div class="tm-field"><label>Invoice Type</label><select class="tm-select" [(ngModel)]="gstForm.invoiceType"><option>Intra-State Tax Invoice</option><option>Inter-State Tax Invoice</option><option>Export Invoice (LUT)</option><option>Cold Storage Service Bill</option><option>CFS Handling &amp; Stuffing Bill</option></select></div>
               <div class="tm-field"><label>Tax Mode</label><select class="tm-select" [(ngModel)]="gstForm.taxMode"><option value="INTRA">INTRA (CGST+SGST)</option><option value="INTER">INTER (IGST)</option><option value="EXPORT">EXPORT (0% LUT)</option></select></div>
-              <div class="tm-field"><label>Party Name</label><input class="tm-input" [(ngModel)]="gstForm.partyName"></div>
-              <div class="tm-field"><label>Party GSTIN</label><input class="tm-input" [(ngModel)]="gstForm.partyGstin"></div>
+              <div class="tm-field"><label>Currency</label><select class="tm-select" [(ngModel)]="gstForm.currency"><option>INR</option><option>USD</option><option>EUR</option></select></div>
+              <div class="tm-field"><label>Party / Customer Name</label><input class="tm-input" [(ngModel)]="gstForm.partyName"></div>
+              <div class="tm-field"><label>Party GSTIN / Tax ID</label><input class="tm-input" [(ngModel)]="gstForm.partyGstin"></div>
+              <div class="tm-field"><label>Place of Supply / State</label><input class="tm-input" [(ngModel)]="gstForm.placeOfSupply"></div>
+              <div class="tm-field"><label>Ref DN / Booking / SB</label><input class="tm-input" [(ngModel)]="gstForm.refDocCode"></div>
+              <div class="tm-field"><label>LUT / Bond No (Export)</label><input class="tm-input" [(ngModel)]="gstForm.lutNo"></div>
+              <div class="tm-field"><label>Payment Terms / Due</label><select class="tm-select" [(ngModel)]="gstForm.paymentTerms"><option>Net 15 Days</option><option>Net 30 Days</option><option>Immediate</option><option>Against B/L (LC)</option></select></div>
               <div class="tm-field"><label>Cold Storage Rent</label><input class="tm-input" type="number" [(ngModel)]="gstForm.coldStorageCharge"></div>
-              <div class="tm-field"><label>Handling &amp; Lab Fee</label><input class="tm-input" type="number" [(ngModel)]="gstForm.handlingCharge"></div>
+              <div class="tm-field"><label>Handling / Stuffing Fee</label><input class="tm-input" type="number" [(ngModel)]="gstForm.handlingCharge"></div>
+              <div class="tm-field"><label>Lab / QC Testing Fee</label><input class="tm-input" type="number" [(ngModel)]="gstForm.labQcCharge"></div>
+              <div class="tm-field"><label>Freight / Reefer Charge</label><input class="tm-input" type="number" [(ngModel)]="gstForm.freightCharge"></div>
+              <div class="tm-field"><label>Transit Insurance</label><input class="tm-input" type="number" [(ngModel)]="gstForm.insuranceCharge"></div>
+              <div class="tm-field"><label>TCS %</label><input class="tm-input" type="number" step="0.1" [(ngModel)]="gstForm.tcsPct"></div>
+            </div>
+            <div style="padding:8px 14px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; font-size:12px;">
+              <label style="display:flex; align-items:center; gap:6px; font-weight:600;"><input type="checkbox" [(ngModel)]="gstForm.reverseCharge"> Reverse Charge Applicable (RCM)</label>
+              <strong>Pre-Tax Total: {{ gstForm.currency }} {{ (gstForm.coldStorageCharge + gstForm.handlingCharge + gstForm.labQcCharge + gstForm.freightCharge + gstForm.insuranceCharge) | number }}</strong>
             </div>
             <div class="tm-modal-foot"><button class="tm-btn tm-btn-primary" (click)="saveGst()">Generate GST Invoice</button></div>
           </div>
@@ -701,9 +742,9 @@ export class WarehouseColdChainComponent implements OnInit {
   viewBilty: any = null;
   viewInv: any = null;
 
-  biltyForm = { direction: 'Inbound', refDocCode: 'ASN2026122804', consignor: 'Kaveri Agro Produce', consignee: 'Trident Cold Store C-02', transporter: 'Bharat Cold Carriers', vehicleNo: 'MH13KL9012', driverName: 'Vikram Kale', goodsDesc: 'Pomegranates (Bhagwa)', packages: 90, actualWeightKg: 450, chargedWeightKg: 500, declaredValue: 990, freightAmount: 95, freightBasis: 'To Pay', fromCity: 'Solapur', toCity: 'JNPA CFS' };
-  weighForm = { biltyNo: 'LR-IN-2026-002', vehicleNo: 'MH12AB1234', direction: 'Inbound', grossWeightKg: 13800, tareWeightKg: 12950 };
-  gstForm = { invoiceType: 'Cold Storage Service Bill', taxMode: 'INTRA', currency: 'INR', partyName: 'Sahyadri Farms', partyGstin: '27AAACS9988K1Z2', coldStorageCharge: 12000, handlingCharge: 4500, labQcCharge: 3200, freightCharge: 0, insuranceCharge: 0, tcsPct: 0, lines: [{ description: 'Cold Storage Rent (C-01)', hsnSac: '996721', qty: 20, unit: 'Pallet-Day', rate: 650, discountPct: 0, gstRatePct: 18, cessRatePct: 0 }] };
+  biltyForm = { direction: 'Inbound', refDocCode: 'ASN2026122804', eWayBillNo: 'EWB-24100994120', consignor: 'Kaveri Agro Produce', consignorGstin: '27AAACK4412L1Z4', consignee: 'Trident Cold Store C-02', consigneeGstin: '27AAACT9912K1Z1', transporter: 'Bharat Cold Carriers', vehicleNo: 'MH13KL9012', driverName: 'Vikram Kale', driverPhone: '+91 98220 44120', driverDl: 'DL-MH13-2019-8812', goodsDesc: 'Pomegranates (Bhagwa)', packages: 90, actualWeightKg: 450, chargedWeightKg: 500, declaredValue: 99000, freightAmount: 9500, hamaliCharges: 1200, tollCharges: 850, advancePaid: 3000, gstRcmApplicable: true, freightBasis: 'To Pay', fromCity: 'Solapur', toCity: 'JNPA CFS' };
+  weighForm = { biltyNo: 'LR-IN-2026-002', vehicleNo: 'MH12AB1234', driverName: 'Rajesh Verma', weighBay: 'WB-01 (Main In-Gate)', commodity: 'Nagpur Mandarin Oranges (80 Boxes)', direction: 'Inbound', grossWeightKg: 13800, tareWeightKg: 12950, remarks: 'ANPR verified, seal checked' };
+  gstForm = { invoiceType: 'Cold Storage Service Bill', taxMode: 'INTRA', currency: 'INR', partyName: 'Sahyadri Farms', partyGstin: '27AAACS9988K1Z2', placeOfSupply: 'Maharashtra (27)', refDocCode: 'DN2026122801', lutNo: 'AD270326001234X', paymentTerms: 'Net 15 Days', reverseCharge: false, coldStorageCharge: 12000, handlingCharge: 4500, labQcCharge: 3200, freightCharge: 0, insuranceCharge: 0, tcsPct: 0, lines: [{ description: 'Cold Storage Rent (C-01)', hsnSac: '996721', qty: 20, unit: 'Pallet-Day', rate: 650, discountPct: 0, gstRatePct: 18, cessRatePct: 0 }] };
 
   readonly totalNetMt = computed(() => this.store.batches().reduce((s, b) => s + b.netMt, 0));
 
