@@ -31,34 +31,53 @@
     <ul class="nav-list" role="list">
       @for (item of navigation.menuItems(); track item.id) {
         <li class="nav-item">
-          <a
-            class="nav-link"
-            [routerLink]="item.route"
-            routerLinkActive="is-active"
-            [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
-            [attr.aria-label]="item.label"
-            [attr.data-tooltip]="layout.isSidebarCollapsed() ? item.label : null"
-            (click)="onNavItemClick(item.id, !!item.children?.length, item.route)"
-          >
-            <span class="nav-icon" aria-hidden="true">
-              <app-icon [name]="item.icon" [size]="19" />
-            </span>
-            @if (!layout.isSidebarCollapsed()) {
-              <span class="nav-label">{{ item.label }}</span>
-              @if (item.children?.length) {
-                <button
-                  type="button"
-                  class="nav-caret-btn"
-                  [class.is-open]="isGroupExpanded(item.id)"
-                  [attr.aria-expanded]="isGroupExpanded(item.id)"
-                  [attr.aria-label]="'Toggle ' + item.label + ' submenu'"
-                  (click)="onToggleGroup(item.id, $event)"
-                >
-                  <app-icon name="chevron-right" [size]="15" />
-                </button>
+          @if (item.externalUrl) {
+            <a
+              class="nav-link"
+              [href]="item.externalUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="item.label"
+              [attr.data-tooltip]="layout.isSidebarCollapsed() ? item.label : null"
+              (click)="onNavItemClick()"
+            >
+              <span class="nav-icon" aria-hidden="true">
+                <app-icon [name]="item.icon" [size]="19" />
+              </span>
+              @if (!layout.isSidebarCollapsed()) {
+                <span class="nav-label">{{ item.label }}</span>
               }
-            }
-          </a>
+            </a>
+          } @else {
+            <a
+              class="nav-link"
+              [routerLink]="item.route"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+              [attr.aria-label]="item.label"
+              [attr.data-tooltip]="layout.isSidebarCollapsed() ? item.label : null"
+              (click)="onNavItemClick(item.id, !!item.children?.length, item.route)"
+            >
+              <span class="nav-icon" aria-hidden="true">
+                <app-icon [name]="item.icon" [size]="19" />
+              </span>
+              @if (!layout.isSidebarCollapsed()) {
+                <span class="nav-label">{{ item.label }}</span>
+                @if (item.children?.length) {
+                  <button
+                    type="button"
+                    class="nav-caret-btn"
+                    [class.is-open]="isGroupExpanded(item.id)"
+                    [attr.aria-expanded]="isGroupExpanded(item.id)"
+                    [attr.aria-label]="'Toggle ' + item.label + ' submenu'"
+                    (click)="onToggleGroup(item.id, $event)"
+                  >
+                    <app-icon name="chevron-right" [size]="15" />
+                  </button>
+                }
+              }
+            </a>
+          }
           @if (item.children?.length && !layout.isSidebarCollapsed() && isGroupExpanded(item.id)) {
             <ul class="nav-sublist" role="list">
               @for (sub of item.children; track sub.id) {
@@ -66,6 +85,7 @@
                   <a
                     class="nav-sublink"
                     [routerLink]="sub.route"
+                    [queryParams]="sub.queryParams || null"
                     routerLinkActive="is-active"
                     (click)="onNavItemClick()"
                   >

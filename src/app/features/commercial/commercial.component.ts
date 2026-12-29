@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 type CommercialTab =
   | 'overview'
@@ -645,6 +646,7 @@ type CommercialTab =
 })
 export class CommercialComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
   private readonly api = 'http://localhost:5000/api/trident/commercial';
   private readonly rootApi = 'http://localhost:5000/api/trident';
 
@@ -724,6 +726,10 @@ export class CommercialComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      const t = params['tab'] as CommercialTab | undefined;
+      if (t) this.tab.set(t);
+    });
     this.loadAll();
     this.runCalc();
   }

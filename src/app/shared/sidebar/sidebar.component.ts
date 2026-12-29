@@ -17,7 +17,7 @@ export class SidebarComponent {
   readonly navigation = inject(NavigationService);
   private readonly router = inject(Router);
 
-  readonly expandedGroups = signal<Record<string, boolean>>({ transportation: true });
+  readonly expandedGroups = signal<Record<string, boolean>>({});
 
   onToggleCollapse(): void {
     this.layout.toggleSidebar();

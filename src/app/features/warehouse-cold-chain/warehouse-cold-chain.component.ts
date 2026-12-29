@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { GpAuditDrawerComponent } from '../grower-procurement/components/audit-drawer/audit-drawer.component';
 import { GpQrModalComponent } from '../grower-procurement/components/qr-modal/qr-modal.component';
 import { GpStatusModalComponent } from '../grower-procurement/components/status-modal/status-modal.component';
@@ -712,7 +713,15 @@ export class WarehouseColdChainComponent implements OnInit {
     return this.stocks.filter(s => !q || [s.palletId, s.goodsDesc, s.batchNo, s.binName, s.roomCode].some(v => String(v || '').toLowerCase().includes(q)));
   }
 
-  ngOnInit(): void { this.loadAll(); }
+  private readonly route = inject(ActivatedRoute);
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      const t = params['tab'] as WmsTab | undefined;
+      if (t) this.tab.set(t);
+    });
+    this.loadAll();
+  }
 
   loadAll(): void {
     this.http.get<any[]>(`${this.api}/cold-chain/rooms`).subscribe(r => (this.rooms = r));

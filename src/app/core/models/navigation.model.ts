@@ -2,12 +2,14 @@ export interface NavSubItem {
   readonly id: string;
   readonly label: string;
   readonly route: string;
+  readonly queryParams?: Readonly<Record<string, string>>;
 }
 
 export interface NavItem {
   readonly id: string;
   readonly label: string;
   readonly route: string;
+  readonly externalUrl?: string;
   readonly icon: NavIconName;
   readonly description: string;
   readonly children?: readonly NavSubItem[];
