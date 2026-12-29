@@ -3,6 +3,11 @@
   padding: 16px; background: #eef4fb; border-radius: 14px;
 }
 
+.sla-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  padding: 8px 14px; background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 10px; font-size: 12px; color: #334155;
+}
 .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .summary-card {
   display: flex; align-items: center; justify-content: space-between;

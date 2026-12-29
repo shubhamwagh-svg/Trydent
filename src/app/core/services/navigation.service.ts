@@ -24,18 +24,9 @@ export class NavigationService {
         { id: 'gp-growers', label: 'Grower & Farm Master', route: '/grower-procurement/growers' },
         { id: 'gp-harvest', label: 'Harvest Planning', route: '/grower-procurement/harvest' },
         { id: 'gp-grn', label: 'Inbound Receipt (GRN)', route: '/grower-procurement/grn' },
-        { id: 'gp-qc', label: 'Quality & Hold', route: '/grower-procurement/qc-hold' },
-        { id: 'gp-packing', label: 'Packing & Palletization', route: '/grower-procurement/packing' },
         { id: 'gp-settlement', label: 'Grading & Settlement', route: '/grower-procurement/settlement' },
         { id: 'gp-reports', label: 'Reports & Registers', route: '/grower-procurement/reports' },
       ],
-    },
-    {
-      id: 'processing-packhouse',
-      label: 'Processing & Packhouse',
-      route: '/processing-packhouse',
-      icon: 'processing',
-      description: 'Intake, grading, packing and production visibility.',
     },
     {
       id: 'quality-lab',
@@ -43,6 +34,13 @@ export class NavigationService {
       route: '/quality-lab',
       icon: 'quality',
       description: 'Quality checks, lab testing and compliance.',
+    },
+    {
+      id: 'processing-packhouse',
+      label: 'Processing & Packhouse',
+      route: '/processing-packhouse',
+      icon: 'processing',
+      description: 'Intake, grading, packing and production visibility.',
     },
     {
       id: 'warehouse-cold-chain',
@@ -53,8 +51,6 @@ export class NavigationService {
       children: [
         { id: 'wms-rooms', label: 'Cold Rooms & IoT', route: '/warehouse-cold-chain', queryParams: { tab: 'rooms' } },
         { id: 'wms-inbound', label: 'Inbound ERP & Bilty', route: '/warehouse-cold-chain', queryParams: { tab: 'inbound' } },
-        { id: 'wms-packing', label: 'Packing & Pallets', route: '/warehouse-cold-chain', queryParams: { tab: 'packing' } },
-        { id: 'wms-qc', label: 'QC & Holds', route: '/warehouse-cold-chain', queryParams: { tab: 'qc' } },
         { id: 'wms-vision', label: 'Vision AI Forklift', route: '/warehouse-cold-chain', queryParams: { tab: 'vision' } },
         { id: 'wms-bins', label: 'Chambers & Bins', route: '/warehouse-cold-chain', queryParams: { tab: 'bins' } },
         { id: 'wms-stock', label: 'Inventory & FEFO', route: '/warehouse-cold-chain', queryParams: { tab: 'stock' } },

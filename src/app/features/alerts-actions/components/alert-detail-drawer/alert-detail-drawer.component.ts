@@ -14,6 +14,8 @@ import { AlertRecord, AlertSeverity, AlertStatus } from '../../models/alerts.mod
 })
 export class AlertDetailDrawerComponent {
   readonly alert = input.required<AlertRecord>();
+  readonly slaLabel = input<string>('');
+  readonly slaBreached = input<boolean>(false);
   readonly close = output<void>();
   readonly statusChange = output<{ id: string; status: AlertStatus }>();
   readonly stepToggle = output<{ alertId: string; stepId: string }>();

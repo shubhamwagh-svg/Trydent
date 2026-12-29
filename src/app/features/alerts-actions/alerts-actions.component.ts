@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { AlertDetailDrawerComponent } from './components/alert-detail-drawer/alert-detail-drawer.component';
 import { ALERT_MODULES, INITIAL_ALERTS } from './data/alerts.data';
-import { AlertRecord, AlertSeverity, AlertStatus } from './models/alerts.model';
+import { AlertRecord, AlertSeverity, AlertStatus, SlaStatus, computeSlaStatus } from './models/alerts.model';
 
 @Component({
   selector: 'app-alerts-actions',
@@ -36,6 +36,16 @@ export class AlertsActionsComponent {
   readonly selectedStatus = signal<'all' | AlertStatus>('all');
   readonly selectedModule = signal('All Modules');
   readonly selectedAlertId = signal<string | null>(null);
+  readonly nowMs = signal(Date.now());
+
+  constructor() {
+    const timer = setInterval(() => this.nowMs.set(Date.now()), 1000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  slaInfo(alert: AlertRecord): SlaStatus {
+    return computeSlaStatus(alert, this.nowMs());
+  }
 
   readonly selectedAlert = computed(() => {
     const id = this.selectedAlertId();

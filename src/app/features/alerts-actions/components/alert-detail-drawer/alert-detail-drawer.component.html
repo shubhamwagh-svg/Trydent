@@ -27,7 +27,10 @@
       <div><dt>Module</dt><dd><a [routerLink]="alert().moduleRoute" class="inline-link">{{ alert().module }}</a></dd></div>
       <div><dt>Location</dt><dd>{{ alert().location }}</dd></div>
       <div><dt>Assigned Owner</dt><dd>{{ alert().owner }}</dd></div>
-      <div><dt>SLA Window</dt><dd>{{ alert().slaRemaining }}</dd></div>
+      <div>
+        <dt>SLA Window</dt>
+        <dd [style.color]="slaBreached() ? '#dc2626' : '#0f172a'">{{ slaLabel() || alert().slaRemaining }}</dd>
+      </div>
     </dl>
 
     <section class="drawer-section">

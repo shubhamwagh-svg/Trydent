@@ -1,4 +1,6 @@
-import { AlertRecord } from '../models/alerts.model';
+import { AlertRecord, SLA_MINUTES_BY_SEVERITY } from '../models/alerts.model';
+
+const minsAgo = (m: number): number => Date.now() - m * 60_000;
 
 export const INITIAL_ALERTS: AlertRecord[] = [
   {
@@ -13,6 +15,8 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'Cold Store · Chamber C-04',
     owner: 'Cold Chain Ops',
     timestamp: '12m ago',
+    createdAtMs: minsAgo(12),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.critical,
     slaRemaining: '18m left',
     resolutionNote: '',
     actionSteps: [
@@ -33,7 +37,9 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'QA Lab · Bay 2',
     owner: 'Dr. R. Kulkarni',
     timestamp: '45m ago',
-    slaRemaining: '1h 15m left',
+    createdAtMs: minsAgo(45),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.critical,
+    slaRemaining: 'Breached',
     resolutionNote: '',
     actionSteps: [
       { id: 's1', label: 'Quarantine all pallets linked to Lot #TF-8824', completed: true },
@@ -53,7 +59,9 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'NH-48 Corridor · JNPT Gate',
     owner: 'Dispatch Desk',
     timestamp: '1h ago',
-    slaRemaining: '40m left',
+    createdAtMs: minsAgo(60),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.high,
+    slaRemaining: '1h 0m left',
     resolutionNote: '',
     actionSteps: [
       { id: 's1', label: 'Confirm vessel cut-off window with shipping line', completed: false },
@@ -72,7 +80,9 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'Main Gate · Lane 2',
     owner: 'Maintenance Lead',
     timestamp: '1h 40m ago',
-    slaRemaining: '2h 20m left',
+    createdAtMs: minsAgo(100),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.high,
+    slaRemaining: '20m left',
     resolutionNote: '',
     actionSteps: [
       { id: 's1', label: 'Route inbound trucks to Weighbridge Lane 1', completed: false },
@@ -91,7 +101,9 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'Yard Block B · Slot 14',
     owner: 'Yard Supervisor',
     timestamp: '2h ago',
-    slaRemaining: '4h left',
+    createdAtMs: minsAgo(120),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.low,
+    slaRemaining: '6h 0m left',
     resolutionNote: '',
     actionSteps: [
       { id: 's1', label: 'Release gate-out pass to assigned carrier', completed: false },
@@ -110,6 +122,8 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'Packhouse · Line 3',
     owner: 'Shift Supervisor',
     timestamp: '2h 30m ago',
+    createdAtMs: minsAgo(150),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.medium,
     slaRemaining: '1h 30m left',
     resolutionNote: '',
     actionSteps: [
@@ -129,6 +143,8 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'Receiving Bay A',
     owner: 'Procurement Team',
     timestamp: '4h ago',
+    createdAtMs: minsAgo(240),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.medium,
     slaRemaining: 'Completed',
     resolutionNote: 'Verified renewed GlobalG.A.P. certificate uploaded and linked to batch #GR-3109.',
     actionSteps: [
@@ -148,6 +164,8 @@ export const INITIAL_ALERTS: AlertRecord[] = [
     location: 'Yard Block D · Rack 06',
     owner: 'Yard Electrical',
     timestamp: '5h ago',
+    createdAtMs: minsAgo(300),
+    slaMinutes: SLA_MINUTES_BY_SEVERITY.low,
     slaRemaining: 'Completed',
     resolutionNote: 'Standby feeder confirmed stable; container setpoint maintained at 3.0°C.',
     actionSteps: [

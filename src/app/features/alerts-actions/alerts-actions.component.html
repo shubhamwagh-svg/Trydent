@@ -34,6 +34,15 @@
     </article>
   </section>
 
+  <!-- SLA Policy Strip -->
+  <div class="sla-legend" aria-label="SLA windows by severity">
+    <strong>SLA Policy:</strong>
+    <span><b style="color:#dc2626">Critical:</b> 30m</span>
+    <span><b style="color:#ea580c">High:</b> 2h</span>
+    <span><b style="color:#a16207">Medium:</b> 4h</span>
+    <span><b style="color:#15803d">Low:</b> 8h</span>
+  </div>
+
   <!-- Filters Toolbar -->
   <section class="toolbar" aria-label="Filter alerts">
     <div class="severity-chips" role="group" aria-label="Filter by severity">
@@ -141,7 +150,16 @@
                     {{ statusLabel(alert.status) }}
                   </span>
                 </td>
-                <td class="sla-cell">{{ alert.slaRemaining }}</td>
+                <td class="sla-cell">
+                  @if (slaInfo(alert); as sla) {
+                    <span
+                      [style.color]="sla.breached ? '#dc2626' : (sla.done ? '#15803d' : '#0f172a')"
+                      [style.font-weight]="sla.breached ? '700' : '500'"
+                    >
+                      {{ sla.label }}
+                    </span>
+                  }
+                </td>
                 <td class="col-actions" (click)="$event.stopPropagation()">
                   <div class="row-actions">
                     @if (alert.status === 'open') {
@@ -191,6 +209,8 @@
   @if (selectedAlert(); as active) {
     <app-alert-detail-drawer
       [alert]="active"
+      [slaLabel]="slaInfo(active).label"
+      [slaBreached]="slaInfo(active).breached"
       (close)="closeDetail()"
       (statusChange)="updateStatus($event.id, $event.status)"
       (stepToggle)="toggleStep($event.alertId, $event.stepId)"
