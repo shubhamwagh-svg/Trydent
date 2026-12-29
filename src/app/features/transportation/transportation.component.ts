@@ -1,18 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ModulePlaceholderComponent } from '../../shared/components/module-placeholder/module-placeholder.component';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-transportation',
   standalone: true,
-  imports: [ModulePlaceholderComponent],
+  imports: [RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-module-placeholder
-      title="Transportation / Prosper TMS"
-      description="Fleet, trailer & container tracking with real-time visibility."
-      icon="transportation"
-      routePath="/transportation"
-    />
-  `,
+  template: `<router-outlet />`,
 })
 export class TransportationComponent {}

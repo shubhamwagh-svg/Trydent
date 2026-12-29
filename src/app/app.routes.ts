@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { tmsAutoAuthGuard } from './features/transportation/tms/core/guards/guards';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 export const routes: Routes = [
@@ -176,10 +177,118 @@ export const routes: Routes = [
         path: 'transportation',
         title: 'Transportation / Prosper TMS — Trident One',
         data: { title: 'Transportation / Prosper TMS', section: 'Operations' },
+        canActivate: [tmsAutoAuthGuard],
         loadComponent: () =>
           import('./features/transportation/transportation.component').then(
             (m) => m.TransportationComponent,
           ),
+        children: [
+          { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+          {
+            path: 'dashboard',
+            data: { title: 'Transportation Dashboard', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/dashboard/dashboard.component').then(
+                (m) => m.DashboardComponent,
+              ),
+          },
+          {
+            path: 'live-tracking',
+            data: { title: 'Live GPS Tracking', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/operations/extra-features.component').then(
+                (m) => m.LiveTrackingComponent,
+              ),
+          },
+          {
+            path: 'trips',
+            data: { title: 'Trips', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/operations/extra-features.component').then(
+                (m) => m.TripsComponent,
+              ),
+          },
+          {
+            path: 'transport-requests',
+            data: { title: 'Transport Requests', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/tms/tms-screens.component').then(
+                (m) => m.TmsTransportRequestsComponent,
+              ),
+          },
+          {
+            path: 'load-planning',
+            data: { title: 'Load Planning', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/tms/tms-screens.component').then(
+                (m) => m.TmsLoadPlanningComponent,
+              ),
+          },
+          {
+            path: 'vehicles',
+            data: { title: 'Vehicles', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/vehicles/vehicles.component').then(
+                (m) => m.VehiclesComponent,
+              ),
+          },
+          {
+            path: 'drivers',
+            data: { title: 'Drivers', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/drivers/drivers.component').then(
+                (m) => m.DriversComponent,
+              ),
+          },
+          {
+            path: 'trailers',
+            data: { title: 'Trailers', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/tms/tms-screens.component').then(
+                (m) => m.TmsTrailersComponent,
+              ),
+          },
+          {
+            path: 'billing',
+            data: { title: 'Freight Billing', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/billing/billing.component').then(
+                (m) => m.BillingComponent,
+              ),
+          },
+          {
+            path: 'reports',
+            data: { title: 'TMS Reports', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/reports/reports.component').then(
+                (m) => m.ReportsComponent,
+              ),
+          },
+          {
+            path: 'proof-of-delivery',
+            data: { title: 'Proof of Delivery (ePOD)', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/operations/extra-features.component').then(
+                (m) => m.DocumentsEpodComponent,
+              ),
+          },
+          {
+            path: 'alerts',
+            data: { title: 'Transport Alerts', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/operations/extra-features.component').then(
+                (m) => m.NotificationsComponent,
+              ),
+          },
+          {
+            path: 'audit',
+            data: { title: 'Audit Logs', section: 'Transportation / Prosper TMS' },
+            loadComponent: () =>
+              import('./features/transportation/tms/features/audit/audit.component').then(
+                (m) => m.AuditComponent,
+              ),
+          },
+        ],
       },
       {
         path: 'commercial',

@@ -1,9 +1,16 @@
+export interface NavSubItem {
+  readonly id: string;
+  readonly label: string;
+  readonly route: string;
+}
+
 export interface NavItem {
   readonly id: string;
   readonly label: string;
   readonly route: string;
   readonly icon: NavIconName;
   readonly description: string;
+  readonly children?: readonly NavSubItem[];
 }
 
 export type NavIconName =

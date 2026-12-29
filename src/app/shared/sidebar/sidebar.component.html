@@ -35,17 +35,46 @@
             class="nav-link"
             [routerLink]="item.route"
             routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: !item.children?.length }"
             [attr.aria-label]="item.label"
             [attr.data-tooltip]="layout.isSidebarCollapsed() ? item.label : null"
-            (click)="onNavItemClick()"
+            (click)="onNavItemClick(item.id, !!item.children?.length, item.route)"
           >
             <span class="nav-icon" aria-hidden="true">
               <app-icon [name]="item.icon" [size]="19" />
             </span>
             @if (!layout.isSidebarCollapsed()) {
               <span class="nav-label">{{ item.label }}</span>
+              @if (item.children?.length) {
+                <button
+                  type="button"
+                  class="nav-caret-btn"
+                  [class.is-open]="isGroupExpanded(item.id)"
+                  [attr.aria-expanded]="isGroupExpanded(item.id)"
+                  [attr.aria-label]="'Toggle ' + item.label + ' submenu'"
+                  (click)="onToggleGroup(item.id, $event)"
+                >
+                  <app-icon name="chevron-right" [size]="15" />
+                </button>
+              }
             }
           </a>
+          @if (item.children?.length && !layout.isSidebarCollapsed() && isGroupExpanded(item.id)) {
+            <ul class="nav-sublist" role="list">
+              @for (sub of item.children; track sub.id) {
+                <li class="nav-subitem">
+                  <a
+                    class="nav-sublink"
+                    [routerLink]="sub.route"
+                    routerLinkActive="is-active"
+                    (click)="onNavItemClick()"
+                  >
+                    <span>{{ sub.label }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
         </li>
       }
     </ul>
