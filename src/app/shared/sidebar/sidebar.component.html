@@ -35,7 +35,7 @@
             class="nav-link"
             [routerLink]="item.route"
             routerLinkActive="is-active"
-            [routerLinkActiveOptions]="{ exact: !item.children?.length }"
+            [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
             [attr.aria-label]="item.label"
             [attr.data-tooltip]="layout.isSidebarCollapsed() ? item.label : null"
             (click)="onNavItemClick(item.id, !!item.children?.length, item.route)"

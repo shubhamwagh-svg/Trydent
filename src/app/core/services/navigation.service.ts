@@ -61,17 +61,6 @@ export class NavigationService {
       route: '/transportation',
       icon: 'transportation',
       description: 'Fleet, trailer & container tracking with real-time visibility.',
-      children: [
-        { id: 'tms-dashboard', label: '1. Dashboard', route: '/transportation/dashboard' },
-        { id: 'tms-live-tracking', label: '2. Live Tracking', route: '/transportation/live-tracking' },
-        { id: 'tms-trips', label: '3. Trips', route: '/transportation/trips' },
-        { id: 'tms-requests', label: '4. Requests', route: '/transportation/transport-requests' },
-        { id: 'tms-vehicles', label: '5. Vehicles', route: '/transportation/vehicles' },
-        { id: 'tms-drivers', label: '6. Drivers', route: '/transportation/drivers' },
-        { id: 'tms-billing', label: '7. Freight Billing', route: '/transportation/billing' },
-        { id: 'tms-epod', label: '8. ePOD & Docs', route: '/transportation/proof-of-delivery' },
-        { id: 'tms-reports', label: '9. Reports', route: '/transportation/reports' },
-      ],
     },
     {
       id: 'commercial',
