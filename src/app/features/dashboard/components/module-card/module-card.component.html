@@ -43,17 +43,11 @@
           </li>
         }
       </ul>
-    } @else if (module().isCommercialMap) {
-      <app-world-shipment-map [bars]="module().shipmentBars ?? []" />
-    } @else if (module().imageUrl) {
-      <div class="card-image-wrap">
-        <img
-          [src]="module().imageUrl"
-          [alt]="module().imageAlt ?? module().title"
-          class="module-img"
-          loading="lazy"
-        />
-      </div>
+    } @else {
+      <app-module-visual
+        [moduleId]="module().id"
+        [shipmentBars]="module().shipmentBars ?? []"
+      />
     }
   </div>
 

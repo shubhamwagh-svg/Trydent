@@ -24,37 +24,37 @@
   </div>
 
   <div class="header-right">
-    <div class="facility-selector" role="group" aria-label="Facility selector placeholder">
-      <app-icon name="building" [size]="16" />
-      <select class="facility-select" aria-label="Select facility" disabled>
-        <option selected>Facility Selector</option>
+    <label class="facility-selector" aria-label="Select active facility">
+      <app-icon name="building" [size]="15" />
+      <select
+        class="facility-select"
+        [ngModel]="navigation.selectedFacility()"
+        (ngModelChange)="navigation.setFacility($event)"
+      >
+        @for (fac of navigation.facilities; track fac) {
+          <option [value]="fac">{{ fac }}</option>
+        }
       </select>
-    </div>
+    </label>
 
-    <button
-      type="button"
-      class="icon-btn"
-      aria-label="Notifications"
-      title="Notifications"
+    <a
+      routerLink="/alerts-actions"
+      class="icon-btn notif-btn"
+      aria-label="Alerts and notifications"
+      title="View Alerts & Actions"
     >
       <app-icon name="bell" [size]="18" />
-    </button>
+      <span class="notif-dot" aria-hidden="true"></span>
+    </a>
 
     <div class="header-divider" aria-hidden="true"></div>
 
-    <button
-      type="button"
-      class="profile-placeholder"
-      aria-label="User profile"
-      title="User profile placeholder"
-    >
-      <span class="avatar" aria-hidden="true">
-        <app-icon name="user" [size]="16" />
-      </span>
+    <div class="profile-placeholder" aria-label="Signed in user">
+      <span class="avatar" aria-hidden="true">AP</span>
       <span class="profile-meta">
-        <span class="profile-name">User Profile</span>
-        <span class="profile-role">Placeholder</span>
+        <span class="profile-name">A-Prosper</span>
+        <span class="profile-role">Operations Lead</span>
       </span>
-    </button>
+    </div>
   </div>
 </header>

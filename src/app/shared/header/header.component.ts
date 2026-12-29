@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { LayoutService } from '../../core/services/layout.service';
 import { NavigationService } from '../../core/services/navigation.service';
 import { IconComponent } from '../components/icon/icon.component';
@@ -6,7 +8,7 @@ import { IconComponent } from '../components/icon/icon.component';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [IconComponent],
+  imports: [FormsModule, RouterLink, IconComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

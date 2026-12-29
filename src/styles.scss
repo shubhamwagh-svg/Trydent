@@ -6,13 +6,15 @@
    ========================================================================== */
 
 :root {
-  /* Brand & Accent */
-  --to-primary: #0f766e;
-  --to-primary-hover: #0d625c;
-  --to-primary-light: #e6f4f2;
-  --to-primary-border: #b2dcd8;
+  /* Brand & Accent — Fresh Agro-Executive */
+  --to-primary: #059669;
+  --to-primary-hover: #047857;
+  --to-primary-light: #ecfdf5;
+  --to-primary-border: #a7f3d0;
+  --to-accent-gold: #f59e0b;
+  --to-accent-gold-light: #fffbeb;
 
-  /* Sidebar Surface (Midnight Navy & Amber Active Pill) */
+  /* Sidebar Surface (Midnight Navy & Amber Yellow Active Pill) */
   --to-sidebar-bg: #071d36;
   --to-sidebar-surface: rgba(255, 255, 255, 0.08);
   --to-sidebar-border: #173152;
@@ -22,17 +24,17 @@
   --to-sidebar-active-bg: #ffcf00;
   --to-sidebar-active-accent: #071d36;
 
-  /* Content & Header Surfaces */
-  --to-bg-canvas: #f4f6f9;
+  /* Content & Header Surfaces (Crisp Alabaster) */
+  --to-bg-canvas: #f4f7f5;
   --to-bg-surface: #ffffff;
-  --to-bg-subtle: #f8fafc;
-  --to-border: #e2e8f0;
-  --to-border-strong: #cbd5e1;
+  --to-bg-subtle: #f7faf8;
+  --to-border: #e1e9e5;
+  --to-border-strong: #c9d6cf;
 
   /* Typography Colors */
-  --to-text-primary: #0f172a;
-  --to-text-secondary: #475569;
-  --to-text-muted: #64748b;
+  --to-text-primary: #0c221e;
+  --to-text-secondary: #435c56;
+  --to-text-muted: #68807a;
 
   /* Layout Dimensions */
   --to-sidebar-width: 264px;
@@ -42,16 +44,17 @@
 
   /* Radii */
   --to-radius-sm: 6px;
-  --to-radius-md: 8px;
-  --to-radius-lg: 12px;
+  --to-radius-md: 10px;
+  --to-radius-lg: 14px;
 
   /* Font Family */
-  --to-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  --to-font-sans: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system,
+    BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-  /* Elevation (subtle, enterprise) */
-  --to-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --to-shadow-tooltip: 0 6px 18px rgba(15, 23, 42, 0.24);
+  /* Elevation */
+  --to-shadow-sm: 0 1px 3px rgba(11, 38, 34, 0.05);
+  --to-shadow-md: 0 8px 20px rgba(11, 38, 34, 0.08);
+  --to-shadow-tooltip: 0 6px 18px rgba(11, 38, 34, 0.28);
 }
 
 *,

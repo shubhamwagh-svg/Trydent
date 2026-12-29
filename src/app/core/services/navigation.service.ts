@@ -98,9 +98,21 @@ export class NavigationService {
 
   readonly currentTitle = signal<string>('Dashboard');
   readonly currentSection = signal<string>('Operations');
+  readonly facilities = [
+    'All Facilities',
+    'Nashik Hub',
+    'Solapur Hub',
+    'Ratnagiri Packhouse',
+    'JNPT CFS',
+  ] as const;
+  readonly selectedFacility = signal<string>('All Facilities');
 
   setCurrentPage(title: string, section = 'Operations'): void {
     this.currentTitle.set(title);
     this.currentSection.set(section);
+  }
+
+  setFacility(facility: string): void {
+    this.selectedFacility.set(facility);
   }
 }

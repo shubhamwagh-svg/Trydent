@@ -13,7 +13,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
           <strong style="color:#ffcf00;">PROSPER CFS — LIVE UI</strong>
           <span style="opacity:.85;">(C:\\Artechnoservices\\cfs-frontend-ui • Auto-logged in via SmartYard API)</span>
         </div>
-        <a style="background:#ffcf00; color:#071d36; padding:4px 10px; border-radius:6px; font-weight:700; font-size:11px; text-decoration:none;" href="http://localhost:4400/dashboard" target="_blank" rel="noopener noreferrer">
+        <a style="background:#ffcf00; color:#071d36; padding:4px 10px; border-radius:6px; font-weight:700; font-size:11px; text-decoration:none;" href="http://localhost:4200/dashboard" target="_blank" rel="noopener noreferrer">
           Open Full Window
         </a>
       </div>
@@ -29,6 +29,6 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 export class CfsYardComponent {
   iframeUrl: SafeResourceUrl;
   constructor(sanitizer: DomSanitizer) {
-    this.iframeUrl = sanitizer.bypassSecurityTrustResourceUrl('http://localhost:4400/dashboard');
+    this.iframeUrl = sanitizer.bypassSecurityTrustResourceUrl('http://localhost:4200/dashboard');
   }
 }

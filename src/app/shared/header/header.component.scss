@@ -102,18 +102,40 @@
   border: 1px solid var(--to-border);
   border-radius: var(--to-radius-md);
   background-color: var(--to-bg-subtle);
-  color: var(--to-text-muted);
+  color: var(--to-primary);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+
+  &:hover {
+    border-color: var(--to-primary-border);
+    background-color: var(--to-primary-light);
+  }
 }
 
 .facility-select {
   border: 0;
   background: transparent;
-  color: var(--to-text-secondary);
+  color: var(--to-text-primary);
   font-size: 13px;
   font-weight: 500;
-  cursor: not-allowed;
+  cursor: pointer;
   outline: none;
   padding-right: 4px;
+}
+
+.notif-btn {
+  position: relative;
+}
+
+.notif-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1.5px solid #ffffff;
 }
 
 .icon-btn {
@@ -167,12 +189,14 @@
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: var(--to-primary-light);
-  border: 1px solid var(--to-primary-border);
-  color: var(--to-primary);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0b2622 0%, #059669 100%);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   display: inline-flex;
   align-items: center;
   justify-content: center;

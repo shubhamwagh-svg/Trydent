@@ -1,43 +1,4 @@
 <div class="dashboard-view">
-  <!-- LIVE END-TO-END VALUE CHAIN STRIP (PPT SLIDE 3 & 13) -->
-  <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-bottom:12px;">
-    <a routerLink="/grower-procurement" style="background:#fff; border:1px solid #e2e8f0; border-top:3px solid #16a34a; border-radius:10px; padding:9px 11px; text-decoration:none;">
-      <div style="font-size:10px; font-weight:700; color:#64748b;">1. GROWER &amp; GRN</div>
-      <div style="font-size:18px; font-weight:800; color:#071d36;">{{ store.batches().length }}</div>
-      <div style="font-size:10.5px; color:#16a34a;">Live Batches</div>
-    </a>
-    <a routerLink="/processing-packhouse" style="background:#fff; border:1px solid #e2e8f0; border-top:3px solid #ea580c; border-radius:10px; padding:9px 11px; text-decoration:none;">
-      <div style="font-size:10px; font-weight:700; color:#64748b;">2. PACKHOUSE</div>
-      <div style="font-size:18px; font-weight:800; color:#071d36;">{{ store.pallets().length }}</div>
-      <div style="font-size:10.5px; color:#ea580c;">Live Pallets</div>
-    </a>
-    <a routerLink="/quality-lab" style="background:#fff; border:1px solid #e2e8f0; border-top:3px solid #7c3aed; border-radius:10px; padding:9px 11px; text-decoration:none;">
-      <div style="font-size:10px; font-weight:700; color:#64748b;">3. QUALITY &amp; LAB</div>
-      <div style="font-size:18px; font-weight:800; color:#071d36;">{{ store.activeHoldsCount() }}</div>
-      <div style="font-size:10.5px; color:#7c3aed;">Active QC Holds</div>
-    </a>
-    <a routerLink="/warehouse-cold-chain" style="background:#fff; border:1px solid #e2e8f0; border-top:3px solid #0f766e; border-radius:10px; padding:9px 11px; text-decoration:none;">
-      <div style="font-size:10px; font-weight:700; color:#64748b;">4. COLD CHAIN WMS</div>
-      <div style="font-size:18px; font-weight:800; color:#071d36;">{{ wmsStockCount() }} lots</div>
-      <div style="font-size:10.5px; color:#0f766e;">{{ coldRoomCount() }} Chambers</div>
-    </a>
-    <a routerLink="/transportation" style="background:#fff; border:1px solid #e2e8f0; border-top:3px solid #2563eb; border-radius:10px; padding:9px 11px; text-decoration:none;">
-      <div style="font-size:10px; font-weight:700; color:#64748b;">5. PROSPER TMS</div>
-      <div style="font-size:18px; font-weight:800; color:#071d36;">{{ tmsLive()?.inTransitCount ?? '—' }}</div>
-      <div style="font-size:10.5px; color:#2563eb;">In Transit / Gate</div>
-    </a>
-    <a routerLink="/commercial" style="background:#fff; border:1px solid #e2e8f0; border-top:3px solid #d97706; border-radius:10px; padding:9px 11px; text-decoration:none;">
-      <div style="font-size:10px; font-weight:700; color:#64748b;">6. CHA PORTAL</div>
-      <div style="font-size:18px; font-weight:800; color:#071d36;">{{ comLive()?.activeBookings ?? '—' }}</div>
-      <div style="font-size:10.5px; color:#d97706;">Active Bookings</div>
-    </a>
-    <a routerLink="/smart-facility" style="background:#fff; border:1px solid #e2e8f0; border-top:3px solid #dc2626; border-radius:10px; padding:9px 11px; text-decoration:none;">
-      <div style="font-size:10px; font-weight:700; color:#64748b;">7. SMART FACILITY</div>
-      <div style="font-size:18px; font-weight:800; color:#071d36;">{{ facLive()?.checkedInVisitors ?? '—' }}</div>
-      <div style="font-size:10.5px; color:#dc2626;">Visitors • {{ facLive()?.openSecurityAlerts ?? 0 }} Alerts</div>
-    </a>
-  </section>
-
   <!-- KPI Strip (6 equal-size cards in 1 horizontal row on desktop) -->
   <section class="kpi-grid" aria-label="Key Performance Indicators">
     @for (kpi of kpis; track kpi.id) {
