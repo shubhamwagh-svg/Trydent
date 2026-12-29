@@ -108,22 +108,6 @@ type CommercialTab =
   `,
   template: `
     <div class="com-wrap">
-      <!-- SLIDE 11 TRIDENT ONE PORTAL — FULL 9-TAB NAVIGATION -->
-      <nav class="com-tabs">
-        <button type="button" class="com-tab" [class.active]="tab() === 'overview'" (click)="tab.set('overview')">1. Home</button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'bookings'" (click)="tab.set('bookings')">2. Bookings &amp; Orders ({{ bookings.length }})</button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'shipments'" (click)="tab.set('shipments')">3. Shipments &amp; Customs ({{ shipments.length }})</button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'inventory'" (click)="tab.set('inventory')">4. Inventory ({{ wmsStock.length }})</button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'documents'" (click)="tab.set('documents')">5. Documents ({{ documents.length }})</button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'approvals'" (click)="tab.set('approvals')">
-          6. Approvals
-          @if (pendingApprovalsCount > 0) { <span class="badge-cnt">{{ pendingApprovalsCount }}</span> }
-        </button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'tariff'" (click)="tab.set('tariff')">7. Tariff Engine</button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'invoices'" (click)="tab.set('invoices')">8. GST &amp; Export Invoices ({{ invoices.length }})</button>
-        <button type="button" class="com-tab" [class.active]="tab() === 'reports'" (click)="tab.set('reports')">9. Reports, Partners &amp; Controls</button>
-      </nav>
-
       @if (banner) {
         <div class="tm-banner">{{ banner }}</div>
       }

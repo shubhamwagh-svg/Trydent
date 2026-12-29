@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="Trident One Logo">
+  <defs>
+    <linearGradient id="to-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f3460"/>
+      <stop offset="100%" stop-color="#071d36"/>
+    </linearGradient>
+    <linearGradient id="to-gold" x1="12" y1="8" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffe066"/>
+      <stop offset="100%" stop-color="#f5b800"/>
+    </linearGradient>
+  </defs>
+  <!-- Shield / Emblem Background -->
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#to-bg)" stroke="#ffcf00" stroke-width="2"/>
+  <!-- Subtle Agro Accent Arc -->
+  <path d="M12 32.5 C16 37.5, 32 37.5, 36 32.5" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+  <!-- Precision Trident Mark -->
+  <path d="M24 10 L24 38" stroke="url(#to-gold)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M24 9 L20.5 14 L27.5 14 Z" fill="url(#to-gold)"/>
+  <path d="M14.5 14.5 V20 C14.5 25.2 18.7 28.5 24 28.5 C29.3 28.5 33.5 25.2 33.5 20 V14.5" stroke="url(#to-gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14.5 12 L11.5 16.5 L17.5 16.5 Z" fill="url(#to-gold)"/>
+  <path d="M33.5 12 L30.5 16.5 L36.5 16.5 Z" fill="url(#to-gold)"/>
+  <!-- Base Anchor Dot -->
+  <circle cx="24" cy="39" r="2.2" fill="#10b981"/>
+</svg>

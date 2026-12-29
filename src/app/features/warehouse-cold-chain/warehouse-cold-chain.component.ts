@@ -62,24 +62,6 @@ type WmsTab =
   `,
   template: `
     <div class="wms-wrap">
-      <!-- COMPLETE 11-MODULE WMS & ERP NAVIGATION -->
-      <nav class="wms-tabs no-print">
-        <button type="button" class="wms-tab" [class.active]="tab() === 'rooms'" (click)="tab.set('rooms')">1. Cold Rooms &amp; IoT</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'inbound'" (click)="tab.set('inbound')">2. Inbound ERP &amp; Bilty</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'packing'" (click)="tab.set('packing')">3. Packing &amp; Pallets ({{ store.pallets().length }})</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'qc'" (click)="tab.set('qc')">
-          4. QC &amp; Holds
-          @if (store.activeHoldsCount() > 0) { <span class="hold-pill">{{ store.activeHoldsCount() }}</span> }
-        </button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'vision'" (click)="tab.set('vision')">5. Vision AI Forklift</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'bins'" (click)="tab.set('bins')">6. Chambers &amp; Bins</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'stock'" (click)="tab.set('stock')">7. Inventory &amp; FEFO</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'outbound'" (click)="tab.set('outbound')">8. Outbound CFS ERP</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'gst'" (click)="tab.set('gst')">9. GST &amp; Tax Invoices</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'ops'" (click)="tab.set('ops')">10. Cycle Count &amp; Returns</button>
-        <button type="button" class="wms-tab" [class.active]="tab() === 'masters'" (click)="tab.set('masters')">11. Masters &amp; Settlement</button>
-      </nav>
-
       @if (banner) {
         <div class="tm-banner">{{ banner }}</div>
       }

@@ -90,8 +90,8 @@
 .gp-card {
   background: #fff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(7, 29, 54, 0.04);
   overflow: hidden;
 }
 
@@ -141,8 +141,8 @@
   outline: none;
 
   &:focus {
-    border-color: #1d63dc;
-    box-shadow: 0 0 0 2px rgba(29, 99, 220, 0.12);
+    border-color: #071d36;
+    box-shadow: 0 0 0 2px rgba(255, 207, 0, 0.28);
   }
 }
 
@@ -175,7 +175,7 @@
   text-decoration: none;
   transition: background-color 140ms ease, border-color 140ms ease;
 
-  &.primary { background: #1d63dc; color: #fff; &:hover { background: #1552be; } }
+  &.primary { background: #071d36; color: #ffcf00; &:hover { background: #0f2f54; } }
   &.navy { background: #0b1f3a; color: #fff; &:hover { background: #14325b; } }
   &.success { background: #059669; color: #fff; &:hover { background: #047857; } }
   &.danger { background: #e11d48; color: #fff; &:hover { background: #be123c; } }
@@ -198,10 +198,10 @@
   th {
     text-align: left;
     padding: 12px 14px;
-    background: #f8fafc;
-    color: #64748b;
+    background: #f4f7fb;
+    color: #334155;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid #e2e8f0;

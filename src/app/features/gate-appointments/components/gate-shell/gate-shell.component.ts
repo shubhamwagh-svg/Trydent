@@ -20,8 +20,8 @@ import { GateStoreService } from '../../services/gate-store.service';
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
       border-radius: 8px; font-size: 12.5px; font-weight: 600; color: #475569;
       text-decoration: none; white-space: nowrap;
-      &:hover { background: #f1f5f9; color: #0b1f3a; }
-      &.is-active { background: #eff6ff; color: #1d63dc; }
+      &:hover { background: #f1f5f9; color: #071d36; }
+      &.is-active { background: #071d36; color: #ffcf00; }
     }
     .cnt-dot {
       display: inline-flex; align-items: center; justify-content: center;
@@ -41,21 +41,6 @@ import { GateStoreService } from '../../services/gate-store.service';
   `,
   template: `
     <div class="gt-wrap">
-      <nav class="gp-subnav no-print" aria-label="Smart Gate & Weighbridge navigation">
-        <div class="gp-tabs">
-          <a routerLink="overview" routerLinkActive="is-active" class="gp-tab">Overview</a>
-          <a routerLink="gate" routerLinkActive="is-active" class="gp-tab">
-            Gate Entries
-            @if (store.holdsCount() > 0) {
-              <span class="cnt-dot">{{ store.holdsCount() }}</span>
-            }
-          </a>
-          <a routerLink="weighbridge" routerLinkActive="is-active" class="gp-tab">Weighbridge</a>
-          <a routerLink="reports" routerLinkActive="is-active" class="gp-tab">Reports</a>
-        </div>
-        <button type="button" class="gp-btn ghost sm" (click)="reset()">Reset Demo</button>
-      </nav>
-
       <router-outlet />
 
       <!-- Printable Gate Pass Modal -->

@@ -10,6 +10,7 @@
   padding: 0 24px;
   background-color: var(--to-bg-surface);
   border-bottom: 1px solid var(--to-border);
+  box-shadow: 0 1px 4px rgba(7, 29, 54, 0.04);
 }
 
 .header-left {
@@ -192,8 +193,8 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #0b2622 0%, #059669 100%);
-  color: #ffffff;
+  background: #071d36;
+  color: #ffcf00;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.03em;

@@ -33,8 +33,8 @@ import { GpStatusModalComponent } from '../status-modal/status-modal.component';
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
       border-radius: 8px; font-size: 12px; font-weight: 600; color: #475569;
       text-decoration: none; white-space: nowrap; transition: background-color 140ms, color 140ms;
-      &:hover { background: #f1f5f9; color: #0b1f3a; }
-      &.is-active { background: #eff6ff; color: #1d63dc; }
+      &:hover { background: #f1f5f9; color: #071d36; }
+      &.is-active { background: #071d36; color: #ffcf00; }
     }
     .hold-dot {
       display: inline-flex; align-items: center; justify-content: center;
@@ -57,40 +57,6 @@ import { GpStatusModalComponent } from '../status-modal/status-modal.component';
   `,
   template: `
     <div class="gp-wrap">
-      <nav class="gp-subnav no-print" aria-label="Grower & Procurement phases">
-        <div class="gp-tabs">
-          <a routerLink="overview" routerLinkActive="is-active" class="gp-tab">Overview</a>
-          <a routerLink="growers" routerLinkActive="is-active" class="gp-tab">Growers</a>
-          <a routerLink="harvest" routerLinkActive="is-active" class="gp-tab">Harvest</a>
-          <a routerLink="grn" routerLinkActive="is-active" class="gp-tab">GRN</a>
-          <a routerLink="qc-hold" routerLinkActive="is-active" class="gp-tab">
-            QC & Holds
-            @if (store.activeHoldsCount() > 0) {
-              <span class="hold-dot">{{ store.activeHoldsCount() }}</span>
-            }
-          </a>
-          <a routerLink="settlement" routerLinkActive="is-active" class="gp-tab">Settlement</a>
-          <a routerLink="packing" routerLinkActive="is-active" class="gp-tab">Packing</a>
-          <a routerLink="reports" routerLinkActive="is-active" class="gp-tab">Reports</a>
-        </div>
-
-        <div class="gp-util">
-          <select
-            class="gp-select"
-            style="height:30px;font-size:11.5px;"
-            [ngModel]="store.activeOperator()"
-            (ngModelChange)="store.activeOperator.set($event)"
-            aria-label="Active operator"
-          >
-            @for (op of operators; track op) {
-              <option [value]="op">{{ op }}</option>
-            }
-          </select>
-          <button type="button" class="gp-btn outline sm" (click)="exportJson()">JSON Backup</button>
-          <button type="button" class="gp-btn ghost sm" (click)="resetData()">Reset Demo</button>
-        </div>
-      </nav>
-
       <router-outlet />
 
       <app-gp-status-modal />
