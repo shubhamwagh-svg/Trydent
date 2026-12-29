@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfs-yardops
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: cfs-yardops
+
+  template:
+    metadata:
+      labels:
+        app: cfs-yardops
+
+    spec:
+      nodeSelector:
+        kubernetes.azure.com/agentpool: appb2s
+
+      containers:
+        - name: api
+          image: cfsdevacr-atg4f8hgf0apg9e4.azurecr.io/cfs-yardops:v1
+
+          ports:
+            - containerPort: 8080
+
+          envFrom:
+            - secretRef:
+                name: cfs-yardops-secrets
+
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 20
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cfs-yardops
+
+spec:
+  selector:
+    app: cfs-yardops
+
+  ports:
+    - port: 80
+      targetPort: 8080

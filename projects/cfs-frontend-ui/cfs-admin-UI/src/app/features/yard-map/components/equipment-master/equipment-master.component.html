@@ -1,0 +1,489 @@
+<div class="master-outer-card relative w-full rounded-2xl border border-slate-200/90 bg-white p-5 md:p-6 shadow-xs dark:border-slate-800 dark:bg-[#111a2e]"
+     (click)="closeActionMenu()">
+
+  <!-- Toast Notification Feedback -->
+  @if (toastMessage()) {
+    <div class="mb-3 flex items-center justify-between rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-4 py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 animate-in fade-in duration-200">
+      <div class="flex items-center gap-2">
+        <span class="material-icons text-base text-emerald-600">check_circle</span>
+        <span>{{ toastMessage() }}</span>
+      </div>
+      <button type="button" (click)="toastMessage.set('')" class="material-icons text-sm hover:opacity-80 cursor-pointer">close</button>
+    </div>
+  }
+
+  <!-- Header Title & Add Button (matching Gate Master) -->
+  <div class="mb-6 flex items-center justify-between gap-3 shrink-0">
+    <div>
+      <h2 class="text-2xl font-black tracking-tight text-[#071330] dark:text-white">
+        {{ 'YARD.EQUIPMENT_MASTER' | translate }}
+      </h2>
+      <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Click a reach stacker to inspect its sensors and status logs.</p>
+    </div>
+
+    <button
+      type="button"
+      (click)="openAddModal()"
+      class="flex items-center gap-1.5 rounded-xl bg-brand hover:bg-brand-dark px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:shadow-sm cursor-pointer">
+      <span class="material-icons text-base">add</span>
+      <span>{{ 'YARD.ADD_EQUIPMENT' | translate }}</span>
+    </button>
+  </div>
+
+  <!-- TABLE CONTAINER (MATCHING GATE MASTER) -->
+  <div class="master-inner-card overflow-visible rounded-2xl border border-slate-200/80 bg-white shadow-2xs dark:border-slate-800 dark:bg-[#111a2e]">
+    <div class="table-responsive-wrapper overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="border-b border-slate-200 bg-[#f4f7fb] text-xs font-bold text-slate-800 select-none dark:border-slate-800 dark:bg-[#17233d] dark:text-slate-200">
+            <!-- Equipment ID -->
+            <th
+              scope="col"
+              (click)="setSort('equipmentId')"
+              class="px-6 py-4 font-bold tracking-tight cursor-pointer hover:bg-slate-100/60 dark:hover:bg-slate-800 transition rounded-tl-2xl">
+              <span>{{ 'YARD.EQUIPMENT_ID' | translate }}</span>
+            </th>
+
+            <!-- Type -->
+            <th
+              scope="col"
+              (click)="setSort('type')"
+              class="px-6 py-4 font-bold tracking-tight cursor-pointer hover:bg-slate-100/60 dark:hover:bg-slate-800 transition">
+              <span>{{ 'COMMON.TYPE' | translate }}</span>
+            </th>
+
+            <!-- Make/Model -->
+            <th
+              scope="col"
+              (click)="setSort('makeModel')"
+              class="px-6 py-4 font-bold tracking-tight cursor-pointer hover:bg-slate-100/60 dark:hover:bg-slate-800 transition">
+              <span>{{ 'YARD.MAKE_MODEL' | translate }}</span>
+            </th>
+
+            <!-- Status -->
+            <th
+              scope="col"
+              (click)="setSort('status')"
+              class="px-6 py-4 font-bold tracking-tight cursor-pointer hover:bg-slate-100/60 dark:hover:bg-slate-800 transition">
+              <span>{{ 'COMMON.STATUS' | translate }}</span>
+            </th>
+
+            <!-- Device Health -->
+            <th
+              scope="col"
+              (click)="setSort('health')"
+              class="px-6 py-4 font-bold tracking-tight cursor-pointer hover:bg-slate-100/60 dark:hover:bg-slate-800 transition">
+              <span>{{ 'YARD.DEVICE_HEALTH' | translate }}</span>
+            </th>
+
+            @if (!adminMode()) {
+            <!-- Current Location -->
+            <th
+              scope="col"
+              (click)="setSort('currentLocation')"
+              class="px-6 py-4 font-bold tracking-tight cursor-pointer hover:bg-slate-100/60 dark:hover:bg-slate-800 transition">
+              <span>{{ 'YARD.CURRENT_LOCATION' | translate }}</span>
+            </th>
+
+            <!-- Last Update -->
+            <th
+              scope="col"
+              (click)="setSort('lastUpdate')"
+              class="px-6 py-4 font-bold tracking-tight cursor-pointer hover:bg-slate-100/60 dark:hover:bg-slate-800 transition">
+              <div class="flex items-center gap-1.5">
+                <span>{{ 'YARD.LAST_UPDATE' | translate }}</span>
+                <span class="material-icons text-xs text-blue-600">arrow_drop_down</span>
+              </div>
+            </th>
+            }
+
+            <!-- Actions -->
+            <th scope="col" class="px-6 py-4 font-bold tracking-tight text-center w-16 rounded-tr-2xl">
+              {{ 'COMMON.ACTIONS' | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs text-slate-800 dark:text-slate-200">
+          @for (equip of paginatedEquipment(); track equip.id; let idx = $index) {
+            <tr class="cursor-pointer transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+              [class.bg-blue-50/70]="expandedEquipId() === equip.id"
+              [class.dark:bg-blue-950/30]="expandedEquipId() === equip.id"
+              (click)="toggleSensors(equip)">
+              <!-- Equipment ID (with inline sensor dropdown toggle for Reach Stackers) -->
+              <td class="py-3 px-4 whitespace-nowrap">
+                @if (hasSensors(equip)) {
+                  <button
+                    type="button"
+                    (click)="$event.stopPropagation(); toggleSensors(equip)"
+                    [attr.aria-expanded]="expandedEquipId() === equip.id"
+                    class="inline-flex items-center gap-1 font-bold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer dark:text-blue-400">
+                    <span class="material-icons text-base transition-transform duration-150" [class.rotate-180]="expandedEquipId() === equip.id">expand_more</span>
+                    {{ equip.equipmentId }}
+                  </button>
+                } @else if (adminMode()) {
+                  <span class="font-bold text-slate-900 dark:text-white">{{ equip.equipmentId }}</span>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="$event.stopPropagation(); onViewOnMap(equip)"
+                    class="font-bold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                    [title]="'YARD.VIEW_EQUIP_ON_MAP' | translate:{ id: equip.equipmentId }">
+                    {{ equip.equipmentId }}
+                  </button>
+                }
+              </td>
+
+              <!-- Type -->
+              <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-800 dark:text-slate-200">
+                {{ equip.type }}
+              </td>
+
+              <!-- Make/Model -->
+              <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-800 dark:text-slate-200">
+                {{ equip.makeModel }}
+              </td>
+
+              <!-- Status Badge (Active = Green dot & pill, In Service = Amber dot & pill) -->
+              <td class="py-3 px-4 whitespace-nowrap">
+                @if (equip.status === 'Active') {
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                    <span>{{ 'STATUS.ACTIVE' | translate }}</span>
+                  </span>
+                } @else if (equip.status === 'In Service') {
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/70 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300">
+                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                    <span>{{ 'YARD.STATUS_IN_SERVICE' | translate }}</span>
+                  </span>
+                } @else if (equip.status === 'Maintenance') {
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200/70 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300">
+                    <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                    <span>{{ 'YARD.STATUS_MAINTENANCE' | translate }}</span>
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                    <span>{{ 'STATUS.OFFLINE' | translate }}</span>
+                  </span>
+                }
+              </td>
+
+              <!-- Device Health (Good = green, Warning = amber, Critical = red, Unknown = grey); the reason shows on hover -->
+              <td class="py-3 px-4 whitespace-nowrap" data-eq-health>
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
+                  [class]="healthClass(equip.health)"
+                  [title]="equip.healthNote || ''">
+                  <span class="material-icons text-[13px]">{{ healthIcon(equip.health) }}</span>
+                  <span>{{ healthKey(equip.health) | translate }}</span>
+                </span>
+                @if (equip.healthNote) {
+                  <div class="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">{{ equip.healthNote }}</div>
+                }
+              </td>
+
+              @if (!adminMode()) {
+              <!-- Current Location -->
+              <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">
+                {{ equip.currentLocation }}
+              </td>
+
+              <!-- Last Update -->
+              <td class="py-3 px-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">
+                {{ equip.lastUpdate }}
+              </td>
+              }
+
+              <!-- Actions (Three dots button & Popover) -->
+              <td class="py-3 px-4 whitespace-nowrap text-center relative action-cell">
+                <div class="relative inline-block text-left">
+                  <button
+                    type="button"
+                    (click)="$event.stopPropagation(); toggleActionMenu(equip.id)"
+                    class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 mx-auto transition cursor-pointer">
+                    <span class="material-icons text-base">more_vert</span>
+                  </button>
+
+                  <!-- Popover Dropdown Menu -->
+                  @if (openActionId() === equip.id) {
+                    <div
+                      class="absolute right-0 z-50 w-36 rounded-xl border border-slate-200 bg-white p-1 shadow-xl dark:border-slate-700 dark:bg-slate-900 animate-in fade-in zoom-in-95 duration-100 text-left"
+                      [class.bottom-full]="idx >= paginatedEquipment().length - 3 && idx >= 1"
+                      [class.mb-1.5]="idx >= paginatedEquipment().length - 3 && idx >= 1"
+                      [class.top-full]="!(idx >= paginatedEquipment().length - 3 && idx >= 1)"
+                      [class.mt-1]="!(idx >= paginatedEquipment().length - 3 && idx >= 1)"
+                      (click)="$event.stopPropagation()">
+                      @if (!adminMode()) {
+                      <button
+                        type="button"
+                        (click)="onViewOnMap(equip)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+                        <span class="material-icons text-sm text-blue-500">map</span>
+                        <span>{{ 'YARD.VIEW_ON_MAP' | translate }}</span>
+                      </button>
+                      }
+                      <button
+                        type="button"
+                        (click)="editEquipment(equip)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer">
+                        <span class="material-icons text-sm text-slate-500">edit</span>
+                        <span>{{ 'YARD.EDIT_UNIT' | translate }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="deleteEquipment(equip.id)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer">
+                        <span class="material-icons text-sm text-rose-500">delete_outline</span>
+                        <span>{{ 'COMMON.DELETE' | translate }}</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              </td>
+            </tr>
+            @if (expandedEquipId() === equip.id && sensorsFor(equip); as s) {
+              <tr class="bg-slate-50/70 dark:bg-slate-900/50" data-eq-sensors>
+                <td [attr.colspan]="adminMode() ? 6 : 8" class="px-6 py-4">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ s.name }} · Sensors</h3>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">Click a sensor to see its status history.</p>
+                    </div>
+                    <button type="button" (click)="$event.stopPropagation(); expandedEquipId.set(null); closeSensorHistory()" aria-label="Close sensors"
+                      class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+                      <span class="material-icons text-sm">close</span>
+                    </button>
+                  </div>
+                  <div class="grid items-start gap-4" [class]="openSensor()?.equipId === equip.id ? 'lg:grid-cols-[minmax(0,1fr)_340px]' : ''">
+                    <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-[#111a2e]" [attr.aria-label]="s.name + ' sensors'">
+                      <header class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-[#f4f7fb] px-4 py-3 dark:border-slate-800 dark:bg-[#17233d]">
+                        <span class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100">
+                          <span class="material-icons-outlined text-base text-brand">precision_manufacturing</span>{{ s.name }}
+                          <span class="font-mono text-[10px] font-semibold text-slate-500">{{ equip.equipmentId }}</span>
+                          <span class="rounded-full border border-dashed border-slate-400 px-1.5 text-[9px] font-extrabold uppercase text-slate-500">Demo</span>
+                        </span>
+                        <span class="rounded-full px-2 py-0.5 text-[11px] font-bold" [class]="sensorHealthPill(worstSensorHealth(s))">{{ worstSensorHealth(s) }}</span>
+                      </header>
+                      <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left text-xs">
+                          <thead>
+                            <tr class="border-b border-slate-100 text-[11px] font-bold text-slate-600 dark:border-slate-800 dark:text-slate-300">
+                              <th class="px-4 py-2.5">Sensor</th>
+                              <th class="px-4 py-2.5">Status</th>
+                              <th class="px-4 py-2.5">Last heartbeat</th>
+                              <th class="px-4 py-2.5">Status since</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                            @for (d of s.devices; track d.id) {
+                              <tr class="cursor-pointer hover:bg-slate-50/80 dark:hover:bg-slate-800/40" tabindex="0" role="button"
+                                [class.bg-blue-50]="isSensorOpen(equip.id, d.id)"
+                                [attr.aria-label]="'History of ' + d.name"
+                                (click)="$event.stopPropagation(); openSensorHistory(equip.id, d)"
+                                (keydown.enter)="$event.stopPropagation(); openSensorHistory(equip.id, d)">
+                                <td class="px-4 py-3">
+                                  <div class="font-bold text-slate-900 dark:text-white">{{ d.name }}</div>
+                                  <div class="font-mono text-[10px] text-slate-500">{{ d.id }}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                  <span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold" [class]="sensorStatusTone(d.status)" [title]="d.note">
+                                    <span class="h-1.5 w-1.5 rounded-full" [class]="sensorStatusDot(d.status)"></span>{{ d.status }}
+                                  </span>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{{ ago(d.lastSeenMin) }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{{ ago(d.lastSeenMin) }}</td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+
+                    @if (openSensor(); as o) {
+                      @if (o.equipId === equip.id) {
+                        <aside class="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111a2e]" aria-label="Sensor history" data-eq-sensor-logs (click)="$event.stopPropagation()">
+                          <header class="flex items-start justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+                            <div>
+                              <h3 class="flex items-center gap-1.5 text-sm font-bold text-[#0f2851] dark:text-white">
+                                <span class="material-icons-outlined text-[18px] text-slate-400">history</span>Logs · {{ o.name }}
+                              </h3>
+                              <p class="mt-0.5 text-[11px] text-slate-500">{{ s.name }} · <span class="font-mono">{{ equip.equipmentId }}</span></p>
+                            </div>
+                            <button type="button" (click)="closeSensorHistory()" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close history">
+                              <span class="material-icons text-lg">close</span>
+                            </button>
+                          </header>
+                          <ol class="relative mx-4 my-4 ml-6 flex flex-col gap-4 border-l border-slate-200 pl-5 dark:border-slate-700">
+                            <li class="relative text-xs">
+                              <span class="absolute top-0.5 -left-[27px] h-3 w-3 rounded-full ring-4 ring-white dark:ring-[#111a2e]" [class]="sensorStatusDot(o.status)"></span>
+                              <p class="font-bold text-slate-800 dark:text-slate-100">{{ o.status }}<span class="ml-1.5 font-normal text-slate-400">now</span></p>
+                              <p class="text-slate-500 dark:text-slate-400">{{ sensorWhen(o.at) }}</p>
+                              <p class="text-[11px] text-slate-400">{{ o.note }}</p>
+                            </li>
+                          </ol>
+                          <div class="flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-2.5 text-xs dark:border-slate-800">
+                            <span class="text-slate-500">No older records.</span>
+                          </div>
+                        </aside>
+                      }
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer Matching Gate Events & Location Master -->
+    <app-pagination
+      [totalItems]="displayedEquipment().length"
+      [currentPage]="currentPage()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      [itemLabel]="'YARD.EQUIPMENT_UNITS' | translate"
+      (pageChange)="setPage($event)"
+      (pageSizeChange)="onPageSizeChange($event)" />
+  </div>
+
+  <!-- MODAL: ADD / EDIT EQUIPMENT -->
+  @if (isModalOpen()) {
+    <div
+      class="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+      (click)="isModalOpen.set(false)">
+      <div
+        class="master-modal-card relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#111a2e] animate-in zoom-in-95 duration-200"
+        (click)="$event.stopPropagation()">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+          <h3 class="text-base font-black text-slate-900 dark:text-white">
+            {{ (editingId() ? 'YARD.EDIT_EQUIPMENT_UNIT' : 'YARD.ADD_NEW_EQUIPMENT') | translate }}
+          </h3>
+          <button
+            type="button"
+            (click)="isModalOpen.set(false)"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+            <span class="material-icons text-xl">close</span>
+          </button>
+        </div>
+
+        <!-- Form -->
+        <div class="flex flex-col gap-3.5">
+          <!-- Equipment ID & Type -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                {{ 'YARD.EQUIPMENT_ID' | translate }} <span class="text-rose-500 font-bold">*</span>
+              </label>
+              <input
+                type="text"
+                [ngModel]="modalEquipmentId()"
+                (ngModelChange)="modalEquipmentId.set($event)"
+                class="w-full rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                {{ 'COMMON.TYPE' | translate }} <span class="text-rose-500 font-bold">*</span>
+              </label>
+              <select
+                [ngModel]="modalType()"
+                (ngModelChange)="modalType.set($event)"
+                class="w-full rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 cursor-pointer">
+                @for (t of typeOptions; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Make / Model -->
+          <div>
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              {{ 'YARD.MAKE_SLASH_MODEL' | translate }} <span class="text-rose-500 font-bold">*</span>
+            </label>
+            <input
+              type="text"
+              [ngModel]="modalMakeModel()"
+              (ngModelChange)="modalMakeModel.set($event)"
+              placeholder="e.g. Kalmar DRG450"
+              class="w-full rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
+          </div>
+
+          <!-- Status & Current Location -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{{ 'COMMON.STATUS' | translate }}</label>
+              <select
+                [ngModel]="modalStatus()"
+                (ngModelChange)="modalStatus.set($event)"
+                class="w-full rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 cursor-pointer">
+                @for (s of statusOptions; track s) {
+                  <option [value]="s">{{ equipStatusKey(s) | translate }}</option>
+                }
+              </select>
+            </div>
+            @if (!adminMode()) {
+            <div>
+              <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{{ 'YARD.CURRENT_LOCATION' | translate }}</label>
+              <input
+                type="text"
+                [ngModel]="modalCurrentLocation()"
+                (ngModelChange)="modalCurrentLocation.set($event)"
+                [placeholder]="'YARD.LOCATION_PLACEHOLDER' | translate"
+                class="w-full rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
+            </div>
+            }
+          </div>
+
+          <!-- Operator (Optional) -->
+          <div>
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">{{ 'YARD.ASSIGNED_OPERATOR' | translate }}</label>
+            <input
+              type="text"
+              [ngModel]="modalOperator()"
+              (ngModelChange)="modalOperator.set($event)"
+              placeholder="e.g. Vikram Singh"
+              class="w-full rounded-xl border border-slate-200 bg-white py-2 px-3 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" />
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <button
+            type="button"
+            (click)="isModalOpen.set(false)"
+            class="btn-cancel rounded-xl border border-slate-200 bg-white px-5 py-2 text-xs font-bold text-slate-700 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer">
+            {{ 'COMMON.CANCEL' | translate }}
+          </button>
+          <button
+            type="button"
+            (click)="saveModal()"
+            class="rounded-xl bg-brand hover:bg-brand-dark px-6 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer">
+            {{ 'YARD.SAVE_EQUIPMENT' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Equipment Confirmation Modal -->
+  @if (equipmentToDelete()) {
+    <app-delete-confirmation-modal
+      [headerTitle]="'YARD.DELETE_CONFIRMATION' | translate"
+      [title]="'YARD.DELETE_EQUIPMENT_Q' | translate"
+      [itemType]="'YARD.EQUIPMENT_LOWER' | translate"
+      [itemName]="equipmentToDelete()!.equipmentId"
+      (confirmed)="confirmDeleteEquipment()"
+      (cancelled)="cancelDeleteEquipment()" />
+  }
+
+  <!-- Success Notification Modal upon Delete -->
+  @if (deleteSuccessItem()) {
+    <app-success-notification-modal
+      [title]="'YARD.DELETED_SUCCESSFULLY' | translate"
+      [itemName]="deleteSuccessItem()!.name"
+      [itemType]="deleteSuccessItem()!.type"
+      (closed)="deleteSuccessItem.set(null)" />
+  }
+</div>

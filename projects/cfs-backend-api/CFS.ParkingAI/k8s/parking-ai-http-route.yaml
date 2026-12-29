@@ -1,0 +1,22 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cfs-parking-ai-route
+  namespace: cfs
+spec:
+  parentRefs:
+    - name: cfs-private-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /parking-ai
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: cfs-parking-ai
+          port: 80

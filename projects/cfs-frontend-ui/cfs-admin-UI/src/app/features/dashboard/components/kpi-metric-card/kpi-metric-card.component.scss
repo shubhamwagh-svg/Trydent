@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Tinted tile per PN120 board: --tile-bg background, --tile-fg icon color. */
+.kpi-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* number + label only: centred in the tile */
+  gap: 6px;
+  height: 100%;
+  min-height: 88px;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--tile-line);
+  background: var(--tile-bg);
+  text-decoration: none;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -10px rgba(4, 29, 60, 0.25);
+  }
+}
+
+.kpi-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--tile-fg);
+
+  svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.kpi-value {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #041d3c;
+  letter-spacing: -0.01em;
+}
+
+.kpi-unit {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5a758d;
+}
+
+.kpi-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5a758d;
+}
+
+.demo-tag {
+  margin-left: auto;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px dashed currentColor;
+  padding: 0 6px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8a6d00;
+}
+
+.tone-blue {
+  --tile-bg: #e8f2fd;
+  --tile-line: #cfe3fa;
+  --tile-fg: #0069bc;
+
+  .kpi-label {
+    color: #0069bc;
+  }
+}
+
+.tone-green {
+  --tile-bg: #e7f7ef;
+  --tile-line: #c6ecd9;
+  --tile-fg: #16aa69;
+}
+
+.tone-yellow {
+  --tile-bg: #fff6db;
+  --tile-line: #fbe7a6;
+  --tile-fg: #d9a400;
+}
+
+.tone-sky {
+  --tile-bg: #e5f3fc;
+  --tile-line: #c5e3f7;
+  --tile-fg: #0a8fd8;
+}
+
+.tone-gray {
+  --tile-bg: #f1f4f7;
+  --tile-line: #dfe5ec;
+  --tile-fg: #5a758d;
+}
+
+.tone-red,
+.tone-orange,
+.tone-purple {
+  --tile-bg: #fdecec;
+  --tile-line: #f8cfcf;
+  --tile-fg: #e5484d;
+}
+
+:host-context(.dark) {
+  .kpi-tile {
+    background: color-mix(in srgb, var(--tile-fg) 14%, #111a2e);
+    border-color: color-mix(in srgb, var(--tile-fg) 30%, #111a2e);
+  }
+
+  .kpi-value {
+    color: #ffffff;
+  }
+
+  .kpi-label,
+  .kpi-unit {
+    color: #b3c0dc;
+  }
+
+  .demo-tag {
+    color: #fcd34d;
+  }
+}

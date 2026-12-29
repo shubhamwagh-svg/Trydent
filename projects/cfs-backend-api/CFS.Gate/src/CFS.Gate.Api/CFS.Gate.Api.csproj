@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>CFS.Gate.Api-LocalDevelopment</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CFS.Gate.Application/CFS.Gate.Application.csproj" />
+    <ProjectReference Include="../CFS.Gate.Infrastructure/CFS.Gate.Infrastructure.csproj" />
+    <PackageReference Include="FastEndpoints" />
+    <PackageReference Include="FastEndpoints.Swagger" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+	<PackageReference Include="Microsoft.Azure.SignalR" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Public keys are safe to distribute. Private keys are intentionally never copied. -->
+    <None Update="keys\*-public.pem">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+</Project>

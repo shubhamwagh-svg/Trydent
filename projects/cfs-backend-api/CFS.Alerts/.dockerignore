@@ -1,0 +1,27 @@
+**/bin/
+**/obj/
+**/.vs/
+.git/
+.gitignore
+
+.env
+.env.*
+
+**/*.user
+**/*.suo
+**/TestResults/
+
+# Never bake JWT key material into the image. The Admin public key is mounted
+# from Kubernetes at runtime.
+**/keys/*.pem
+
+# Keep local-development settings and examples out of the production image.
+**/appsettings.Development.json
+**/appsettings.Production.example.json
+
+README.md
+docs/
+database/
+k8s/
+scripts/
+tests/

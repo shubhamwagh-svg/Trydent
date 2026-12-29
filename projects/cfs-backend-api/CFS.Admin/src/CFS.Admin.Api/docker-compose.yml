@@ -1,0 +1,34 @@
+services:
+
+  admin-api:
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: cfs-admin:1.0.0
+
+    container_name: cfs-admin-api
+
+    restart: unless-stopped
+
+    environment:
+
+      ASPNETCORE_ENVIRONMENT: Development
+
+      ASPNETCORE_URLS: http://+:8080
+
+      ConnectionStrings__AdminDb: ${ADMIN_DB_CONNECTION}
+
+      Jwt__Issuer: CFS.Admin
+      Jwt__Audience: cfs-api
+
+      Jwt__PrivateKeyPath: /run/secrets/dev-private.pem
+      Jwt__PublicKeyPath: /run/secrets/dev-public.pem
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - ./src/CFS.Admin.Api/keys/dev-private.pem:/run/secrets/dev-private.pem:ro
+      - ./src/CFS.Admin.Api/keys/dev-public.pem:/run/secrets/dev-public.pem:ro

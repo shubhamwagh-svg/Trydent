@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cfs-gate-config
+  namespace: cfs
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+  Admin__BaseUrl: "http://cfs-admin"
+  YardOps__BaseUrl: "http://cfs-yardops"
+
+  Jwt__Issuer: "CFS.Admin"
+  Jwt__Audience: "cfs-api"
+  Jwt__ClockSkewSeconds: "30"
+  Jwt__Keys__0__KeyId: "cfs-admin-rsa-1"
+  Jwt__Keys__0__PublicKeyPath: "/mnt/jwt/cfs-admin-rsa-1-public.pem"
+
+  AzureBlob__AccountName: "prospercfsblob"
+  AzureBlob__ContainerName: "prosperimages"
+  AzureBlob__Folder: "gate-images"
+  AzureBlob__PublicBaseUrl: ""
+  AzureBlob__MaxInputBytes: "10485760"
+  AzureBlob__MaxPixels: "40000000"

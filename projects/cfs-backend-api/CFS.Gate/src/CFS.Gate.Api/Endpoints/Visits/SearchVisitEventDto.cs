@@ -1,0 +1,2 @@
+namespace CFS.Gate.Api.Endpoints.Visits; 
+public sealed record SearchVisitEventDto(string SourceEventId,string EventType,string DeviceId,DateTimeOffset CapturedAt,Guid? CreatedByUserId,string DetectedContainerNumber,decimal? DetectedContainerConfidence,string? DetectedContainerSize,string DetectedTruckNumber,decimal? DetectedTruckConfidence,IReadOnlyList<SearchVisitImageDto> Images,string? GateStatus = null);

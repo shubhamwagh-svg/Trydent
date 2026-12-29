@@ -1,0 +1,554 @@
+<div class="reports-page flex flex-col gap-4 md:gap-5">
+  <!-- Toast Notification -->
+  @if (reportService.toastMessage()) {
+    <div
+      class="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-xs font-semibold text-white shadow-xl dark:bg-white dark:text-slate-900">
+      <span class="material-icons-outlined text-base text-emerald-400 dark:text-emerald-600">check_circle</span>
+      <span>{{ reportService.toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- 2. Gate Operation 5 KPI Summary Cards (Interactive Filtering like Task KPI Cards) -->
+  <section class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5 min-w-0" [attr.aria-label]="'REPORTS.GATE_OP_KPI_ARIA' | translate">
+    <!-- Card 1: Gate In -->
+    <div
+      (click)="selectKpiFilter('GATE_IN')"
+      class="kpi-card group cursor-pointer rounded-[14px] p-3.5 transition-all flex flex-col justify-between"
+      [class]="selectedKpiFilter() === 'GATE_IN' ? 'ring-2 ring-blue-500 shadow-md !border-blue-600' : ''">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand dark:bg-blue-950/60 dark:text-blue-400">
+          <span class="material-icons-outlined text-lg">login</span>
+        </div>
+        <div class="overflow-hidden min-w-0">
+          <span class="block truncate text-xs font-bold text-slate-500 dark:text-slate-400" data-kpi-gate-in-label>
+            {{ 'REPORTS.GATE_IN_24H' | translate }}
+          </span>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-[#0f2851] dark:text-white leading-tight">
+            {{ gateOpKpis().gateIn }}
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 truncate">
+        <span>↓ {{ 'REPORTS.INBOUND_24H' | translate }}</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Gate Out -->
+    <div
+      (click)="selectKpiFilter('GATE_OUT')"
+      class="kpi-card group cursor-pointer rounded-[14px] p-3.5 transition-all flex flex-col justify-between"
+      [class]="selectedKpiFilter() === 'GATE_OUT' ? 'ring-2 ring-teal-500 shadow-md !border-teal-600' : ''">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400">
+          <span class="material-icons-outlined text-lg">logout</span>
+        </div>
+        <div class="overflow-hidden min-w-0">
+          <span class="block truncate text-xs font-bold text-slate-500 dark:text-slate-400">
+            {{ 'REPORTS.GATE_OUT_24H' | translate }}
+          </span>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-[#0f2851] dark:text-white leading-tight">
+            {{ gateOpKpis().gateOut }}
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 truncate">
+        <span>↑ {{ 'REPORTS.OUTBOUND_24H' | translate }}</span>
+      </div>
+    </div>
+
+    <!-- Card 3: Non ERP Gate In -->
+    <div
+      (click)="selectKpiFilter('NON_ERP_GATE_IN')"
+      class="kpi-card group cursor-pointer rounded-[14px] p-3.5 transition-all flex flex-col justify-between"
+      [class]="selectedKpiFilter() === 'NON_ERP_GATE_IN' ? 'ring-2 ring-purple-500 shadow-md !border-purple-600' : ''">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/60 dark:text-purple-400">
+          <span class="material-icons-outlined text-lg">inventory_2</span>
+        </div>
+        <div class="overflow-hidden min-w-0">
+          <span class="block truncate text-xs font-bold text-slate-500 dark:text-slate-400">
+            {{ 'REPORTS.NON_ERP_GATE_IN' | translate }}
+          </span>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-[#0f2851] dark:text-white leading-tight">
+            {{ gateOpKpis().nonErpGateIn }}
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-1 text-[11px] font-bold text-purple-600 dark:text-purple-400 truncate">
+        <span>↓ {{ 'REPORTS.OFF_ERP_INBOUND' | translate }}</span>
+      </div>
+    </div>
+
+    <!-- Card 4: Non ERP Gate Out -->
+    <div
+      (click)="selectKpiFilter('NON_ERP_GATE_OUT')"
+      class="kpi-card group cursor-pointer rounded-[14px] p-3.5 transition-all flex flex-col justify-between"
+      [class]="selectedKpiFilter() === 'NON_ERP_GATE_OUT' ? 'ring-2 ring-indigo-500 shadow-md !border-indigo-600' : ''">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+          <span class="material-icons-outlined text-lg">local_shipping</span>
+        </div>
+        <div class="overflow-hidden min-w-0">
+          <span class="block truncate text-xs font-bold text-slate-500 dark:text-slate-400">
+            {{ 'REPORTS.NON_ERP_GATE_OUT' | translate }}
+          </span>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-[#0f2851] dark:text-white leading-tight">
+            {{ gateOpKpis().nonErpGateOut }}
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 truncate">
+        <span>↑ {{ 'REPORTS.OFF_ERP_OUTBOUND' | translate }}</span>
+      </div>
+    </div>
+
+    <!-- Card 5: Exception -->
+    <div
+      (click)="selectKpiFilter('EXCEPTION')"
+      class="kpi-card group cursor-pointer rounded-[14px] p-3.5 transition-all flex flex-col justify-between"
+      [class]="selectedKpiFilter() === 'EXCEPTION' ? 'ring-2 ring-rose-500 shadow-md !border-rose-600' : ''">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+          <span class="material-icons-outlined text-lg">warning</span>
+        </div>
+        <div class="overflow-hidden min-w-0">
+          <span class="block truncate text-xs font-bold text-slate-500 dark:text-slate-400">
+            {{ 'REPORTS.EXCEPTION' | translate }}
+          </span>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-[#0f2851] dark:text-white leading-tight">
+            {{ gateOpKpis().exception }}
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 truncate">
+        <span>▲ {{ 'REPORTS.HELD_INSPECTION' | translate }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Gate Operations Table Card (Matching Gate Module layout, table structure, date filter & export button) -->
+  <section class="gate-events-card reports-table-card rounded-[14px] border border-[rgba(0,105,188,0.12)] bg-white shadow-xs dark:border-[rgba(148,163,184,0.14)] dark:bg-[#111a2e]">
+    @if (reportService.isLoading()) {
+      <div class="h-0.5 w-full overflow-hidden rounded-t-[14px] bg-brand/15" role="progressbar" [attr.aria-label]="'REPORTS.LOADING_GATE_OPS' | translate">
+        <div class="h-full w-1/3 animate-pulse bg-brand"></div>
+      </div>
+    }
+    <!-- Streamlined Toolbar: Search on Left Corner, Date Filter + Export on Right Corner (Same as Gate Module) -->
+    <div
+      class="filters-bar-container relative flex flex-wrap items-center justify-between gap-3 rounded-t-[14px] border-b border-slate-100 bg-white px-4 py-3 dark:border-slate-800 dark:bg-[#111a2e]">
+      <!-- Left Corner: Live Search Box -->
+      <div class="search-field-wrapper relative flex flex-1 min-w-[260px] max-w-lg items-center">
+        <svg class="search-lens-svg pointer-events-none absolute left-3 h-4 w-4 text-slate-400" viewBox="0 0 20 20"
+          fill="currentColor">
+          <path fill-rule="evenodd"
+            d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+            clip-rule="evenodd" />
+        </svg>
+        <input type="text"
+          class="gate-search-input h-9 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 pl-9 pr-8 text-xs font-medium text-slate-800 outline-none transition-all focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          [placeholder]="'REPORTS.SEARCH_RECORDS_PLACEHOLDER' | translate"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchInput($event)" />
+        @if (searchQuery()) {
+        <button type="button"
+          class="btn-clear-gate-search absolute right-2.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          (click)="onSearchInput('')">
+          ✕
+        </button>
+        }
+      </div>
+
+      <!-- Right Corner: Filters + Clear + Export Button (Same as Gate Events) -->
+      <div class="filter-controls-right flex flex-wrap items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          (click)="toggleFilters()"
+          [attr.aria-expanded]="showFilters()"
+          class="flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer"
+          [class.border-brand]="showFilters() || activeFilterCount() > 0"
+          [class.bg-brand/10]="showFilters() || activeFilterCount() > 0"
+          [class.text-brand]="showFilters() || activeFilterCount() > 0"
+          [class.border-slate-200]="!showFilters() && activeFilterCount() === 0"
+          [class.text-slate-600]="!showFilters() && activeFilterCount() === 0">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+          <span>{{ 'COMMON.FILTERS' | translate }}</span>
+          @if (activeFilterCount() > 0) {
+            <span class="rounded-full bg-brand px-1.5 text-[10px] font-bold text-white">{{ activeFilterCount() }}</span>
+          }
+          <svg class="h-3 w-3 transition-transform" [class.rotate-180]="showFilters()" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6z" /></svg>
+        </button>
+        @if (activeFilterCount() > 0 || searchQuery()) {
+          <button
+            type="button"
+            (click)="resetFilters()"
+            [title]="'COMMON.CLEAR_FILTERS' | translate"
+            [attr.aria-label]="'COMMON.CLEAR_FILTERS' | translate"
+            class="flex h-9 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            <span>{{ 'COMMON.CLEAR' | translate }}</span>
+          </button>
+        }
+
+        <!-- Export Button with Scope (All / GateIn / Gateout) & Format (CSV / Excel) Dropdown -->
+        <div class="relative" data-export-menu>
+          <button type="button"
+            class="btn-export-main flex h-9 items-center gap-2 rounded-xl bg-brand-accent px-4 text-xs font-bold text-brand-navy shadow-xs transition-all hover:bg-brand-accent-dark active:scale-95 cursor-pointer"
+            (click)="toggleExportMenu($event)"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="showExportMenu()"
+            [title]="selectedIds().size > 0 ? (('COMMON.EXPORT' | translate) + ' ' + selectedIds().size + ' ' + ('REPORTS.SELECTED_RECORDS_TITLE' | translate)) : ('REPORTS.EXPORT_GATE_OPS_TITLE' | translate)">
+            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd"
+                d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                clip-rule="evenodd" />
+            </svg>
+            <span>{{ selectedIds().size > 0 ? ('COMMON.EXPORT' | translate) + ' (' + selectedIds().size + ')' : ('COMMON.EXPORT' | translate) }}</span>
+            <svg class="h-3 w-3 transition-transform" [class.rotate-180]="showExportMenu()" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M5 7l5 6 5-6z" />
+            </svg>
+          </button>
+
+          @if (showExportMenu()) {
+            <div
+              role="menu"
+              [attr.aria-label]="'REPORTS.EXPORT_OPTIONS' | translate"
+              (click)="$event.stopPropagation()"
+              class="export-dropdown-menu absolute right-0 z-50 mt-1.5 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl dark:border-slate-700 dark:bg-[#111a2e]">
+              <!-- Data Option: All, GateIn, Gateout -->
+              <div class="mb-2">
+                <div class="px-1.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  {{ 'REPORTS.DATA_OPTION' | translate }}
+                </div>
+                <div class="flex flex-col gap-1" role="radiogroup" [attr.aria-label]="'REPORTS.EXPORT_DATA_OPTION' | translate">
+                  @for (opt of exportScopeOptions; track opt.id) {
+                    <button
+                      type="button"
+                      role="menuitemradio"
+                      [attr.aria-checked]="exportScope() === opt.id"
+                      (click)="setExportScope(opt.id)"
+                      class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition-colors cursor-pointer"
+                      [class.bg-blue-50]="exportScope() === opt.id"
+                      [class.text-brand]="exportScope() === opt.id"
+                      [class.dark:bg-blue-950/60]="exportScope() === opt.id"
+                      [class.dark:text-blue-300]="exportScope() === opt.id"
+                      [class.text-slate-700]="exportScope() !== opt.id"
+                      [class.hover:bg-slate-50]="exportScope() !== opt.id"
+                      [class.dark:text-slate-200]="exportScope() !== opt.id"
+                      [class.dark:hover:bg-slate-800]="exportScope() !== opt.id">
+                      <span>{{ opt.label }}</span>
+                      @if (exportScope() === opt.id) {
+                        <span class="material-icons-outlined text-sm">check</span>
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="my-2 border-t border-slate-100 dark:border-slate-800"></div>
+
+              <!-- Format Option: CSV, Excel -->
+              <div class="mb-2.5">
+                <div class="px-1.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  {{ 'REPORTS.FORMAT' | translate }}
+                </div>
+                <div class="grid grid-cols-2 gap-1.5" role="radiogroup" [attr.aria-label]="'REPORTS.EXPORT_FORMAT_ARIA' | translate">
+                  @for (fmt of exportFormatOptions; track fmt.id) {
+                    <button
+                      type="button"
+                      role="menuitemradio"
+                      [attr.aria-checked]="exportFormat() === fmt.id"
+                      (click)="setExportFormat(fmt.id)"
+                      class="flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                      [class.border-brand]="exportFormat() === fmt.id"
+                      [class.bg-blue-50]="exportFormat() === fmt.id"
+                      [class.text-brand]="exportFormat() === fmt.id"
+                      [class.dark:border-blue-500]="exportFormat() === fmt.id"
+                      [class.dark:bg-blue-950/60]="exportFormat() === fmt.id"
+                      [class.dark:text-blue-300]="exportFormat() === fmt.id"
+                      [class.border-slate-200]="exportFormat() !== fmt.id"
+                      [class.text-slate-600]="exportFormat() !== fmt.id"
+                      [class.hover:bg-slate-50]="exportFormat() !== fmt.id"
+                      [class.dark:border-slate-700]="exportFormat() !== fmt.id"
+                      [class.dark:text-slate-300]="exportFormat() !== fmt.id"
+                      [class.dark:hover:bg-slate-800]="exportFormat() !== fmt.id">
+                      <span class="material-icons-outlined text-sm">{{ fmt.icon }}</span>
+                      <span>{{ fmt.label }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Confirm Export Action -->
+              <button
+                type="button"
+                role="menuitem"
+                (click)="exportData()"
+                class="btn-confirm-export flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-brand-dark cursor-pointer">
+                <span class="material-icons-outlined text-sm">download</span>
+                <span>{{ 'COMMON.EXPORT' | translate }} {{ selectedExportScopeLabel() }} ({{ selectedExportFormatLabel() }})</span>
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible filter panel matching Gate Events + table columns (with Date and Date range) -->
+    @if (showFilters()) {
+      <div class="border-b border-slate-100 bg-slate-50/60 px-4 py-4 dark:border-slate-800 dark:bg-[#0f172a]">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'REPORTS.SORT_BY' | translate }}</label>
+            <app-dropdown [options]="sortOptions()" [value]="draft().sort" (valueChange)="setDraft('sort', $event)" [fullWidth]="true" size="sm" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'TASKS.CYCLE' | translate }}</label>
+            <app-dropdown [options]="cycleOptions()" [value]="draft().cycle" (valueChange)="setDraft('cycle', $event)" [fullWidth]="true" size="sm" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'REPORTS.TRUCK_DRIVER' | translate }}</label>
+            <input
+              type="text"
+              [placeholder]="'REPORTS.TRUCK_DRIVER_PLACEHOLDER' | translate"
+              [ngModel]="draft().truckDriver"
+              (ngModelChange)="setDraft('truckDriver', $event)"
+              (keydown.enter)="applyDraft()"
+              class="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'REPORTS.CONTAINER_NO' | translate }}</label>
+            <input
+              type="text"
+              [placeholder]="'REPORTS.CONTAINER_NO_PLACEHOLDER' | translate"
+              [ngModel]="draft().containerNo"
+              (ngModelChange)="setDraft('containerNo', $event)"
+              (keydown.enter)="applyDraft()"
+              class="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'REPORTS.OCR_RESULT' | translate }}</label>
+            <input
+              type="text"
+              [placeholder]="'REPORTS.CONTAINER_NO_PLACEHOLDER' | translate"
+              [ngModel]="draft().ocrResult"
+              (ngModelChange)="setDraft('ocrResult', $event)"
+              (keydown.enter)="applyDraft()"
+              class="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'COMMON.STATUS' | translate }}</label>
+            <app-dropdown [options]="statusOptions()" [value]="draft().status" (valueChange)="setDraft('status', $event)" [fullWidth]="true" size="sm" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'COMMON.DATE' | translate }}</label>
+            <app-date-picker [value]="draft().date" (valueChange)="setDraft('date', $event)" [placeholder]="'COMMON.SELECT_DATE' | translate" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'REPORTS.DATE_RANGE' | translate }}</label>
+            <app-date-range-picker
+              [from]="draft().rangeFrom"
+              [to]="draft().rangeTo"
+              (fromChange)="setDraft('rangeFrom', $event)"
+              (toChange)="setDraft('rangeTo', $event)" />
+          </div>
+          <div>
+            <!-- Time range, separate from the dates (as Gate Events): From time on the first day, To time on the last -->
+            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{{ 'REPORTS.TIME_RANGE_LABEL' | translate }}</label>
+            <app-time-range-picker data-gate-time-range [from]="draft().timeFrom" [to]="draft().timeTo"
+              (fromChange)="setDraft('timeFrom', $event)" (toChange)="setDraft('timeTo', $event)" />
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            (click)="resetFilters()"
+            class="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ 'COMMON.RESET' | translate }}</button>
+          <button
+            type="button"
+            (click)="applyDraft()"
+            class="h-9 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark cursor-pointer">{{ 'COMMON.APPLY' | translate }}</button>
+        </div>
+      </div>
+    }
+
+    <!-- Active KPI Filter indicator banner if selected -->
+    @if (selectedKpiFilter() !== 'ALL') {
+      <div class="flex items-center justify-between border-b border-blue-100 bg-blue-50/70 px-4 py-2 dark:border-blue-900/40 dark:bg-blue-950/40">
+        <div class="flex items-center gap-2 text-xs font-semibold text-blue-800 dark:text-blue-300">
+          <span>{{ 'REPORTS.FILTERING_BY_KPI' | translate }}:</span>
+          <span class="rounded-md bg-blue-100 px-2 py-0.5 font-bold text-blue-900 dark:bg-blue-900/60 dark:text-blue-200">
+            {{ selectedKpiFilter() }}
+          </span>
+        </div>
+        <button type="button" (click)="clearKpiFilter()" class="text-xs font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400 cursor-pointer">
+          {{ 'REPORTS.CLEAR_FILTER' | translate }} ✕
+        </button>
+      </div>
+    }
+
+    <!-- Data Table matching gate-events-table with row selection checkboxes like inventory -->
+    <div class="table-responsive-wrapper overflow-x-auto">
+      <table class="gate-events-table w-full text-left text-xs text-slate-700 dark:text-slate-300">
+        <thead
+          class="border-b border-slate-200/80 bg-[#f8fafc] text-[11px] font-bold uppercase tracking-wider text-[#0f2851] dark:border-slate-800 dark:bg-[#0f172a] dark:text-slate-300">
+          <tr>
+            <th class="col-checkbox px-4 py-3.5 w-10">
+              <input type="checkbox"
+                class="gate-checkbox h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
+                [checked]="isAllSelected()" (change)="toggleSelectAll()" [title]="'COMMON.SELECT_ALL' | translate" />
+            </th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.CREATED_DATE_TIME' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.COL_CYCLE' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.FILTER_DIRECTION' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.COL_TRUCK' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.COL_CONTAINER' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'FILTER.SIZE' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.COL_OCR_RESULT' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.COL_CONFIDENCE' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.COL_STATUS' | translate }}</th>
+            <th class="px-4 py-3.5 whitespace-nowrap">{{ 'GATE_EVENTS.COL_DAMAGE' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          @for (row of paginatedGateOps(); track row.id) {
+            <tr
+              (click)="toggleSelect(row.id)"
+              class="cursor-pointer transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+              [class.bg-blue-50/40]="isSelected(row.id)"
+              [class.dark:bg-blue-950/20]="isSelected(row.id)">
+              <!-- Checkbox (Like Inventory page) -->
+              <td class="col-checkbox px-4 py-3.5 w-10" (click)="$event.stopPropagation()">
+                <input type="checkbox"
+                  class="gate-checkbox h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
+                  [checked]="isSelected(row.id)" (change)="toggleSelect(row.id)" />
+              </td>
+
+              <!-- Created Date / Time -->
+              <td class="whitespace-nowrap px-4 py-3.5 font-medium text-slate-600 dark:text-slate-300">
+                {{ row.timestamp }}
+              </td>
+
+              <!-- Cycle (Gate In / Gate Out badge matching Gate Events) -->
+              <td class="whitespace-nowrap px-4 py-3.5">
+                <span
+                  class="cycle-tag inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold"
+                  [class.border-blue-200]="row.direction === 'IN'"
+                  [class.bg-blue-50]="row.direction === 'IN'"
+                  [class.text-blue-700]="row.direction === 'IN'"
+                  [class.dark:border-blue-800]="row.direction === 'IN'"
+                  [class.dark:bg-blue-950/30]="row.direction === 'IN'"
+                  [class.dark:text-blue-300]="row.direction === 'IN'"
+                  [class.border-emerald-200]="row.direction === 'OUT'"
+                  [class.bg-emerald-50]="row.direction === 'OUT'"
+                  [class.text-emerald-700]="row.direction === 'OUT'"
+                  [class.dark:border-emerald-800]="row.direction === 'OUT'"
+                  [class.dark:bg-emerald-950/30]="row.direction === 'OUT'"
+                  [class.dark:text-emerald-300]="row.direction === 'OUT'">
+                  <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                    @if (row.direction === 'IN') {
+                      <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm.707-10.293a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L9.414 11H13a1 1 0 100-2H9.414l1.293-1.293z"
+                        clip-rule="evenodd" />
+                    } @else {
+                      <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z"
+                        clip-rule="evenodd" />
+                    }
+                  </svg>
+                  {{ (row.direction === 'IN' ? 'REPORTS.GATE_IN' : 'REPORTS.GATE_OUT') | translate }}
+                </span>
+              </td>
+
+              <!-- Direction -->
+              <td class="whitespace-nowrap px-4 py-3.5">
+                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold"
+                  [class]="row.direction === 'IN' ? 'border-blue-200 bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300' : 'border-emerald-200 bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'">{{ row.direction }}</span>
+              </td>
+
+              <!-- Truck No -->
+              <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">{{ row.truckNo }}</td>
+
+              <!-- Container No + Non-ERP Badge -->
+              <td class="whitespace-nowrap px-4 py-3.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono font-bold text-slate-900 dark:text-white">
+                    {{ row.containerNo }}
+                  </span>
+                  @if (row.isNonErp) {
+                    <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                      NON-ERP
+                    </span>
+                  }
+                </div>
+              </td>
+
+              <!-- Size -->
+              <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold">{{ row.size || '—' }}</td>
+
+              <!-- OCR Result (matching Gate Events) -->
+              <td class="whitespace-nowrap px-4 py-3.5">
+                @if (row.isDualContainer && (row.containers?.length ?? 0) > 1) {
+                  <div class="flex flex-col items-start gap-0.5 font-mono text-xs text-slate-700 dark:text-slate-300">
+                    @for (c of row.containers; track c.index) {
+                      <div class="flex items-center gap-1">
+                        <span class="text-[10px] text-slate-400">C{{ c.index }}:</span>
+                        <span>{{ c.containerNo }}</span>
+                        <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">({{ c.confidence }}%)</span>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <span class="ocr-text-result font-mono text-xs text-slate-700 dark:text-slate-300">{{ row.ocrResult || row.containerNo }}</span>
+                }
+              </td>
+
+              <!-- OCR confidence -->
+              <td class="whitespace-nowrap px-4 py-3.5 text-xs font-bold"
+                [class]="(row.confidence ?? 100) >= 95 ? 'text-emerald-600' : (row.confidence ?? 100) >= 90 ? 'text-amber-600' : 'text-rose-600'">{{ row.confidence != null ? row.confidence + '%' : '—' }}</td>
+
+              <!-- Status (matching Gate Events status badge) -->
+              <td class="whitespace-nowrap px-4 py-3.5">
+                <app-status-badge [status]="displayStatus(row)" />
+              </td>
+
+              <!-- Damage -->
+              <td class="whitespace-nowrap px-4 py-3.5">
+                <span class="inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold"
+                  [class]="row.damageFlag ? 'border-rose-200 bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'">{{ (row.damageFlag ? 'COMMON.YES' : 'COMMON.NO') | translate }}</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="11" class="p-8 text-center">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <span class="text-3xl">🔍</span>
+                  <strong class="text-sm font-semibold text-slate-900 dark:text-white">
+                    {{ 'REPORTS.NO_GATE_OP_RECORDS' | translate }}
+                  </strong>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">
+                    {{ 'REPORTS.TRY_CLEARING_FILTERS' | translate }}
+                  </p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <app-pagination
+      [totalItems]="totalItems()"
+      [currentPage]="currentPage()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      [itemLabel]="'REPORTS.RECORDS_LOWER' | translate"
+      (pageChange)="setPage($event)"
+      (pageSizeChange)="setPageSize($event)" />
+  </section>
+</div>

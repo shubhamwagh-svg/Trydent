@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#080C16"
+    android:padding="16dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- MODE SELECTION: 2 OPTIONS (RFID TAG or BARCODE) -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SELECT LOCATION SCAN METHOD"
+        android:textSize="11sp"
+        android:textColor="#38BDF8"
+        android:textStyle="bold"
+        android:letterSpacing="0.05"
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        android:layout_marginBottom="14dp">
+
+        <Button
+            android:id="@+id/btnModeRfid"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="📶 RFID Location Tag"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/tab_pill_active"
+            android:layout_marginRight="4dp"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btnModeBarcode"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="📷 Barcode / QR Code"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#94A3B8"
+            android:background="@drawable/tab_pill_inactive"
+            android:layout_marginLeft="4dp"
+            android:textAllCaps="false" />
+    </LinearLayout>
+
+    <!-- STEP 1: SCAN LOCATION -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/login_card_bg"
+        android:padding="14dp"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:id="@+id/tvLocationLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Scan Cold Storage Location"
+            android:textSize="13sp"
+            android:textColor="#F8FAFC"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etLocationEpc"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:hint="Scan or type Location Code/EPC"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#64748B"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp" />
+
+            <Button
+                android:id="@+id/btnScanLocation"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="Scan"
+                android:layout_marginLeft="8dp"
+                android:background="@drawable/sweet_login_btn_bg"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:textAllCaps="false" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- STEP 2: SCAN ITEM RFID TAG -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/login_card_bg"
+        android:padding="14dp"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. Scan Item RFID Tag (Bag / Crate / Pallet)"
+            android:textSize="13sp"
+            android:textColor="#F8FAFC"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etItemEpc"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:hint="Item RFID EPC"
+                android:textColor="#F9FAFB"
+                android:textColorHint="#64748B"
+                android:textSize="14sp"
+                android:background="@drawable/sweet_input_selector"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp" />
+
+            <Button
+                android:id="@+id/btnScanItem"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="Scan Item"
+                android:layout_marginLeft="8dp"
+                android:background="@drawable/sweet_login_btn_bg"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:textAllCaps="false" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- SCANNED ITEMS LIST HEADER -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#162032"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:layout_marginBottom="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Items Staged for Putaway"
+            android:textSize="13sp"
+            android:textColor="#38BDF8"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Count: "
+            android:textSize="13sp"
+            android:textColor="#94A3B8" />
+
+        <TextView
+            android:id="@+id/tvAssetCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0"
+            android:textSize="14sp"
+            android:textColor="#38BDF8"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/lvAssets"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="12dp"
+        android:background="#080C16"
+        android:divider="#1E293B"
+        android:dividerHeight="1dp" />
+
+    <Button
+        android:id="@+id/btnMap"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Commit Putaway to Location"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:textSize="15sp"
+        android:textAllCaps="false"
+        android:background="@drawable/sweet_login_btn_bg"
+        android:layout_marginBottom="6dp" />
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Select mode &amp; scan location..."
+        android:textSize="12sp"
+        android:textColor="#94A3B8"
+        android:gravity="center" />
+
+</LinearLayout>

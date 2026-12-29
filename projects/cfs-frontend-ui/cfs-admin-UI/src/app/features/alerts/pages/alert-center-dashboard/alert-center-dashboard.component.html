@@ -1,0 +1,324 @@
+<div class="min-h-screen bg-slate-50/60 dark:bg-[#070c18] px-1 sm:px-2 py-2 space-y-4 w-full">
+  <!-- Title of the open page; the pages themselves are tabs in the app top bar -->
+  <div class="flex items-center justify-between gap-3">
+  <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0d1e3a] dark:text-white tracking-tight">{{ pageTitle() }}</h1>
+  </div>
+
+  <!-- Dynamic Content Rendered Directly Below the Buttons -->
+  @switch (activeNavId()) {
+    @case ('dashboard') {
+      <!-- Dashboard Section Divider & Header -->
+      <div class="flex items-center gap-3 pt-1">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="w-5 h-5 rounded-md bg-amber-50 text-amber-500 dark:bg-amber-950/40 dark:text-amber-400 flex items-center justify-center text-xs font-bold">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="2.5" />
+            </svg>
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#0d1e3a] dark:text-white tracking-tight">
+            {{ 'ALERTS.DASHBOARD' | translate }}
+          </h2>
+        </div>
+        <div class="flex-1 h-px bg-slate-200/90 dark:bg-slate-800"></div>
+      </div>
+
+      <!-- Top 5 Metric KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
+        <!-- Card 1: Critical -->
+        <div class="kpi-card relative overflow-hidden rounded-2xl p-5 border border-red-100 dark:border-red-950/40 bg-gradient-to-br from-red-50/90 via-rose-50/60 to-red-100/50 dark:from-red-950/20 dark:via-rose-950/10 dark:to-red-900/10 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center gap-4 relative z-10">
+            <div class="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center text-white shrink-0 shadow-xs">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-[#0d1e3a] dark:text-white leading-none">
+                {{ kpis().critical }}
+              </div>
+              <div class="text-xs font-bold text-red-600 dark:text-red-400 mt-1">
+                {{ 'ALERTS.SEVERITY_CRITICAL' | translate }}
+              </div>
+              <div class="text-xs font-bold text-red-600 dark:text-red-400 mt-0.5 flex items-center gap-0.5">
+                {{ kpis().criticalTrend }}
+              </div>
+            </div>
+          </div>
+          <!-- Wave Decoration -->
+          <svg class="absolute -bottom-2 -right-2 w-32 h-20 text-red-200/50 dark:text-red-900/20 pointer-events-none" viewBox="0 0 100 50" preserveAspectRatio="none">
+            <path d="M0,35 C20,15 40,45 60,25 C80,5 90,30 100,20 L100,50 L0,50 Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <!-- Card 2: High -->
+        <div class="kpi-card relative overflow-hidden rounded-2xl p-5 border border-orange-100 dark:border-orange-950/40 bg-gradient-to-br from-orange-50/90 via-amber-50/60 to-orange-100/50 dark:from-orange-950/20 dark:via-amber-950/10 dark:to-orange-900/10 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center gap-4 relative z-10">
+            <div class="w-12 h-12 rounded-full bg-orange-500 flex items-center justify-center text-white shrink-0 shadow-xs font-bold text-xl">
+              ?
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-[#0d1e3a] dark:text-white leading-none">
+                {{ kpis().high }}
+              </div>
+              <div class="text-xs font-bold text-orange-600 dark:text-orange-400 mt-1">
+                {{ 'ALERTS.SEVERITY_HIGH' | translate }}
+              </div>
+              <div class="text-xs font-bold text-orange-600 dark:text-orange-400 mt-0.5 flex items-center gap-0.5">
+                {{ kpis().highTrend }}
+              </div>
+            </div>
+          </div>
+          <!-- Wave Decoration -->
+          <svg class="absolute -bottom-2 -right-2 w-32 h-20 text-orange-200/50 dark:text-orange-900/20 pointer-events-none" viewBox="0 0 100 50" preserveAspectRatio="none">
+            <path d="M0,30 C30,10 50,40 70,20 C85,8 95,25 100,15 L100,50 L0,50 Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <!-- Card 3: Medium -->
+        <div class="kpi-card relative overflow-hidden rounded-2xl p-5 border border-amber-100 dark:border-amber-950/40 bg-gradient-to-br from-amber-50/90 via-yellow-50/60 to-amber-100/50 dark:from-amber-950/20 dark:via-yellow-950/10 dark:to-amber-900/10 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center gap-4 relative z-10">
+            <div class="w-12 h-12 rounded-full bg-amber-500 flex items-center justify-center text-white shrink-0 shadow-xs">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-[#0d1e3a] dark:text-white leading-none">
+                {{ kpis().medium }}
+              </div>
+              <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mt-1">
+                {{ 'ALERTS.SEVERITY_MEDIUM' | translate }}
+              </div>
+              <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-0.5">
+                {{ kpis().mediumTrend }}
+              </div>
+            </div>
+          </div>
+          <!-- Wave Decoration -->
+          <svg class="absolute -bottom-2 -right-2 w-32 h-20 text-amber-200/50 dark:text-amber-900/20 pointer-events-none" viewBox="0 0 100 50" preserveAspectRatio="none">
+            <path d="M0,32 C25,18 45,38 65,22 C80,10 90,28 100,18 L100,50 L0,50 Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <!-- Card 4: Low -->
+        <div class="kpi-card relative overflow-hidden rounded-2xl p-5 border border-sky-100 dark:border-sky-950/40 bg-gradient-to-br from-sky-50/90 via-blue-50/60 to-sky-100/50 dark:from-sky-950/20 dark:via-blue-950/10 dark:to-sky-900/10 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center gap-4 relative z-10">
+            <div class="w-12 h-12 rounded-full bg-sky-500 flex items-center justify-center text-white shrink-0 shadow-xs font-bold text-xl italic font-serif">
+              i
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-[#0d1e3a] dark:text-white leading-none">
+                {{ kpis().low }}
+              </div>
+              <div class="text-xs font-bold text-sky-700 dark:text-sky-400 mt-1">
+                {{ 'ALERTS.SEVERITY_LOW' | translate }}
+              </div>
+              <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-0.5">
+                {{ kpis().lowTrend }}
+              </div>
+            </div>
+          </div>
+          <!-- Wave Decoration -->
+          <svg class="absolute -bottom-2 -right-2 w-32 h-20 text-sky-200/50 dark:text-sky-900/20 pointer-events-none" viewBox="0 0 100 50" preserveAspectRatio="none">
+            <path d="M0,28 C28,12 50,42 72,25 C88,12 95,26 100,20 L100,50 L0,50 Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <!-- Card 5: Total Alerts -->
+        <div class="kpi-card relative overflow-hidden rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-slate-100/90 via-gray-50/60 to-slate-200/50 dark:from-slate-900 dark:via-slate-900/80 dark:to-slate-800/50 shadow-xs hover:shadow-md transition">
+          <div class="flex items-center gap-4 relative z-10">
+            <div class="w-12 h-12 rounded-full bg-slate-600 flex items-center justify-center text-white shrink-0 shadow-xs">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <circle cx="12" cy="12" r="8" stroke-width="2" />
+                <circle cx="12" cy="12" r="3" stroke-width="2" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-3xl font-extrabold text-[#0d1e3a] dark:text-white leading-none">
+                {{ kpis().total | number }}
+              </div>
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-300 mt-1">
+                {{ 'ALERTS.TOTAL_ALERTS' | translate }}
+              </div>
+              <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 flex items-center gap-0.5">
+                {{ kpis().totalTrend }}
+              </div>
+            </div>
+          </div>
+          <!-- Wave Decoration -->
+          <svg class="absolute -bottom-2 -right-2 w-32 h-20 text-slate-300/40 dark:text-slate-800/40 pointer-events-none" viewBox="0 0 100 50" preserveAspectRatio="none">
+            <path d="M0,35 C20,20 45,45 68,26 C82,15 92,28 100,22 L100,50 L0,50 Z" fill="currentColor" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3 Donut Charts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Chart 1: By Source -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h2 class="text-base font-bold text-[#0d1e3a] dark:text-white">
+                {{ 'ALERTS.BY_SOURCE' | translate }}
+              </h2>
+              <button
+                type="button"
+                (click)="resetSourceFilter()"
+                class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                {{ 'COMMON.RESET' | translate }}
+              </button>
+            </div>
+
+            <div class="pt-5 flex flex-col sm:flex-row items-center gap-6">
+              <!-- Donut SVG -->
+              <div class="shrink-0 flex items-center justify-center">
+                <app-donut-chart
+                  [segments]="translatedSourceSegments()"
+                  centerValue="1,021"
+                  [centerLabel]="'ALERTS.TITLE_ALERTS' | translate"
+                  [size]="145"
+                  [strokeWidth]="22"
+                />
+              </div>
+
+              <!-- Legend Table -->
+              <div class="flex-1 w-full space-y-2 text-xs">
+                @for (item of sourceSegments(); track item.label) {
+                  <div class="flex items-center justify-between py-0.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded px-1 transition">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.backgroundColor]="item.color"></span>
+                      <span class="font-medium text-slate-700 dark:text-slate-300 truncate">{{ item.label | translate }}</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-slate-600 dark:text-slate-400 shrink-0">
+                      <span class="text-slate-500 dark:text-slate-400">{{ item.percent }}%</span>
+                      <span class="font-bold text-slate-900 dark:text-white w-8 text-right">{{ item.value }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 2: By Status -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h2 class="text-base font-bold text-[#0d1e3a] dark:text-white">
+                {{ 'ALERTS.BY_STATUS' | translate }}
+              </h2>
+              <button
+                type="button"
+                (click)="resetStatusFilter()"
+                class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                {{ 'COMMON.RESET' | translate }}
+              </button>
+            </div>
+
+            <div class="pt-5 flex flex-col sm:flex-row items-center gap-6">
+              <!-- Donut SVG -->
+              <div class="shrink-0 flex items-center justify-center">
+                <app-donut-chart
+                  [segments]="translatedStatusSegments()"
+                  centerValue="1,021"
+                  [centerLabel]="'ALERTS.TITLE_ALERTS' | translate"
+                  [size]="145"
+                  [strokeWidth]="22"
+                />
+              </div>
+
+              <!-- Legend Table -->
+              <div class="flex-1 w-full space-y-2 text-xs">
+                @for (item of statusSegments(); track item.label) {
+                  <div class="flex items-center justify-between py-0.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded px-1 transition">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.backgroundColor]="item.color"></span>
+                      <span class="font-medium text-slate-700 dark:text-slate-300 truncate">{{ item.label | translate }}</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-slate-600 dark:text-slate-400 shrink-0">
+                      <span class="text-slate-500 dark:text-slate-400">{{ item.percent }}%</span>
+                      <span class="font-bold text-slate-900 dark:text-white w-8 text-right">{{ item.value }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 3: SLA Compliance -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h2 class="text-base font-bold text-[#0d1e3a] dark:text-white">
+                {{ 'ALERTS.SLA_COMPLIANCE' | translate }}
+              </h2>
+              <button
+                type="button"
+                (click)="resetSlaFilter()"
+                class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                {{ 'COMMON.RESET' | translate }}
+              </button>
+            </div>
+
+            <div class="pt-5 flex flex-col sm:flex-row items-center gap-6">
+              <!-- Donut SVG -->
+              <div class="shrink-0 flex items-center justify-center">
+                <app-donut-chart
+                  [segments]="translatedSlaSegments()"
+                  centerValue="78%"
+                  [centerLabel]="'ALERTS.WITHIN_SLA' | translate"
+                  [size]="145"
+                  [strokeWidth]="22"
+                />
+              </div>
+
+              <!-- Legend Table -->
+              <div class="flex-1 w-full space-y-3 text-xs">
+                @for (item of slaSegments(); track item.label) {
+                  <div class="flex items-center justify-between py-0.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded px-1 transition">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.backgroundColor]="item.color"></span>
+                      <span class="font-medium text-slate-700 dark:text-slate-300 truncate">{{ item.label | translate }}</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-slate-600 dark:text-slate-400 shrink-0">
+                      <span class="font-bold text-[#0d1e3a] dark:text-white text-right">{{ item.percent }}%</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    @case ('alerts-grid') {
+      <app-alerts-grid />
+    }
+
+    @case ('notification-rules') {
+      <app-notification-rules />
+    }
+
+    @case ('exception-queue') {
+      <app-exception-queue />
+    }
+
+    @case ('alert-types') {
+      <app-alert-types />
+    }
+
+    @case ('device-health') {
+      <app-device-health-alerts />
+    }
+  }
+</div>
+
+<app-alert-dialogs />

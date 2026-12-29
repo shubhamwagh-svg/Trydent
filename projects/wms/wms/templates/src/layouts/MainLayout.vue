@@ -1,0 +1,1257 @@
+<template>
+  <q-layout
+    view="hHh LpR fFf"
+    :style="{ height: $q.screen.height, width: $q.screen.width }"
+  >
+    <q-header reveal elevated class="bg-white text-black">
+      <q-toolbar class="main-headers text-black shadow-18 rounded-borders">
+        <transition appear enter-active-class="animated zoomIn">
+          <q-btn
+            v-if="authin === '1'"
+            flat
+            @click="drawerleft = !drawerleft"
+            round
+            dense
+            icon="menu"
+          >
+            <q-tooltip
+              content-class="bg-amber text-black shadow-4"
+              :offset="[15, 15]"
+              content-style="font-size: 12px"
+              >{{ $t("index.hide_menu") }}</q-tooltip
+            >
+          </q-btn>
+        </transition>
+        <transition appear enter-active-class="animated zoomIn">
+          <q-toolbar-title
+            shrink
+            class="text-weight-bold"
+            @click="$router.push({ name: 'web_index' })"
+          >
+            <img
+              src="statics/prosper_logo.png"
+              style="height: 50px; margin-top: 5px"
+              alt="Prosper Infotech"
+            />
+          </q-toolbar-title>
+        </transition>
+        <q-space />
+        <transition appear enter-active-class="animated zoomIn">
+          <q-btn
+            dense
+            flat
+            color="black"
+            icon="warehouse"
+            class="q-mr-sm"
+            :label="
+              authin === '1' ? warehouse_name + ' (' + warehouse_city + ')' : ''
+            "
+          >
+            <q-tooltip
+              content-class="bg-amber text-black shadow-4"
+              :offset="[15, 15]"
+              content-style="font-size: 12px"
+              >{{ $t("warehouse.warehouse") }}</q-tooltip
+            >
+            <q-menu>
+              <q-list
+                v-if="['Admin', 'Super Admin'].includes(staff_type)"
+                style="min-width: 100px"
+              >
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-for="(item, index) in warehouseOptions"
+                  :key="index"
+                  @click="warehouseChange(index)"
+                >
+                  <q-item-section
+                    >{{ item.warehouse_name }} ({{
+                      item.warehouse_city
+                    }})</q-item-section
+                  >
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
+        </transition>
+        <transition appear enter-active-class="animated zoomIn">
+          <q-btn
+            dense
+            flat
+            color="black"
+            icon="language"
+            class="q-mr-sm"
+            :label="currentLanguageLabel"
+          >
+            <q-tooltip
+              content-class="bg-amber text-black shadow-4"
+              :offset="[15, 15]"
+              content-style="font-size: 12px"
+              >{{ $t("index.translate") }}</q-tooltip
+            >
+            <q-menu>
+              <q-list style="min-width: 100px">
+                <q-item
+                  clickable
+                  v-close-popup
+                  v-for="(language, index) in langOptions"
+                  :key="index"
+                  @click="langChange(language.value)"
+                >
+                  <q-item-section>{{ language.label }}</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
+        </transition>
+        <q-separator vertical />
+        <template v-if="authin === '1'">
+          <transition appear enter-active-class="animated zoomIn">
+            <q-btn-dropdown
+              rounded
+              dense
+              unelevated
+              style="
+                background: rgba(0, 0, 0, 0.1);
+                color: black;
+                backdrop-filter: blur(5px);
+              "
+              icon="account_circle"
+              :label="login_name"
+              class="q-px-sm"
+            >
+              <div class="row no-wrap q-pa-md">
+                <div class="column" style="width: 150px">
+                  <div class="text-h6 q-mb-md">
+                    {{ $t("index.user_center") }}
+                  </div>
+                  <q-btn
+                    flat
+                    rounded
+                    class="full-width"
+                    align="left"
+                    :label="$t('index.change_user')"
+                    @click="login = true"
+                  >
+                    <q-tooltip
+                      content-class="bg-amber text-black shadow-4"
+                      :offset="[10, 10]"
+                      content-style="font-size: 12px"
+                      >{{ $t("index.change_user") }}</q-tooltip
+                    >
+                  </q-btn>
+                  <q-btn
+                    flat
+                    rounded
+                    class="full-width"
+                    align="left"
+                    :label="$t('index.view_my_openid')"
+                    @click="authid = true"
+                  >
+                    <q-tooltip
+                      content-class="bg-amber text-black shadow-4"
+                      :offset="[10, 10]"
+                      content-style="font-size: 12px"
+                      >{{ $t("index.view_my_openid") }}</q-tooltip
+                    >
+                  </q-btn>
+                </div>
+                <q-separator vertical inset class="q-mx-lg" />
+                <div class="column items-center">
+                  <q-avatar size="72px"
+                    ><q-img src="statics/staff/stafftype.png"></q-img
+                  ></q-avatar>
+                  <div class="text-subtitle1 q-mt-md q-mb-xs">
+                    {{ login_name }}
+                  </div>
+                  <div class="text-caption text-grey">
+                    Role: {{ staff_type }}
+                  </div>
+                  <q-btn
+                    :label="$t('index.logout')"
+                    color="negative"
+                    push
+                    rounded
+                    v-close-popup
+                    icon="logout"
+                    style="margin-top: 10px"
+                    @click="Logout()"
+                  >
+                    <q-tooltip
+                      content-class="bg-amber text-black shadow-4"
+                      :offset="[10, 10]"
+                      content-style="font-size: 12px"
+                      >{{ $t("index.logout") }}</q-tooltip
+                    >
+                  </q-btn>
+                </div>
+              </div>
+            </q-btn-dropdown>
+          </transition>
+        </template>
+        <template v-if="authin === '0'">
+          <transition appear enter-active-class="animated zoomIn">
+            <q-btn
+              :label="$t('index.login')"
+              icon="login"
+              dense
+              unelevated
+              rounded
+              class="q-px-md q-mr-sm"
+              style="
+                background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+                color: white;
+                box-shadow: 0 4px 15px rgba(37, 117, 252, 0.4);
+              "
+              @click="login = true"
+            >
+              <q-tooltip
+                content-class="bg-amber text-black shadow-4"
+                :offset="[15, 15]"
+                content-style="font-size: 12px"
+                >{{ $t("index.login_tip") }}</q-tooltip
+              >
+            </q-btn>
+          </transition>
+          <transition appear enter-active-class="animated zoomIn">
+            <q-btn
+              :label="$t('index.register')"
+              icon="person_add"
+              dense
+              unelevated
+              rounded
+              class="q-px-md"
+              style="
+                background: linear-gradient(90deg, #ff758c 0%, #ff7eb3 100%);
+                color: white;
+                box-shadow: 0 4px 15px rgba(255, 117, 140, 0.4);
+              "
+              @click="register = true"
+            >
+              <q-tooltip
+                content-class="bg-amber text-black shadow-4"
+                :offset="[15, 15]"
+                content-style="font-size: 12px"
+                >{{ $t("index.register_tip") }}</q-tooltip
+              >
+            </q-btn>
+          </transition>
+        </template>
+      </q-toolbar>
+    </q-header>
+    <q-drawer
+      v-if="authin === '1'"
+      v-model="drawerleft"
+      show-if-above
+      :width="200"
+      :breakpoint="500"
+      bordered
+      content-class="bg-grey-3 shadow-24"
+    >
+      <q-scroll-area class="fit" style="overflow-y: auto">
+        <q-list>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Dashboard')
+            "
+            clickable
+            :to="{ name: 'outbounddashboard' }"
+            @click="linkChange('outbounddashboard')"
+            v-ripple
+            exact
+            :active="link === 'outbounddashboard' && link !== ''"
+            :class="{
+              'my-menu-link': link === 'outbounddashboard' && link !== '',
+            }"
+          >
+            <q-item-section avatar
+              ><q-icon name="auto_graph" style="color: #9c27b0"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.dashboard") }}</q-item-section>
+          </q-item>
+          <q-separator />
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Inbound')
+            "
+            clickable
+            :to="{ name: 'asn' }"
+            @click="linkChange('inbound')"
+            v-ripple
+            exact
+            :active="link === 'inbound' && link !== ''"
+            :class="{ 'my-menu-link': link === 'inbound' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="speaker_notes" style="color: #4caf50"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.inbound") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Outbound')
+            "
+            clickable
+            :to="{ name: 'dn' }"
+            @click="linkChange('outbound')"
+            v-ripple
+            exact
+            :active="link === 'outbound' && link !== ''"
+            :class="{ 'my-menu-link': link === 'outbound' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="rv_hookup" style="color: #ff9800"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.outbound") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Returns')
+            "
+            clickable
+            :to="{ name: 'returnrn' }"
+            @click="linkChange('returns')"
+            v-ripple
+            exact
+            :active="link === 'returns' && link !== ''"
+            :class="{ 'my-menu-link': link === 'returns' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="assignment_return" style="color: #6a11cb"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.returns") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Inventory')
+            "
+            clickable
+            :to="{ name: 'stocklist' }"
+            @click="linkChange('stock')"
+            v-ripple
+            exact
+            :active="link === 'stock' && link !== ''"
+            :class="{ 'my-menu-link': link === 'stock' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="multiline_chart" style="color: #2196f3"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.stock") }}</q-item-section>
+          </q-item>
+          <q-separator />
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Finance')
+            "
+            clickable
+            :to="{ name: 'capitallist' }"
+            @click="linkChange('finance')"
+            v-ripple
+            exact
+            :active="link === 'finance' && link !== ''"
+            :class="{ 'my-menu-link': link === 'finance' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="devices_other" style="color: #009688"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.finance") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('GoodsList')
+            "
+            clickable
+            :to="{ name: 'goodslist' }"
+            @click="linkChange('goods')"
+            v-ripple
+            exact
+            :active="link === 'goods' && link !== ''"
+            :class="{ 'my-menu-link': link === 'goods' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="shop_two" style="color: #e91e63"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.goods") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Baseinfo')
+            "
+            clickable
+            :to="{ name: 'company' }"
+            @click="linkChange('baseinfo')"
+            v-ripple
+            exact
+            :active="link === 'baseinfo' && link !== ''"
+            :class="{ 'my-menu-link': link === 'baseinfo' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="info" style="color: #3f51b5"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.baseinfo") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Warehouse')
+            "
+            clickable
+            :to="{ name: 'warehouseset' }"
+            @click="linkChange('warehouse')"
+            v-ripple
+            exact
+            :active="link === 'warehouse' && link !== ''"
+            :class="{ 'my-menu-link': link === 'warehouse' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="settings" style="color: #ffc107"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.warehouse") }}</q-item-section>
+          </q-item>
+          <q-separator />
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Staff')
+            "
+            clickable
+            :to="{ name: 'stafflist' }"
+            @click="linkChange('staff')"
+            v-ripple
+            exact
+            :active="link === 'staff' && link !== ''"
+            :class="{ 'my-menu-link': link === 'staff' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="assignment_ind" style="color: #673ab7"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.staff") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Driver')
+            "
+            clickable
+            :to="{ name: 'driverlist' }"
+            @click="linkChange('driver')"
+            v-ripple
+            exact
+            :active="link === 'driver' && link !== ''"
+            :class="{ 'my-menu-link': link === 'driver' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="transfer_within_a_station" style="color: #03a9f4"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.driver") }}</q-item-section>
+          </q-item>
+          <q-separator />
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Upload')
+            "
+            clickable
+            :to="{ name: 'initializeupload' }"
+            @click="linkChange('uploadcenter')"
+            v-ripple
+            exact
+            :active="link === 'uploadcenter' && link !== ''"
+            :class="{ 'my-menu-link': link === 'uploadcenter' && link !== '' }"
+          >
+            <q-item-section avatar
+              ><q-icon name="file_upload" style="color: #f44336"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.uploadcenter") }}</q-item-section>
+          </q-item>
+          <q-item
+            v-if="
+              ['Admin', 'Manager'].includes(staff_type) ||
+              staff_features.split(',').includes('Download')
+            "
+            clickable
+            :to="{ name: 'downloadinbound' }"
+            @click="linkChange('downloadcenter')"
+            v-ripple
+            exact
+            :active="link === 'downloadcenter' && link !== ''"
+            :class="{
+              'my-menu-link': link === 'downloadcenter' && link !== '',
+            }"
+          >
+            <q-item-section avatar
+              ><q-icon name="file_download" style="color: #d32f2f"
+            /></q-item-section>
+            <q-item-section>{{ $t("menuItem.downloadcenter") }}</q-item-section>
+          </q-item>
+        </q-list>
+      </q-scroll-area>
+    </q-drawer>
+    <q-page-container
+      class="main-page"
+      :style="{
+        height: container_height,
+        width: $q.screen.width,
+      }"
+    >
+      <transition
+        appear
+        enter-active-class="animated fadeIn"
+        leave-active-class="animated fadeOut"
+        mode="out-in"
+      >
+        <router-view />
+      </transition>
+    </q-page-container>
+    <q-dialog
+      v-model="authid"
+      transition-show="jump-down"
+      transition-hide="jump-up"
+    >
+      <q-card style="min-width: 350px">
+        <q-bar
+          class="bg-light-blue-10 text-white rounded-borders"
+          style="height: 50px"
+        >
+          <div>{{ $t("index.your_openid") }}</div>
+          <q-space></q-space>
+          <q-btn dense flat icon="close" v-close-popup>
+            <q-tooltip
+              content-class="bg-amber text-black shadow-4"
+              :offset="[20, 20]"
+              content-style="font-size: 12px"
+              >{{ $t("index.close") }}</q-tooltip
+            >
+          </q-btn>
+        </q-bar>
+        <q-card-section class="q-pt-md"
+          ><q-input
+            dense
+            outlined
+            square
+            label="Openid"
+            v-model="openid"
+            readonly
+            disable
+        /></q-card-section>
+      </q-card>
+    </q-dialog>
+    <q-dialog
+      v-model="login"
+      transition-show="jump-down"
+      transition-hide="jump-up"
+    >
+      <q-card style="min-width: 350px">
+        <q-bar
+          class="bg-light-blue-10 text-white rounded-borders"
+          style="height: 50px"
+        >
+          <q-tabs v-model="activeTab" class="tabs">
+            <q-tab name="user" @click="admin = false">
+              {{ $t("index.user_login") }}
+              <q-tooltip
+                content-class="bg-amber text-black shadow-4"
+                :offset="[5, 5]"
+                content-style="font-size: 12px"
+                >{{ $t("index.user_login") }}</q-tooltip
+              >
+            </q-tab>
+            <q-tab name="admin" @click="admin = true">
+              {{ $t("index.admin_login") }}
+              <q-tooltip
+                content-class="bg-amber text-black shadow-4"
+                :offset="[5, 5]"
+                content-style="font-size: 12px"
+                >{{ $t("index.admin_login") }}</q-tooltip
+              >
+            </q-tab>
+          </q-tabs>
+          <q-space />
+          <q-btn dense flat icon="close" v-close-popup>
+            <q-tooltip
+              content-class="bg-amber text-black shadow-4"
+              :offset="[20, 20]"
+              content-style="font-size: 12px"
+              >{{ $t("index.close") }}</q-tooltip
+            >
+          </q-btn>
+        </q-bar>
+        <q-card-section class="q-pt-md">
+          <template v-if="admin">
+            <q-input
+              dense
+              outlined
+              square
+              :label="$t('index.admin_name')"
+              v-model="adminlogin.name"
+              autofocus
+              @keyup.enter="adminLogin()"
+            />
+            <q-input
+              dense
+              outlined
+              square
+              :label="$t('index.password')"
+              :type="isPwd ? 'password' : 'text'"
+              v-model="adminlogin.password"
+              @keyup.enter="adminLogin()"
+              style="margin-top: 5px"
+            >
+              <template v-slot:append>
+                <q-icon
+                  :name="isPwd ? 'visibility_off' : 'visibility'"
+                  class="cursor-pointer"
+                  @click="isPwd = !isPwd"
+                />
+              </template>
+            </q-input>
+          </template>
+          <template v-if="!admin">
+            <q-input
+              dense
+              outlined
+              square
+              :label="$t('index.your_openid')"
+              v-model="openid"
+              disable
+              readonly
+              @keyup.enter="Login()"
+            />
+            <q-input
+              dense
+              outlined
+              square
+              :label="$t('index.staff_name')"
+              v-model="login_name"
+              autofocus
+              @keyup.enter="Login()"
+              style="margin-top: 5px"
+            />
+            <q-input
+              dense
+              outlined
+              square
+              type="number"
+              :label="$t('staff.check_code')"
+              v-model.number="check_code"
+              autofocus
+              @keyup.enter="Login()"
+              style="margin-top: 5px"
+            />
+          </template>
+        </q-card-section>
+        <q-card-actions align="left" class="text-primary">
+          <q-space />
+          <template>
+            <q-btn
+              color="primary"
+              :label="$t('index.login')"
+              style="font-size: 16px; margin: 0 8px; width: 100%"
+              @click="admin ? adminLogin() : Login()"
+            />
+          </template>
+          <div class="q-mx-auto">
+            <q-btn
+              flat
+              class="text-teal-4 q-mt-sm"
+              @click="
+                login = false;
+                register = true;
+              "
+            >
+              {{ $t("index.register_tip") }}
+            </q-btn>
+          </div>
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+    <q-dialog
+      v-model="register"
+      transition-show="jump-down"
+      transition-hide="jump-up"
+    >
+      <q-card style="min-width: 350px">
+        <q-bar
+          class="bg-light-blue-10 text-white rounded-borders"
+          style="height: 50px"
+        >
+          <div>{{ $t("index.register_tip") }}</div>
+          <q-space></q-space>
+          <q-btn dense flat icon="close" v-close-popup>
+            <q-tooltip
+              content-class="bg-amber text-black shadow-4"
+              :offset="[20, 20]"
+              content-style="font-size: 12px"
+              >{{ $t("index.close") }}</q-tooltip
+            >
+          </q-btn>
+        </q-bar>
+        <q-card-section class="q-pt-md">
+          <q-input
+            dense
+            outlined
+            square
+            :label="$t('index.staff_name')"
+            v-model="registerform.name"
+            autofocus
+            @keyup.enter="Register()"
+          />
+          <q-input
+            dense
+            outlined
+            square
+            :label="$t('index.password')"
+            v-model="registerform.password1"
+            :type="isPwd ? 'password' : 'text'"
+            @keyup.enter="Register()"
+            style="margin-top: 5px"
+          >
+            <template v-slot:append>
+              <q-icon
+                :name="isPwd ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                @click="isPwd = !isPwd"
+              />
+            </template>
+          </q-input>
+          <q-input
+            dense
+            outlined
+            square
+            :label="$t('index.confirm_password')"
+            v-model="registerform.password2"
+            :type="isPwd2 ? 'password' : 'text'"
+            @keyup.enter="Register()"
+            style="margin-top: 5px"
+          >
+            <template v-slot:append>
+              <q-icon
+                :name="isPwd2 ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                @click="isPwd2 = !isPwd2"
+              />
+            </template>
+          </q-input>
+        </q-card-section>
+        <q-card-actions align="right" class="text-primary q-mx-sm"
+          ><q-btn
+            class="full-width"
+            color="primary"
+            :label="$t('index.register')"
+            @click="Register()"
+        /></q-card-actions>
+        <q-card-actions align="center" style="margin-top: -8px">
+          <q-btn
+            class="text-teal-4"
+            flat
+            :label="$t('index.return_to_login')"
+            @click="
+              login = true;
+              register = false;
+            "
+          ></q-btn>
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+  </q-layout>
+</template>
+<script>
+import { get, getauth, post, baseurl } from "boot/axios_request";
+import { LocalStorage, SessionStorage, openURL } from "quasar";
+import Bus from "boot/bus.js";
+
+export default {
+  data() {
+    return {
+      device: LocalStorage.getItem("device"),
+      device_name: LocalStorage.getItem("device_name"),
+      lang: this.$i18n.locale,
+      container_height: this.$q.screen.height + "" + "px",
+      warehouse_name: "",
+      warehouse_city: "",
+      warehouseOptions: [],
+      langOptions: [
+        { value: "en-US", label: "English" },
+        { value: "zh-hans", label: "中文简体" },
+        { value: "zh-hant", label: "中文繁體" },
+        { value: "fr", label: "Français" },
+        { value: "pt", label: "Português" },
+        { value: "sp", label: "Español" },
+        { value: "de", label: "Deutsch" },
+        { value: "ru", label: "русский язык" },
+        { value: "ar", label: "Arabic" },
+        { value: "it", label: "Italiano" },
+        { value: "ja", label: "日本語" },
+      ],
+      title: this.$t("index.webtitle"),
+      admin: false,
+      adminlogin: {
+        name: "",
+        password: "",
+      },
+      openid: "",
+      isPwd: true,
+      isPwd2: true,
+      authin: "0",
+      authid: false,
+      left: false,
+      drawerleft: false,
+      tab: "",
+      login: false,
+      link: "",
+      login_name: "",
+      login_id: 0,
+      check_code: "",
+      register: false,
+      registerform: {
+        name: "",
+        password1: "",
+        password2: "",
+      },
+      needLogin: "",
+      activeTab: "",
+      staff_type: "",
+      staff_features: "",
+      scanBuffer: '',
+      lastScanTime: 0
+    };
+  },
+  computed: {
+    currentLanguageLabel() {
+      const option = this.langOptions.find(
+        (opt) => opt.value === this.$i18n.locale
+      );
+      return option ? option.label : "English";
+    },
+  },
+  methods: {
+    linkChange(e) {
+      var _this = this;
+      localStorage.removeItem("menulink");
+      localStorage.setItem("menulink", e);
+      _this.link = e;
+    },
+    drawerClick(e) {
+      var _this = this;
+      if (_this.miniState) {
+        _this.miniState = false;
+        e.stopPropagation();
+      }
+    },
+    brownlink(e) {
+      openURL(e);
+    },
+    apiLink() {
+      openURL(baseurl + "/api/docs/");
+    },
+    Login() {
+      var _this = this;
+      if (_this.login_name === "") {
+        _this.$q.notify({
+          message: "Please enter the login name",
+          color: "negative",
+          icon: "close",
+        });
+      } else {
+        if (_this.openid === "") {
+          _this.$q.notify({
+            message: "Please Enter The Openid",
+            icon: "close",
+            color: "negative",
+          });
+        } else {
+          if (_this.check_code === "") {
+            _this.$q.notify({
+              message: "Please Enter The Check Code",
+              icon: "close",
+              color: "negative",
+            });
+          } else {
+            LocalStorage.set("openid", _this.openid);
+            SessionStorage.set("axios_check", "false");
+            getauth(
+              "staff/?staff_name=" +
+                _this.login_name +
+                "&check_code=" +
+                _this.check_code
+            )
+              .then((res) => {
+                if (res.count === 1) {
+                  _this.authin = "1";
+                  _this.login = false;
+                  _this.login_id = res.results[0].id;
+                  LocalStorage.set("auth", "1");
+                  LocalStorage.set("login_name", _this.login_name);
+                  LocalStorage.set("login_id", res.results[0].id);
+                  LocalStorage.set("staff_type", res.results[0].staff_type);
+                  LocalStorage.set(
+                    "staff_features",
+                    res.results[0].staff_features || ""
+                  );
+                  _this.staff_features = res.results[0].staff_features || "";
+                  LocalStorage.set("login_mode", "user");
+                  _this.$q.notify({
+                    message: "Success Login",
+                    icon: "check",
+                    color: "green",
+                  });
+                  localStorage.removeItem("menulink");
+                  _this.link = "";
+                  _this.$router.push({ name: "web_index" });
+                  window.setTimeout(() => {
+                    location.reload();
+                  }, 1);
+                }
+              })
+              .catch((err) => {
+                _this.$q.notify({
+                  message: err.detail,
+                  icon: "close",
+                  color: "negative",
+                });
+              });
+          }
+        }
+      }
+    },
+    adminLogin() {
+      var _this = this;
+      if (!_this.adminlogin.name) {
+        _this.$q.notify({
+          message: "Please enter the admin name",
+          color: "negative",
+          icon: "close",
+        });
+      } else {
+        if (!_this.adminlogin.password) {
+          _this.$q.notify({
+            message: "Please enter the admin password",
+            icon: "close",
+            color: "negative",
+          });
+        } else {
+          SessionStorage.set("axios_check", "false");
+          post("login/", _this.adminlogin)
+            .then((res) => {
+              if (res.code === "200") {
+                _this.authin = "1";
+                _this.login = false;
+                _this.admin = false;
+                if (
+                  LocalStorage.has("openid") &&
+                  LocalStorage.getItem("openid") !== ""
+                ) {
+                  _this.openid = LocalStorage.getItem("openid");
+                } else {
+                  _this.openid = res.data.openid;
+                  LocalStorage.set("openid", res.data.openid);
+                }
+                _this.login_name = res.data.name;
+                _this.login_id = res.data.user_id;
+                LocalStorage.set("auth", "1");
+                LocalStorage.set("login_name", _this.login_name);
+                LocalStorage.set("login_id", _this.login_id);
+                LocalStorage.set("login_mode", "admin");
+                LocalStorage.set("staff_type", "Admin");
+                LocalStorage.set(
+                  "staff_features",
+                  "Dashboard,Inbound,Outbound,Stock,Finance,Goods,Baseinfo,Warehouse,Staff,Driver,Upload,Download"
+                );
+                _this.staff_features =
+                  "Dashboard,Inbound,Outbound,Stock,Finance,Goods,Baseinfo,Warehouse,Staff,Driver,Upload,Download";
+                _this.$q.notify({
+                  message: "Success Login",
+                  icon: "check",
+                  color: "green",
+                });
+                localStorage.removeItem("menulink");
+                _this.link = "";
+                _this.$router.push({ name: "web_index" });
+                window.setTimeout(() => {
+                  location.reload();
+                }, 1);
+              } else {
+                _this.$q.notify({
+                  message: res.msg,
+                  icon: "close",
+                  color: "negative",
+                });
+              }
+            })
+            .catch((err) => {
+              _this.$q.notify({
+                message: err.detail,
+                icon: "close",
+                color: "negative",
+              });
+            });
+        }
+      }
+    },
+    Logout() {
+      var _this = this;
+      _this.authin = "0";
+      _this.login_name = "";
+      LocalStorage.remove("auth");
+      SessionStorage.remove("axios_check");
+      LocalStorage.set("login_name", "");
+      LocalStorage.set("login_id", "");
+      LocalStorage.set("staff_type", "");
+      _this.staff_type = "";
+      _this.$q.notify({
+        message: "Success Logout",
+        icon: "check",
+        color: "negative",
+      });
+      // _this.staffType();
+      localStorage.removeItem("menulink");
+      _this.link = "";
+      _this.$router.push({ name: "web_index" });
+      window.setTimeout(() => {
+        location.reload();
+      }, 1);
+    },
+    Register() {
+      var _this = this;
+      SessionStorage.set("axios_check", "false");
+      post("register/", _this.registerform)
+        .then((res) => {
+          if (res.code === "200") {
+            _this.register = false;
+            _this.openid = res.data.openid;
+            _this.login_name = _this.registerform.name;
+            _this.login_id = res.data.user_id;
+            _this.authin = "1";
+            LocalStorage.set("openid", res.data.openid);
+            LocalStorage.set("login_name", _this.registerform.name);
+            LocalStorage.set("login_id", _this.login_id);
+            LocalStorage.set("auth", "1");
+            _this.registerform = {
+              name: "",
+              password1: "",
+              password2: "",
+            };
+            _this.$q.notify({
+              message: res.msg,
+              icon: "check",
+              color: "green",
+            });
+            _this.staffType();
+            localStorage.removeItem("menulink");
+            _this.link = "";
+            _this.$router.push({ name: "web_index" });
+            window.setTimeout(() => {
+              location.reload();
+            }, 1);
+          } else {
+            _this.$q.notify({
+              message: res.msg,
+              icon: "close",
+              color: "negative",
+            });
+          }
+        })
+        .catch((err) => {
+          _this.$q.notify({
+            message: err.detail,
+            icon: "close",
+            color: "negative",
+          });
+        });
+    },
+    staffType() {
+      var _this = this;
+      if (LocalStorage.getItem("login_mode") === "admin") {
+        _this.staff_type = "Admin";
+        _this.staff_features =
+          "Dashboard,Inbound,Outbound,Stock,Finance,Goods,Baseinfo,Warehouse,Staff,Driver,Upload,Download";
+      } else {
+        getauth("staff/?staff_name=" + _this.login_name).then((res) => {
+          LocalStorage.set("staff_type", res.results[0].staff_type);
+          LocalStorage.set(
+            "staff_features",
+            res.results[0].staff_features || ""
+          );
+          _this.staff_type = res.results[0].staff_type;
+          _this.staff_features = res.results[0].staff_features || "";
+        });
+      }
+    },
+    warehouseOptionsGet() {
+      var _this = this;
+      getauth("warehouse/multiple/?max_page=30")
+        .then((res) => {
+          // Always populate warehouseOptions for dropdown display
+          _this.warehouseOptions = res.results;
+
+          // Set current warehouse based on stored openid or first result
+          if (LocalStorage.has("openid")) {
+            const storedOpenid = LocalStorage.getItem("openid");
+            const matchedWarehouse = res.results.find(
+              (item) => item.openid === storedOpenid
+            );
+
+            if (matchedWarehouse) {
+              _this.warehouse_name = matchedWarehouse.warehouse_name;
+              _this.warehouse_city = matchedWarehouse.warehouse_city;
+              _this.openid = matchedWarehouse.openid;
+            } else if (res.results.length > 0) {
+              // If stored openid doesn't match, use first warehouse
+              _this.warehouse_name = res.results[0].warehouse_name;
+              _this.warehouse_city = res.results[0].warehouse_city;
+              _this.openid = res.results[0].openid;
+              LocalStorage.set("openid", _this.openid);
+            }
+          } else if (res.results.length > 0) {
+            // No stored openid, use first warehouse
+            _this.warehouse_name = res.results[0].warehouse_name;
+            _this.warehouse_city = res.results[0].warehouse_city;
+            _this.openid = res.results[0].openid;
+            LocalStorage.set("openid", _this.openid);
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+          _this.$q.notify({
+            message: err.detail,
+            icon: "close",
+            color: "negative",
+          });
+        });
+    },
+    warehouseChange(e) {
+      var _this = this;
+      _this.warehouse_name = _this.warehouseOptions[e].warehouse_name;
+      _this.warehouse_city = _this.warehouseOptions[e].warehouse_city;
+      _this.openid = _this.warehouseOptions[e].openid;
+      LocalStorage.set("openid", _this.openid);
+
+      // Reload page to refresh data with new openid context
+      _this.$q.notify({
+        message: "Switching Warehouse...",
+        icon: "check",
+        color: "green",
+        timeout: 1000,
+      });
+
+      window.setTimeout(() => {
+        location.reload();
+      }, 500);
+    },
+    langChange(e) {
+      var _this = this;
+      _this.lang = e;
+      window.setTimeout(() => {
+        location.reload();
+      }, 1);
+    },
+    isLoggedIn() {
+      if (this.$q.localStorage.getItem("openid")) {
+        this.login = true;
+      } else {
+        this.register = true;
+      }
+    },
+    handleGlobalScan (e) {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return
+      const currentTime = Date.now()
+      if (currentTime - this.lastScanTime > 50) {
+        this.scanBuffer = ''
+      }
+      this.lastScanTime = currentTime
+      if (e.key === 'Enter') {
+        if (this.scanBuffer.length > 2) {
+          this.$router.push({ name: 'scan_result', query: { bar_code: this.scanBuffer.trim() } })
+          this.scanBuffer = ''
+        }
+      } else if (e.key.length === 1) {
+        this.scanBuffer += e.key
+      }
+    },
+  },
+  created() {
+    var _this = this;
+    if (LocalStorage.has("openid")) {
+      _this.openid = LocalStorage.getItem("openid");
+      _this.activeTab = LocalStorage.getItem("login_mode");
+    } else {
+      _this.openid = "";
+      LocalStorage.set("openid", "");
+    }
+    if (LocalStorage.has("login_name")) {
+      _this.login_name = LocalStorage.getItem("login_name");
+    } else {
+      _this.login_name = "";
+      LocalStorage.set("login_name", "");
+    }
+    if (LocalStorage.has("auth")) {
+      _this.authin = "1";
+      if (LocalStorage.has("staff_type")) {
+        _this.staff_type = LocalStorage.getItem("staff_type");
+      }
+      if (LocalStorage.has("staff_features")) {
+        _this.staff_features = LocalStorage.getItem("staff_features");
+      }
+      _this.staffType();
+    } else {
+      LocalStorage.set("staff_type", "Admin");
+      _this.authin = "0";
+      _this.isLoggedIn();
+    }
+  },
+  mounted() {
+    var _this = this;
+    _this.warehouseOptionsGet();
+    _this.link = localStorage.getItem("menulink");
+    Bus.$on("needLogin", (val) => {
+      _this.isLoggedIn();
+    });
+    Bus.$on("reFreshWarehouse", () => {
+      _this.warehouseOptionsGet();
+    });
+    window.addEventListener('keydown', this.handleGlobalScan)
+  },
+  updated() {},
+  beforeDestroy() {
+    Bus.$off("needLogin");
+    window.removeEventListener('keydown', this.handleGlobalScan)
+  },
+  destroyed() {},
+  watch: {
+    lang(lang) {
+      var _this = this;
+      LocalStorage.set("lang", lang);
+      _this.$i18n.locale = lang;
+    },
+    login(val) {
+      if (val) {
+        if (this.activeTab === "admin") {
+          this.admin = true;
+        } else {
+          this.admin = false;
+        }
+      }
+    },
+  },
+};
+</script>
+<style>
+.tabs .q-tab__indicator {
+  width: 25%;
+  height: 1.5px;
+  margin: auto;
+  color: #d6d7d7;
+}
+.tabs .absolute-bottom {
+  bottom: 8px;
+}
+</style>

@@ -111,3 +111,53 @@ a:focus-visible {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.55);
 }
+
+/* Trident Cold Chain WMS & ERP Module Styles */
+.tm-page { display: flex; flex-direction: column; gap: 14px; }
+.tm-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.tm-title { margin: 0; font-size: 20px; font-weight: 800; color: #0f172a; }
+.tm-sub { margin: 2px 0 0; font-size: 12px; color: #475569; }
+.tm-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 11px; }
+.tm-kpi { border-radius: 11px; padding: 13px 15px; border: 1px solid #e2e8f0; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+.tm-kpi.blue { background: #eef5ff; } .tm-kpi.green { background: #eefaf4; } .tm-kpi.yellow { background: #fff9e8; }
+.tm-kpi.cyan { background: #ecfafd; } .tm-kpi.purple { background: #f2f3ff; } .tm-kpi.red { background: #fef1f1; }
+.tm-kpi-val { font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+.tm-kpi-lbl { font-size: 11px; font-weight: 600; color: #475569; margin-top: 4px; }
+.tm-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 15px 17px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+.tm-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+.tm-card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
+.tm-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; background: #e2e8f0; padding: 3px; border-radius: 9px; }
+.tm-tab { padding: 6px 12px; border-radius: 7px; border: none; background: transparent; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer; }
+.tm-tab.active { background: #071d36; color: #ffcf00; }
+.tm-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tm-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+@media (max-width: 980px) { .tm-grid-2 { grid-template-columns: 1fr; } }
+.tm-table-wrap { width: 100%; overflow-x: auto; }
+table.tm-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.tm-table th { text-align: left; padding: 9px 10px; background: #f8fafc; color: #475569; font-weight: 700; font-size: 10.5px; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+table.tm-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; color: #0f172a; vertical-align: middle; }
+table.tm-table tr:hover td { background: #f8fbff; }
+.tm-code { background: #eef2ff; color: #1e40af; padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace; }
+.tm-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.tm-badge.success { background: #dcfce7; color: #166534; } .tm-badge.info { background: #dbeafe; color: #1e40af; }
+.tm-badge.warning { background: #fef3c7; color: #92400e; } .tm-badge.danger { background: #fee2e2; color: #991b1b; }
+.tm-badge.purple { background: #ede9fe; color: #5b21b6; } .tm-badge.neutral { background: #f1f5f9; color: #475569; }
+.tm-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 7px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
+.tm-btn-primary { background: #071d36; color: #fff; } .tm-btn-amber { background: #ffcf00; color: #071d36; font-weight: 700; }
+.tm-btn-success { background: #0f766e; color: #fff; } .tm-btn-outline { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+.tm-btn:disabled { opacity: .5; cursor: not-allowed; }
+.tm-input, .tm-select { width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 12px; background: #fff; color: #0f172a; }
+.tm-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tm-field label { display: block; font-size: 10.5px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+.tm-flow { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 4px 0; }
+.tm-step { flex: 1; min-width: 105px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; text-align: center; }
+.tm-step.active { background: #eef5ff; border-color: #93c5fd; } .tm-step.done { background: #eefaf4; border-color: #86efac; }
+.tm-step-n { width: 22px; height: 22px; border-radius: 50%; background: #071d36; color: #ffcf00; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 3px; }
+.tm-step-t { font-size: 11px; font-weight: 700; } .tm-step-s { font-size: 10px; color: #64748b; }
+.tm-modal-bg { position: fixed; inset: 0; background: rgba(7,29,54,.5); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+.tm-modal { width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.tm-modal-head { padding: 13px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.tm-modal-body { padding: 15px 16px; } .tm-modal-foot { padding: 11px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; background: #f8fafc; }
+.tm-banner { padding: 9px 13px; border-radius: 8px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 600; }
+.tm-bar-bg { height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 4px; } .tm-bar-fill { height: 100%; background: #0f766e; }

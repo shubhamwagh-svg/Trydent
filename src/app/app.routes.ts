@@ -298,6 +298,15 @@ export const routes: Routes = [
           import('./features/commercial/commercial.component').then((m) => m.CommercialComponent),
       },
       {
+        path: 'smart-facility',
+        title: 'Smart Facility & Workforce — Trident One',
+        data: { title: 'Smart Facility & Workforce', section: 'Operations' },
+        loadComponent: () =>
+          import('./features/smart-facility/smart-facility.component').then(
+            (m) => m.SmartFacilityComponent,
+          ),
+      },
+      {
         path: 'alerts-actions',
         title: 'Alerts & Actions — Trident One',
         data: { title: 'Alerts & Actions', section: 'Control' },

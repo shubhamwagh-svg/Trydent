@@ -1,0 +1,28 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cfs-alerts-route
+  namespace: cfs
+spec:
+  parentRefs:
+    - name: cfs-private-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/alerts
+        - path:
+            type: PathPrefix
+            value: /api/devices
+        - path:
+            type: PathPrefix
+            value: /api/reports
+        - path:
+            type: PathPrefix
+            value: /api/v1/alerts
+        - path:
+            type: PathPrefix
+            value: /api/v1/devices
+      backendRefs:
+        - name: cfs-alerts
+          port: 80

@@ -1,0 +1,12 @@
+.vs/
+**/bin/
+**/obj/
+TestResults/
+*.user
+*.suo
+*.env
+*.secret
+*.secrets
+appsettings.Local.json
+keys/*.pem
+!src/CFS.Integration.Api/keys/README.md

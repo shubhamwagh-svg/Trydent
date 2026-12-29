@@ -1,0 +1,60 @@
+<!-- Departure Details (PN120 board M09, screen 9: Departure Gate Validation): laid out like Arrival Event Details -->
+<section class="flex flex-col gap-4 rounded-[14px] border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#111a2e]">
+  <header class="flex flex-wrap items-center gap-3">
+    <button type="button" (click)="back.emit()" [title]="'GATE_EVENTS.BACK_TO_DEPARTURE_REQS' | translate" [attr.aria-label]="'GATE_EVENTS.BACK_TO_DEPARTURE_REQS' | translate"
+      class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:border-brand hover:text-brand cursor-pointer dark:border-slate-700 dark:text-slate-300">←</button>
+    <h2 class="text-lg font-black text-[#0f2851] dark:text-white">{{ 'GATE_EVENTS.DEPARTURE_VALIDATION_TITLE' | translate }}</h2>
+    <span class="rounded-md bg-rose-600 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">{{ 'SHELL.TAB_OUTBOUND' | translate }}</span>
+    <app-status-badge [status]="statusLabel()" />
+    <span class="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+      [title]="'GATE_EVENTS.GATE_OUT_CAMERA' | translate">{{ lane().startsWith('L') && lane().length <= 3 ? ('GATE_EVENTS.LANE_PREFIX' | translate) + ' ' + lane() : lane() }}</span>
+    <!-- View Gate Pass: this departure's gate pass in a pop-up -->
+    <app-gate-pass-view class="ml-auto" [event]="event()" direction="out" />
+  </header>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <!-- Event Images -->
+    <div class="flex flex-col gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#0f2851] dark:text-white">{{ 'GATE_EVENTS.EVENT_IMAGES' | translate }}</h3>
+        @if (photos().length) {
+        <button type="button" (click)="viewerIndex.set(0)" class="text-xs font-semibold text-brand underline-offset-2 hover:underline cursor-pointer dark:text-blue-300">{{ 'COMMON.VIEW_ALL' | translate }} ({{ photos().length }})</button>
+        }
+      </div>
+      @if (photos()[0]; as p) {
+      <button type="button" (click)="viewerIndex.set(0)" class="relative block overflow-hidden rounded-lg bg-slate-900 cursor-zoom-in" [attr.aria-label]="'Open ' + p.label">
+        @if (p.url) {<img [src]="p.url" [alt]="p.label" class="aspect-[4/3] w-full object-cover" decoding="async" />}
+        @else {<div class="flex aspect-[4/3] items-center justify-center text-xs font-bold text-white/70">{{ p.tag }}</div>}
+      </button>
+      } @else {
+      <div class="flex aspect-[4/3] items-center justify-center rounded-lg bg-slate-50 text-xs text-slate-400 dark:bg-slate-800">{{ 'GATE_EVENTS.NO_IMAGES_CAPTURED' | translate }}</div>
+      }
+    </div>
+
+    <!-- Expected from System, with ✎ Edit (the same correction form as Gate In: PATCH /gate/visits/{visitId}) -->
+    <div class="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+      <div class="mb-2 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#0f2851] dark:text-white">{{ 'GATE_EVENTS.EXPECTED_FROM_SYSTEM' | translate }}</h3>
+        <a [routerLink]="['/gate-events/review/out', visitId()]" class="text-xs font-semibold text-brand hover:underline dark:text-blue-300">✎ {{ 'COMMON.EDIT' | translate }}</a>
+      </div>
+      <dl class="divide-y divide-slate-100 dark:divide-slate-800">
+        @for (r of expectedRows(); track r.label) {
+        <div class="flex items-center gap-2 py-2 text-xs">
+          <dt class="w-28 shrink-0 text-slate-500 dark:text-slate-400">{{ r.label }}</dt>
+          <dd class="min-w-0 flex-1 truncate font-mono font-semibold text-slate-800 dark:text-slate-100">{{ r.value }}</dd>
+          @if (r.demo) {
+          <span class="rounded-full border border-dashed border-amber-500 px-1.5 text-[9px] font-extrabold uppercase text-amber-700 dark:text-amber-300"
+            [title]="'DASHBOARD.DEMO_METRIC_TITLE' | translate">{{ 'DASHBOARD.DEMO' | translate }}</span>
+          }
+        </div>
+        }
+      </dl>
+    </div>
+  </div>
+  <!-- Logs: who changed this entry, when, and what -->
+  <app-visit-logs class="block border-t border-slate-100 pt-3 dark:border-slate-800" [visit]="event().rawVisit" />
+</section>
+
+@if (viewerIndex() !== null) {
+<app-image-viewer [photos]="photos()" [startIndex]="viewerIndex()!" [title]="event().containerNo || event().truckNo" (closed)="viewerIndex.set(null)" />
+}

@@ -81,6 +81,13 @@ export class NavigationService {
       description: 'Orders, inventory, shipments and customer collaboration.',
     },
     {
+      id: 'smart-facility',
+      label: 'Smart Facility & Security',
+      route: '/smart-facility',
+      icon: 'quality',
+      description: 'Visitor QR passes, watchlist alerts & safety cameras.',
+    },
+    {
       id: 'alerts-actions',
       label: 'Alerts & Actions',
       route: '/alerts-actions',

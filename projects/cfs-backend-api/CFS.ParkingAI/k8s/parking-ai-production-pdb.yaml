@@ -1,0 +1,11 @@
+# Apply this only after scaling the production deployment to >=2 replicas.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cfs-parking-ai
+  namespace: cfs
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: cfs-parking-ai

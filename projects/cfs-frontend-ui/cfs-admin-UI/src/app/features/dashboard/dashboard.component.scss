@@ -1,0 +1,396 @@
+/* ==========================================================================
+   Dashboard design tokens (PN120 board M06, screen 2). Child cards read these through var(--db-*),
+   since custom properties inherit across component boundaries.
+   ========================================================================== */
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.dashboard-page {
+  --db-canvas: #f4fafd;
+  --db-surface: #ffffff;
+  --db-line: #e0eaf2;
+  --db-text: #041d3c;
+  --db-text-2: #3d5670;
+  --db-muted: #5a758d;
+  --db-accent: #0069bc;
+  --db-accent-soft: #e5f0fc;
+  --db-shadow: 0 2px 10px -6px rgba(4, 29, 60, 0.18);
+  --db-shadow-hover: 0 10px 26px -10px rgba(4, 29, 60, 0.25);
+
+  /* Chart series: Gate In green, Gate Out blue, In Yard orange (as on the board) */
+  --db-series-in: #16aa69;
+  --db-series-out: #29a3e8;
+  --db-series-yard: #e8552a;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 22px 24px;
+  border-radius: 1.25rem;
+  background: var(--db-canvas);
+  color: var(--db-text);
+  animation: dashboardOpen 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+:host-context(.dark) .dashboard-page {
+  --db-canvas: #0d1424;
+  --db-surface: #162038;
+  --db-line: #2b3a5c;
+  --db-text: #eef2ff;
+  --db-text-2: #b3c0dc;
+  --db-muted: #8494b6;
+  --db-accent: #4da3ff;
+  --db-accent-soft: rgba(1, 113, 253, 0.2);
+  --db-shadow: 0 8px 26px -10px rgba(0, 0, 0, 0.6);
+  --db-shadow-hover: 0 16px 36px -12px rgba(0, 0, 0, 0.75);
+
+  --db-series-in: #34d399;
+  --db-series-out: #38bdf8;
+  --db-series-yard: #fb923c;
+}
+
+@keyframes dashboardOpen {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Staggered entrance for KPI tiles and panels */
+.dashboard-kpi-card,
+.dashboard-panel {
+  display: block;
+  min-width: 0;
+  animation: cardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@for $i from 1 through 6 {
+  .dashboard-kpi-card:nth-child(#{$i}) {
+    animation-delay: #{0.05s + $i * 0.04s};
+  }
+}
+
+.dashboard-panel {
+  animation-delay: 0.3s;
+}
+
+/* Page header */
+.dashboard-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--db-text);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--db-muted);
+
+  a:hover {
+    color: var(--db-accent);
+  }
+}
+
+/* Shared card surface for every dashboard card */
+:host ::ng-deep .dashboard-page .dashboard-card {
+  background: var(--db-surface) !important;
+  border: 1px solid var(--db-line) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--db-shadow) !important;
+  transition: box-shadow 180ms ease !important;
+
+  &:hover {
+    box-shadow: var(--db-shadow-hover) !important;
+  }
+}
+
+/* Shared card pieces used by the dashboard cards */
+:host ::ng-deep .dashboard-page {
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--db-text);
+  }
+
+  .card-link {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--db-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: var(--db-text);
+    }
+  }
+
+  /* Marks placeholder values that have no API yet */
+  .demo-tag {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    border: 1px dashed #c99a00;
+    border-radius: 9999px;
+    padding: 0 6px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #8a6d00;
+    background: #fff6db;
+  }
+}
+
+:host-context(.dark) ::ng-deep .dashboard-page .demo-tag {
+  border-color: #fcd34d;
+  color: #fcd34d;
+  background: rgba(252, 211, 77, 0.1);
+}
+
+/* Gate Summary */
+.gate-col {
+  padding: 0 14px;
+
+  &:first-child {
+    padding-left: 0;
+    border-right: 1px solid var(--db-line);
+  }
+
+  &:last-child {
+    padding-right: 0;
+  }
+}
+
+.gate-chip {
+  align-self: flex-start;
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gate-fg);
+  background: var(--gate-bg);
+}
+
+.gate-out .gate-icon svg {
+  transform: scaleX(-1);
+}
+
+.gate-icon {
+  display: flex;
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--gate-fg);
+  background: var(--gate-bg);
+
+  svg {
+    height: 20px;
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.gate-count {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--db-text);
+}
+
+.gate-sub {
+  font-size: 11px;
+  color: var(--db-muted);
+}
+
+.gate-avg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--db-line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--db-text-2);
+
+  b {
+    color: var(--db-text);
+  }
+}
+
+.gate-in {
+  --gate-fg: #138a55;
+  --gate-bg: #e7f7ef;
+}
+
+.gate-out {
+  --gate-fg: #0069bc;
+  --gate-bg: #e5f0fc;
+}
+
+/* Task Summary */
+.task-icon {
+  display: flex;
+  height: 38px;
+  width: 38px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--task-fg);
+  background: var(--task-bg);
+
+  svg {
+    height: 18px;
+    width: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.task-blue {
+  --task-fg: #0069bc;
+  --task-bg: #e5f0fc;
+}
+
+.task-green {
+  --task-fg: #138a55;
+  --task-bg: #e7f7ef;
+}
+
+.task-red {
+  --task-fg: #d23c3c;
+  --task-bg: #fdecec;
+}
+
+.task-slate {
+  --task-fg: #3d5670;
+  --task-bg: #edf3f8;
+}
+
+.task-count {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--db-text);
+}
+
+.task-label {
+  font-size: 12px;
+  color: var(--db-muted);
+}
+
+:host-context(.dark) {
+  .gate-in,
+  .task-green {
+    --gate-bg: rgba(52, 211, 153, 0.16);
+    --task-bg: rgba(52, 211, 153, 0.16);
+  }
+
+  .gate-out,
+  .task-blue {
+    --gate-bg: rgba(1, 113, 253, 0.2);
+    --task-bg: rgba(1, 113, 253, 0.2);
+  }
+
+  .task-red {
+    --task-bg: rgba(229, 72, 77, 0.18);
+  }
+
+  .task-slate {
+    --task-fg: #b3c0dc;
+    --task-bg: rgba(148, 163, 184, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page,
+  .dashboard-kpi-card,
+  .dashboard-panel {
+    animation: none !important;
+  }
+}
+
+/* Hover tooltip shared by the chart cards (same look as Container Movement Trend) */
+:host ::ng-deep .dashboard-page .chart-tip {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  min-width: 130px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--db-line);
+  border-radius: 10px;
+  background: var(--db-surface);
+  box-shadow: var(--db-shadow-hover);
+  font-size: 11px;
+  color: var(--db-text-2);
+  pointer-events: none;
+
+  b {
+    color: var(--db-text);
+  }
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    b {
+      margin-left: auto;
+    }
+  }
+
+  i {
+    height: 7px;
+    width: 7px;
+    border-radius: 2px;
+  }
+}
+
+// Customs Hold Summary (customs officers): same layout as the Gate Summary card.
+.hold-on {
+  --gate-fg: #be123c;
+  --gate-bg: #ffe4e6;
+}
+.hold-over .hold-ic { color: #d97706; }
+.hold-today .hold-ic { color: var(--db-accent); }
+.hold-released .hold-ic { color: #059669; }

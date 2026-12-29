@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "ConnectionStrings__Postgres": "Host=localhost;Port=5432;Database=cfs_gate;Username=postgres;Password=postgres",
+    "ServiceBusConnection": "Endpoint=sb://<your-servicebus-namespace>.servicebus.windows.net/;SharedAccessKeyName=cfs-gate-consumer-dev;SharedAccessKey=<your-listen-key>",
+    "GateCommandsQueueName": "gate-commands"
+  },
+  "ConnectionStrings": {
+    "Postgres": "Host=localhost;Port=5432;Database=cfs_gate;Username=postgres;Password=postgres"
+  }
+}

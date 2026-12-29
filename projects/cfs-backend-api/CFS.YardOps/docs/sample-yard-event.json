@@ -1,0 +1,11 @@
+{
+  "visitId": "VISIT-20260904-00001",
+  "eventType": "STACKER_PICK",
+  "deviceId": "EDGE-STACKER-01",
+  "capturedAt": "2026-09-04T10:15:30.250Z",
+  "container": { "containerNumber": "MSCU1234567", "containerNumberConfidence": 0.97, "size": "40FT" },
+  "event": { "eventStatus": "PICK", "eventTimestamp": "2026-09-04T10:15:30.250Z" },
+  "gps": { "latitude": 18.520410, "longitude": 73.856720, "altitude": 560.25, "accuracyMeters": 0.02, "fixType": "RTK_FIXED", "satellites": 22, "hdop": 0.6, "timestamp": "2026-09-04T10:15:30.250Z" },
+  "sensor": { "sensorType": "ULTRASONIC_PROXIMITY", "sensorId": "US-STACKER-01", "distanceMm": 2450, "pickupDetected": true, "dropDetected": false, "timestamp": "2026-09-04T10:15:30.240Z" },
+  "images": []
+}

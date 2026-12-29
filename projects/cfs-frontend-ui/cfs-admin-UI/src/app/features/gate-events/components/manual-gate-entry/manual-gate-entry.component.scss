@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.form-control:focus {
+  border-color: #0069bc !important;
+  box-shadow: 0 0 0 2px rgba(0, 105, 188, 0.2) !important;
+}
+
+.btn-electric {
+  background-color: #0069bc !important;
+
+  &:hover {
+    background-color: #07559a !important;
+  }
+}
+
+.btn-add-plus {
+  background-color: #0069bc !important;
+
+  &:hover {
+    background-color: #07559a !important;
+  }
+}
+

@@ -1,0 +1,1133 @@
+<div class="flex flex-col w-full gap-2 p-2.5 pb-3 bg-[#f8fafc] dark:bg-[#070c18] text-slate-800 dark:text-slate-100 font-sans antialiased box-border">
+  <!-- TOP HEADER (COMPACT): only on the Overview; the other screens show their own title (Location Master, Zone & Category, ...) -->
+  @if (!isMapMaximized() && activeTab() === 'Yard Map Overview') {
+    <div class="yard-head flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div>
+          <h1 class="text-base md:text-lg font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+            {{ 'NAV.YARD_MAP' | translate }}
+          </h1>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- STAT / KPI CARDS ROW (4 REORGANIZED CARDS) -->
+  <!-- Cards switched off in Yard Map > Settings > Display leave no gap: as many columns as cards shown -->
+  @if (activeTab() === 'Yard Map Overview' && !isMapMaximized() && kpiCount()) {
+    <div class="yard-kpis grid grid-cols-2 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] gap-2.5 w-full shrink-0" [style.--n]="kpiCount() + 1">
+      <!-- Card 1: Total Blocks -->
+      @if (kpi('blocks')) {
+      <div class="kpi-card relative overflow-hidden rounded-xl p-2.5 cursor-pointer">
+        <div class="relative z-10 flex items-center gap-2.5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50/80 border border-purple-200/60 text-purple-600 dark:bg-purple-950/60 dark:border-purple-800 dark:text-purple-400">
+            <span class="material-icons text-base">location_on</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-tight truncate">{{ 'YARD.TOTAL_BLOCKS' | translate }}</div>
+            <div class="text-xs xl:text-sm font-black text-slate-900 dark:text-white tracking-tight truncate">
+              @if (yardSummaryLoading() && !allSlots().length) {
+                <span class="inline-block animate-pulse w-7 h-3.5 bg-slate-200 dark:bg-slate-700 rounded"></span>
+              } @else {
+                {{ yardSummary() || allSlots().length ? totalBlocks() : '-' }}
+              }
+            </div>
+          </div>
+        </div>
+        <svg class="absolute bottom-0 left-0 right-0 w-full h-3 text-purple-500/15 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1440 320">
+          <path fill="currentColor" d="M0,192L60,181.3C120,171,240,149,360,154.7C480,160,600,192,720,186.7C840,181,960,139,1080,128C1200,117,1320,139,1380,149.3L1440,160L1440,320L0,320Z"></path>
+        </svg>
+      </div>
+      }
+
+      <!-- Card 2: Total Slots -->
+      @if (kpi('slots')) {
+      <div class="kpi-card relative overflow-hidden rounded-xl p-2.5 cursor-pointer">
+        <div class="relative z-10 flex items-center gap-2.5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50/80 border border-sky-200/60 text-sky-600 dark:bg-sky-950/60 dark:border-sky-800 dark:text-sky-400">
+            <span class="material-icons text-base">grid_view</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-tight truncate">{{ 'YARD.TOTAL_SLOTS' | translate }}</div>
+            <div class="text-xs xl:text-sm font-black text-slate-900 dark:text-white tracking-tight truncate">
+              @if (yardSummaryLoading() && !allSlots().length) {
+                <span class="inline-block animate-pulse w-10 h-3.5 bg-slate-200 dark:bg-slate-700 rounded"></span>
+              } @else {
+                {{ yardSummary() || allSlots().length ? (totalSlotsCount() | number) : '-' }}
+              }
+            </div>
+          </div>
+        </div>
+        <svg class="absolute bottom-0 left-0 right-0 w-full h-3 text-sky-500/15 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1440 320">
+          <path fill="currentColor" d="M0,160L80,176C160,192,320,224,480,213.3C640,203,800,149,960,138.7C1120,128,1280,160,1360,176L1440,192L1440,320L0,320Z"></path>
+        </svg>
+      </div>
+      }
+
+      <!-- Card 3: Occupied -->
+      @if (kpi('occupied')) {
+      <div class="kpi-card relative overflow-hidden rounded-xl p-2.5 cursor-pointer">
+        <div class="relative z-10 flex items-center gap-2.5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50/80 border border-emerald-200/60 text-emerald-500 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-400">
+            <span class="material-icons text-base">inventory_2</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-tight truncate">{{ 'YARD.OCCUPIED' | translate }}</div>
+            <div class="flex items-baseline gap-1 text-xs xl:text-sm font-black text-slate-900 dark:text-white tracking-tight truncate">
+              @if (yardSummaryLoading() && !allSlots().length) {
+                <span class="inline-block animate-pulse w-12 h-3.5 bg-slate-200 dark:bg-slate-700 rounded"></span>
+              } @else {
+                <span>{{ yardSummary() || allSlots().length ? (occupiedCount() | number) : '-' }}</span>
+                @if (yardSummary() || allSlots().length) {
+                  <span class="text-[10px] font-semibold text-slate-400">({{ occupiedPercentage() }}%)</span>
+                }
+              }
+            </div>
+          </div>
+        </div>
+        <svg class="absolute bottom-0 left-0 right-0 w-full h-3 text-emerald-500/15 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1440 320">
+          <path fill="currentColor" d="M0,192L60,181.3C120,171,240,149,360,154.7C480,160,600,192,720,186.7C840,181,960,139,1080,128C1200,117,1320,139,1380,149.3L1440,160L1440,320L0,320Z"></path>
+        </svg>
+      </div>
+      }
+
+      <!-- Card 4: Available -->
+      @if (kpi('available')) {
+      <div class="kpi-card relative overflow-hidden rounded-xl p-2.5 cursor-pointer">
+        <div class="relative z-10 flex items-center gap-2.5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50/80 border border-sky-200/60 text-sky-500 dark:bg-sky-950/60 dark:border-sky-800 dark:text-sky-400">
+            <span class="material-icons text-base">check</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-tight truncate">{{ 'YARD.AVAILABLE' | translate }}</div>
+            <div class="flex items-baseline gap-1 text-xs xl:text-sm font-black text-slate-900 dark:text-white tracking-tight truncate">
+              @if (yardSummaryLoading() && !allSlots().length) {
+                <span class="inline-block animate-pulse w-12 h-3.5 bg-slate-200 dark:bg-slate-700 rounded"></span>
+              } @else {
+                <span>{{ yardSummary() || allSlots().length ? (availableCount() | number) : '-' }}</span>
+                @if (yardSummary() || allSlots().length) {
+                  <span class="text-[10px] font-semibold text-slate-400">({{ availablePercentage() }}%)</span>
+                }
+              }
+            </div>
+          </div>
+        </div>
+        <svg class="absolute bottom-0 left-0 right-0 w-full h-3 text-sky-500/15 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1440 320">
+          <path fill="currentColor" d="M0,160L80,176C160,192,320,224,480,213.3C640,203,800,149,960,138.7C1120,128,1280,160,1360,176L1440,192L1440,320L0,320Z"></path>
+        </svg>
+      </div>
+      }
+
+      <!-- Card 5 (TEMPORARY, hard-coded from the yard survey: yard-slot-counts.ts): 20 ft slots, ground and with tiers; click for each block -->
+      <button type="button" class="kpi-card relative overflow-hidden rounded-xl p-2.5 text-left cursor-pointer" (click)="showBlockSlots.set(!showBlockSlots())"
+        [attr.aria-expanded]="showBlockSlots()" title="20 ft slots per block">
+        <div class="relative z-10 flex items-center gap-2.5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50/80 border border-amber-200/60 text-amber-600 dark:bg-amber-950/60 dark:border-amber-800 dark:text-amber-400">
+            <span class="material-icons text-base">view_module</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-tight truncate">20 ft Slots (with tiers)</div>
+            <div class="flex items-baseline gap-1 text-xs xl:text-sm font-black text-slate-900 dark:text-white tracking-tight truncate">
+              <span>{{ slots20.total | number }}</span><span class="text-[10px] font-semibold text-slate-400">({{ slots20.total * slots20.tiers | number }})</span>
+              <span class="material-icons text-sm text-slate-400">{{ showBlockSlots() ? 'expand_less' : 'expand_more' }}</span>
+            </div>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- 20 ft slots of each block (TEMPORARY, hard-coded) -->
+    @if (showBlockSlots()) {
+      <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-200/70 bg-amber-50/40 px-3 py-2 text-[11px] dark:border-amber-900 dark:bg-amber-950/20" aria-label="20 ft slots per block">
+        <span class="mr-1 font-bold text-slate-600 dark:text-slate-300">20 ft slots per block (ground · with {{ slots20.tiers }} tiers):</span>
+        @for (b of slots20.blocks; track b.block) {
+          <span class="rounded-lg border border-slate-200 bg-white px-2 py-0.5 dark:border-slate-700 dark:bg-slate-900">
+            <b class="text-slate-900 dark:text-white">{{ b.block }}</b> <span class="text-slate-700 dark:text-slate-200">{{ b.slots }}</span> <span class="text-slate-400">· {{ b.slots * slots20.tiers | number }}</span>
+          </span>
+        }
+        <span class="rounded-lg border border-slate-200 bg-white px-2 py-0.5 dark:border-slate-700 dark:bg-slate-900" title="CX, DX and EX">
+          <b class="text-slate-900 dark:text-white">Others</b> <span class="text-slate-700 dark:text-slate-200">{{ slots20.extra }}</span> <span class="text-slate-400">· {{ slots20.extra * slots20.tiers }}</span>
+        </span>
+      </div>
+    }
+  }
+
+  <!-- The Yard Map tabs (Overview, Location Master, ...) are in the app top bar; they set ?tab= -->
+
+  <!-- ROW 2: MAP CONTROLS & TOOLBAR (hidden in full screen, where only the map shows) -->
+  @if (activeTab() === 'Yard Map Overview' && !isMapMaximized()) {
+    <div class="relative z-20 flex items-center justify-between gap-3 w-full shrink-0 my-1.5 py-0.5">
+      <!-- Left side: Site, View, Search, and Maximized Banner if active -->
+      <div class="flex items-center gap-3">
+        <!-- Embedding page's own controls (e.g. the Stacker Operator's Back button), first in the row -->
+        <ng-content select="[yardToolbarStart]" />
+        <!-- Site Dropdown -->
+        <div class="site-dropdown-container relative flex items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ 'NAV.SITE' | translate }}</span>
+          <button
+            type="button"
+            (click)="siteDropdownOpen.set(!siteDropdownOpen())"
+            class="yard-control-btn flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-200 cursor-pointer">
+            <span>{{ siteSelection() }}</span>
+            <span class="material-icons text-base text-slate-400 transition-transform duration-200" [class.rotate-180]="siteDropdownOpen()">expand_more</span>
+          </button>
+          @if (siteDropdownOpen()) {
+            <div class="yard-popup-card absolute left-0 top-full mt-1.5 z-[1000] min-w-[200px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-800 dark:bg-[#111a2e] animate-in fade-in zoom-in-95 duration-100">
+              @for (opt of siteOptions(); track opt.id) {
+                <button
+                  type="button"
+                  (click)="selectSite(opt.id)"
+                  class="yard-dropdown-option flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold text-left transition cursor-pointer text-slate-700 dark:text-slate-200"
+                  [class.text-brand]="selectedSiteId() === opt.id"
+                  [class.font-bold]="selectedSiteId() === opt.id"
+                  [class.bg-blue-50]="selectedSiteId() === opt.id"
+                  [class.dark:bg-blue-950/50]="selectedSiteId() === opt.id"
+                  [class.dark:text-sky-300]="selectedSiteId() === opt.id">
+                  <span>{{ opt.name }}</span>
+                  @if (selectedSiteId() === opt.id) {
+                    <span class="material-icons text-sm text-brand dark:text-sky-300">check</span>
+                  }
+                </button>
+              } @empty {
+                <div class="px-3 py-2 text-xs text-slate-400">{{ 'YARD.NO_SITES_AVAILABLE' | translate }}</div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- View Dropdown (controls Google Map layer: Satellite / Hybrid / Street / Canvas / 3D / 3D Twin) -->
+        <div class="view-dropdown-container relative flex items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ 'YARD.VIEW' | translate }}</span>
+          <button
+            type="button"
+            (click)="viewDropdownOpen.set(!viewDropdownOpen())"
+            class="yard-control-btn flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-200 cursor-pointer">
+            <span>{{ activeViewLabel() }}</span>
+            <span class="material-icons text-base text-slate-400 transition-transform duration-200" [class.rotate-180]="viewDropdownOpen()">expand_more</span>
+          </button>
+          @if (viewDropdownOpen()) {
+            <div class="yard-popup-card absolute left-0 top-full mt-1.5 z-[1000] min-w-[140px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-800 dark:bg-[#111a2e] animate-in fade-in zoom-in-95 duration-100">
+              @for (v of viewOptions(); track v.id) {
+                <button
+                  type="button"
+                  (click)="pickView(v.id)"
+                  class="yard-dropdown-option flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-xs font-semibold text-left transition cursor-pointer text-slate-700 dark:text-slate-200"
+                  [class.text-brand]="isViewSelected(v.id)"
+                  [class.font-bold]="isViewSelected(v.id)"
+                  [class.bg-blue-50]="isViewSelected(v.id)"
+                  [class.dark:bg-blue-950/50]="isViewSelected(v.id)"
+                  [class.dark:text-sky-300]="isViewSelected(v.id)">
+                  <span>{{ v.label }}</span>
+                  @if (isViewSelected(v.id)) {
+                    <span class="material-icons text-sm text-brand dark:text-sky-300">check</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- QUICK SEARCH (always shown, after Site and View): containers (any tier) and slot names -->
+        <div class="yard-quick-search relative">
+          <span class="material-icons pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base text-slate-400">search</span>
+          <input id="yard-quick-search" type="text" autocomplete="off" spellcheck="false"
+            [ngModel]="quickSearch()" (ngModelChange)="quickSearch.set($event); searchOpen.set(true)" (focus)="searchOpen.set(true)"
+            (keydown.enter)="searchEnter()" (keydown.escape)="searchOpen.set(false)"
+            [placeholder]="'YARD.SEARCH_MAP_PLACEHOLDER' | translate"
+            [attr.aria-label]="'YARD.SEARCH_MAP_ARIA' | translate"
+            class="h-8 w-60 md:w-72 rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-xs font-semibold text-slate-800 shadow-2xs focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-[#111a2e] dark:text-slate-100" />
+          @if (quickSearch()) {
+            <button type="button" (click)="clearSearch()" [title]="'INVENTORY.CLEAR_SEARCH' | translate" [attr.aria-label]="'INVENTORY.CLEAR_SEARCH' | translate"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5 w-5 cursor-pointer items-center justify-center rounded text-slate-400 hover:text-slate-600"><span class="material-icons text-sm">close</span></button>
+          }
+          @if (searchOpen() && quickSearch().trim()) {
+            <div class="yard-popup-card absolute left-0 top-full mt-1 z-[1100] w-80 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-700 dark:bg-[#111a2e]" role="listbox">
+              @for (s of searchSuggestions(); track s.kind + s.no + s.slot.id) {
+                <button type="button" role="option" (click)="pickSuggestion(s)"
+                  class="yard-dropdown-option flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs cursor-pointer text-slate-700 hover:bg-blue-50 dark:text-slate-200 dark:hover:bg-blue-950/50">
+                  <span class="flex items-center gap-1.5 truncate font-bold">
+                    @if (s.kind === 'drop') {<span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-slate-900 bg-yellow-400" aria-hidden="true"></span>} @else {<span class="material-icons text-sm text-slate-400">{{ s.kind === 'container' ? 'inventory_2' : s.kind === 'block' ? 'grid_view' : 'place' }}</span>}{{ s.no }}
+                  </span>
+                  <span class="shrink-0 text-[10px] font-semibold text-slate-500">{{ s.kind === 'drop' ? ('YARD.DROP_SUGGESTION' | translate:{ spot: s.drop?.spot || ('YARD.NO_SPOT' | translate) }) + (s.drop?.size ? ' · ' + s.drop?.size : '') : s.kind === 'container' ? s.slot.name + (s.tier != null ? ' · ' + ('FILTER.TIER' | translate) + ' ' + tierName(s.tier) : '') + (s.size ? ' · ' + s.size + ' ft' : '') : s.kind === 'block' ? (s.slots?.length ?? 0) + ' ' + ('YARD.SLOTS_LOWER' | translate) : ('YARD.SLOT_SINGULAR' | translate) }}</span>
+                </button>
+              } @empty {
+                <div class="px-2.5 py-3 text-center text-xs text-slate-400">{{ 'YARD.NO_MAP_SEARCH_MATCH' | translate:{ query: quickSearch().trim() } }}</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Right side: Create Task, Filter with popover, Layers, and Fullscreen/Maximize -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Not on the Stacker Operator's map (compact) -->
+        @if (!compact()) {
+          <button type="button" (click)="taskMode() ? endTask() : startTask()" [attr.aria-pressed]="taskMode()"
+            class="flex h-8 items-center gap-1 rounded-xl bg-brand px-3 text-xs font-bold text-white shadow-2xs hover:bg-brand-dark cursor-pointer">
+            <span class="material-icons text-base">{{ taskMode() ? 'close' : 'add_task' }}</span>{{ (taskMode() ? 'COMMON.CANCEL' : 'TASKS.CREATE_TASK') | translate }}
+          </button>
+        }
+        <!-- Tasks > Yard Events; not on the Stacker Operator's map, nor without access to Tasks -->
+        @if (!compact() && auth.hasModuleAccess('tasks')) {
+          <a routerLink="/tasks/yard-events" data-yard-events
+            class="yard-control-btn flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-300 cursor-pointer"
+            [title]="'YARD.GO_TO_YARD_EVENTS' | translate" [attr.aria-label]="'YARD.GO_TO_YARD_EVENTS' | translate">
+            <span class="material-icons text-base">event_note</span>
+          </a>
+        }
+        <!-- FILTER BUTTON WITH INTERACTIVE FILTER POPOVER -->
+        <div class="filter-dropdown-container relative">
+          <button
+            type="button"
+            (click)="toggleFilterDropdown($event)"
+            class="yard-control-btn relative flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-300 cursor-pointer"
+            [class.border-brand]="activeFilterCount() > 0"
+            [class.text-brand]="activeFilterCount() > 0"
+            [class.bg-brand/10]="activeFilterCount() > 0"
+            [title]="'YARD.FILTER_YARD_DATA' | translate">
+            <span class="material-icons text-base">filter_alt</span>
+            @if (activeFilterCount() > 0) {
+              <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white shadow-xs">
+                {{ activeFilterCount() }}
+              </span>
+            }
+          </button>
+
+          <!-- Interactive Filter Popover -->
+          @if (filterDropdownOpen()) {
+            <div
+              (click)="$event.stopPropagation()"
+              class="yard-popup-card absolute right-0 top-full mt-2 z-[1000] w-72 md:w-84 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl dark:border-slate-800 dark:bg-[#111a2e] animate-in fade-in zoom-in-95 duration-150">
+              <!-- Popover Header -->
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                <div class="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
+                  <span class="material-icons text-sm text-brand dark:text-sky-400">tune</span>
+                  <span>{{ 'YARD.FILTER_OPTIONS' | translate }}</span>
+                </div>
+                @if (activeFilterCount() > 0 || draftLocation() || draftContainerNo() || (draftCycle() && draftCycle() !== 'all')) {
+                  <button
+                    type="button"
+                    (click)="resetFilters()"
+                    class="text-[11px] font-bold text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition cursor-pointer">
+                    {{ 'COMMON.RESET_ALL' | translate }}
+                  </button>
+                }
+              </div>
+
+              <!-- Popover Content -->
+              <div class="flex flex-col gap-3 py-3">
+                <!-- Parking Location Selector (Hierarchical Coordinate Filter e.g. B-25-F-1) -->
+                <div class="filter-location-dropdown relative z-30">
+                  <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">{{ 'YARD.PARKING_LOCATION' | translate }}</label>
+                  <div class="relative">
+                    <button
+                      type="button"
+                      (click)="toggleFilterLocationDropdown($event)"
+                      class="yard-control-btn flex w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 py-1.5 px-2.5 text-xs font-semibold text-slate-800 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer">
+                      <span class="truncate">{{ selectedLocationLabel() }}</span>
+                      <span class="material-icons text-base text-slate-400 transition-transform duration-200" [class.rotate-180]="filterLocationOpen()">expand_more</span>
+                    </button>
+
+                    @if (filterLocationOpen()) {
+                      <div
+                        (click)="$event.stopPropagation()"
+                        class="yard-popup-card absolute left-0 top-full mt-1 z-[1100] w-full rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-700 dark:bg-[#111a2e] animate-in fade-in duration-100">
+                        <div class="relative mb-1 px-0.5">
+                          <input
+                            type="text"
+                            [ngModel]="locationSearch()"
+                            (ngModelChange)="locationSearch.set($event)"
+                            [placeholder]="'YARD.FILTER_COORDINATE_PLACEHOLDER' | translate"
+                            class="w-full rounded-md border border-slate-200 bg-slate-50 py-1 pl-2 pr-7 text-[11px] font-semibold text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500" />
+                          @if (locationSearch()) {
+                            <button
+                              type="button"
+                              (click)="locationSearch.set('')"
+                              class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+                              <span class="material-icons text-xs">close</span>
+                            </button>
+                          }
+                        </div>
+                        <div class="max-h-48 overflow-y-auto overlay-scroll flex flex-col gap-0.5">
+                          <button
+                            type="button"
+                            (click)="selectFilterLocation('')"
+                            class="yard-dropdown-option flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-left transition cursor-pointer text-slate-700 dark:text-slate-200"
+                            [class.bg-blue-50]="!draftLocation()"
+                            [class.text-brand]="!draftLocation()"
+                            [class.font-bold]="!draftLocation()"
+                            [class.dark:bg-blue-950/50]="!draftLocation()"
+                            [class.dark:text-sky-300]="!draftLocation()">
+                            <span>{{ locationSearch().trim() ? ('YARD.MATCHING_LOCATIONS_COUNT' | translate:{ count: filteredLocationOptions().length }) : ('YARD.ALL_LOCATIONS_COUNT' | translate:{ count: locationOptions().length }) }}</span>
+                            @if (!draftLocation()) {
+                              <span class="material-icons text-sm text-brand dark:text-sky-300">check</span>
+                            }
+                          </button>
+                          @for (loc of filteredLocationOptions(); track loc) {
+                            <button
+                              type="button"
+                              (click)="selectFilterLocation(loc)"
+                              class="yard-dropdown-option flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-left transition cursor-pointer text-slate-700 dark:text-slate-200"
+                              [class.bg-blue-50]="draftLocation() === loc"
+                              [class.text-brand]="draftLocation() === loc"
+                              [class.font-bold]="draftLocation() === loc"
+                              [class.dark:bg-blue-950/50]="draftLocation() === loc"
+                              [class.dark:text-sky-300]="draftLocation() === loc">
+                              <span class="truncate">{{ 'TABLE.LOCATION' | translate }}: {{ loc }}</span>
+                              @if (draftLocation() === loc) {
+                                <span class="material-icons text-sm text-brand dark:text-sky-300">check</span>
+                              }
+                            </button>
+                          } @empty {
+                            <div class="px-2.5 py-3 text-center text-xs text-slate-400 dark:text-slate-500">
+                              {{ 'YARD.NO_LOCATIONS_FOR' | translate:{ query: locationSearch() } }}
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- 3. Container Number Selector (Custom Downward Dropdown) -->
+                <div class="filter-container-dropdown relative z-20">
+                  <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">{{ 'GATE_EVENTS.CONTAINER_NUMBER' | translate }}</label>
+                  <div class="relative">
+                    <button
+                      type="button"
+                      (click)="toggleFilterContainerDropdown($event)"
+                      class="yard-control-btn flex w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 py-1.5 px-2.5 text-xs font-semibold text-slate-800 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer">
+                      <span class="truncate">{{ selectedContainerLabel() }}</span>
+                      <span class="material-icons text-base text-slate-400 transition-transform duration-200" [class.rotate-180]="filterContainerOpen()">expand_more</span>
+                    </button>
+
+                    @if (filterContainerOpen()) {
+                      <div
+                        (click)="$event.stopPropagation()"
+                        class="yard-popup-card absolute left-0 top-full mt-1 z-[1100] w-full rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-700 dark:bg-[#111a2e] animate-in fade-in duration-100">
+                        @if (containerOptions().length > 5) {
+                          <div class="relative mb-1 px-0.5">
+                            <input
+                              type="text"
+                              [ngModel]="containerSearch()"
+                              (ngModelChange)="containerSearch.set($event)"
+                              [placeholder]="'YARD.TYPE_FILTER_CONTAINER' | translate"
+                              class="w-full rounded-md border border-slate-200 bg-slate-50 py-1 px-2 text-[11px] font-semibold text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500" />
+                          </div>
+                        }
+                        <div class="max-h-40 overflow-y-auto overlay-scroll flex flex-col gap-0.5">
+                          <button
+                            type="button"
+                            (click)="selectFilterContainer('')"
+                            class="yard-dropdown-option flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-left transition cursor-pointer text-slate-700 dark:text-slate-200"
+                            [class.bg-blue-50]="!draftContainerNo()"
+                            [class.text-brand]="!draftContainerNo()"
+                            [class.font-bold]="!draftContainerNo()"
+                            [class.dark:bg-blue-950/50]="!draftContainerNo()"
+                            [class.dark:text-sky-300]="!draftContainerNo()">
+                            <span>{{ containerOptions().length > 0 ? ('YARD.ALL_CONTAINERS_COUNT' | translate:{ count: containerOptions().length }) : ('YARD.NO_CONTAINERS_ZERO' | translate) }}</span>
+                            @if (!draftContainerNo()) {
+                              <span class="material-icons text-sm text-brand dark:text-sky-300">check</span>
+                            }
+                          </button>
+                          @for (cont of filteredContainerOptions(); track cont) {
+                            <button
+                              type="button"
+                              (click)="selectFilterContainer(cont)"
+                              class="yard-dropdown-option flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-left transition cursor-pointer text-slate-700 dark:text-slate-200"
+                              [class.bg-blue-50]="draftContainerNo() === cont"
+                              [class.text-brand]="draftContainerNo() === cont"
+                              [class.font-bold]="draftContainerNo() === cont"
+                              [class.dark:bg-blue-950/50]="draftContainerNo() === cont"
+                              [class.dark:text-sky-300]="draftContainerNo() === cont">
+                              <span class="truncate">{{ cont }}</span>
+                              @if (draftContainerNo() === cont) {
+                                <span class="material-icons text-sm text-brand dark:text-sky-300">check</span>
+                              }
+                            </button>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <!-- 4. Operations Cycle Selector (Custom Downward Dropdown) -->
+                <div class="filter-cycle-dropdown relative z-10">
+                  <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">{{ 'YARD.OPERATIONS_CYCLE_LABEL' | translate }}</label>
+                  <div class="relative">
+                    <button
+                      type="button"
+                      (click)="toggleFilterCycleDropdown($event)"
+                      class="yard-control-btn flex w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 py-1.5 px-2.5 text-xs font-semibold text-slate-800 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 cursor-pointer">
+                      <span class="truncate">{{ selectedCycleLabel() }}</span>
+                      <span class="material-icons text-base text-slate-400 transition-transform duration-200" [class.rotate-180]="filterCycleOpen()">expand_more</span>
+                    </button>
+
+                    @if (filterCycleOpen()) {
+                      <div
+                        (click)="$event.stopPropagation()"
+                        class="yard-popup-card absolute left-0 top-full mt-1 z-[1100] w-full rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xl dark:border-slate-700 dark:bg-[#111a2e] animate-in fade-in duration-100">
+                        <div class="max-h-48 overflow-y-auto overlay-scroll flex flex-col gap-0.5">
+                          @for (c of cycleOptions(); track c.id) {
+                            <button
+                              type="button"
+                              (click)="selectFilterCycle(c.id)"
+                              class="yard-dropdown-option flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-left transition cursor-pointer text-slate-700 dark:text-slate-200"
+                              [class.bg-blue-50]="draftCycle() === c.id"
+                              [class.text-brand]="draftCycle() === c.id"
+                              [class.font-bold]="draftCycle() === c.id"
+                              [class.dark:bg-blue-950/50]="draftCycle() === c.id"
+                              [class.dark:text-sky-300]="draftCycle() === c.id">
+                              <span class="truncate">{{ c.id === 'all' ? ('YARD.ALL_CYCLES' | translate) : c.name }}</span>
+                              @if (draftCycle() === c.id) {
+                                <span class="material-icons text-sm text-brand dark:text-sky-300">check</span>
+                              }
+                            </button>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <!-- Popover Footer -->
+              <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                <button
+                  type="button"
+                  (click)="applyFilters()"
+                  class="rounded-lg bg-brand hover:bg-brand-dark px-3.5 py-1.5 text-xs font-bold text-white transition shadow-xs cursor-pointer">
+                  {{ 'YARD.APPLY_CLOSE' | translate }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Layers Toggle Button -->
+        <button
+          type="button"
+          (click)="mapLayersExpanded.set(!mapLayersExpanded())"
+          class="yard-control-btn flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-300 cursor-pointer"
+          [title]="'YARD.TOGGLE_LAYERS_PANEL' | translate">
+          <span class="material-icons text-base">layers</span>
+        </button>
+
+        <!-- Fullscreen / Maximize Toggle Button -->
+        <button
+          type="button"
+          (click)="toggleFullscreen()"
+          class="yard-control-btn flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-300 cursor-pointer"
+          [title]="'YARD.FULL_SCREEN_MAP' | translate">
+          <span class="material-icons text-base">fullscreen</span>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- EXPANDED MAP CONTAINER (MAXIMIZED VIEWPORT) -->
+  <div
+    [class.hidden]="activeTab() !== 'Yard Map Overview'"
+    [class.hover-info-off]="!layerHover()"
+    [class]="isMapMaximized()
+      ? 'yard-map-main-card fixed inset-0 z-[2000] overflow-hidden bg-slate-950'
+      : 'yard-map-main-card relative z-10 w-full min-h-[680px] h-[calc(100vh-150px)] rounded-2xl overflow-hidden bg-slate-950'">
+    <!-- Leaflet map canvas & Google-Map 3D view (kept intact when Google Map mode is active) -->
+    <div #leafletMapContainer class="h-full w-full" [class.hidden]="yardViewMode() !== 'satellite'" [class.invisible]="view3d()"></div>
+    @if (yardViewMode() === 'satellite' && view3d()) {
+      <app-yard-3d [slots]="displayedSlots()" [rawSlots]="placed()" [start]="start3d" [startTurn]="bearing() - defaultBearing" [warehouse]="layout()?.warehouse ?? null" [rows]="layout()?.rows ?? []" [selectedId]="selectedSlot()?.id" [marked]="marked3d()" [picked]="taskSlotNames()"
+        [blocks]="layerBlocks() ? blockClusters() : []" [signs]="signs3d()" [showSlots]="layerSlots()" [showNames]="layerLocations()" [showContainers]="layerContainers()" [showHover]="layerHover()" [zones]="zones3d()"
+        [warehouseName]="'YARD.WAREHOUSE' | translate" (slotClick)="click3d($event)" (moved)="moved3d($event)" (unsupported)="no3d()"></app-yard-3d>
+    }
+
+    <!-- Custom 3D Digital Twin Yard View (Three.js) -->
+    @if (yardViewMode() === 'view3d') {
+      <app-yard-3d-view
+        class="block h-full w-full"
+        [compact]="compact()"
+        [selectedSlotId]="selectedSlot()?.id ?? null"
+        [selectedSlotName]="selectedSlot()?.name ?? ''"
+        [searchedBlock]="searchedBlock()"
+        [taskSlotNames]="taskSlotNames()"
+        [layerBlocks]="layerBlocks()"
+        [layerSlots]="layerSlots()"
+        [layerGate]="layerGate()"
+        [layerHover]="layerHover()"
+        (slotSelected)="onDesignerSlotSelected($event)"
+        (tierSelected)="selectedTier.set($event)"
+        (toastMessage)="triggerToast($event)">
+      </app-yard-3d-view>
+    }
+
+    <!-- Action Toast Banner -->
+    @if (actionToast()) {
+      <div class="pointer-events-none absolute bottom-4 left-1/2 z-[600] -translate-x-1/2 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-2 text-xs font-bold text-white shadow-2xl backdrop-blur-md">
+        {{ actionToast() }}
+      </div>
+    }
+
+    <!-- Create Task: slots are being picked on the map -->
+    @if (taskMode()) {
+      <div class="yard-task-bar absolute left-1/2 top-3 z-[440] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xl dark:border-slate-700 dark:bg-[#111a2e] dark:text-slate-200" role="status">
+        <span>{{ (taskSlotCount() ? 'YARD.MAP_TASK_PICKED' : 'YARD.MAP_TASK_PICK') | translate: { count: taskSlotCount(), max: maxTaskSlots, boxes: taskBoxCount() } }}</span>
+        @if (taskSlotCount()) {<button type="button" class="cursor-pointer font-bold text-slate-500 hover:underline" (click)="clearTaskSlots()">{{ 'COMMON.CLEAR' | translate }}</button>}
+        <button type="button" class="cursor-pointer font-bold text-slate-500 hover:underline" (click)="endTask()">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="button" class="cursor-pointer rounded-lg bg-brand px-3 py-1.5 font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!taskBoxCount()" (click)="taskDialog.set(true)">{{ 'COMMON.NEXT' | translate }}</button>
+      </div>
+    }
+
+    <!-- Full screen: covers the sidebar and top bar; this button (or Esc) restores the normal view -->
+    @if (isMapMaximized()) {
+      <button
+        type="button"
+        (click)="toggleFullscreen()"
+        class="yard-control-btn absolute right-3 top-3 z-[500] flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-lg dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-300 cursor-pointer"
+        [title]="'YARD.RESTORE_MAP_VIEW' | translate">
+        <span class="material-icons text-base">fullscreen_exit</span>
+      </button>
+    }
+
+    <!-- LEFT ZOOM & GPS TARGET CONTROLS (POSITIONED EXACTLY IN CENTER OF LEFT SIDE) -->
+    <div
+      (wheel)="$event.stopPropagation()"
+      class="yard-zoom-widget absolute left-3.5 top-1/2 -translate-y-1/2 z-[400] flex flex-col items-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-md dark:border-slate-800 dark:bg-[#111a2e]/95">
+      <!-- Zoom In Button -->
+      <button
+        type="button"
+        (click)="zoomIn()"
+        class="yard-zoom-btn flex h-8 w-8 items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 cursor-pointer"
+        [title]="'YARD.ZOOM_IN' | translate">
+        <span class="material-icons text-lg font-bold">add</span>
+      </button>
+
+      <!-- Zoom Out Button -->
+      <button
+        type="button"
+        (click)="zoomOut()"
+        class="yard-zoom-btn flex h-8 w-8 items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 cursor-pointer"
+        [title]="'YARD.ZOOM_OUT' | translate">
+        <span class="material-icons text-lg font-bold">remove</span>
+      </button>
+
+      <!-- Rotate the whole map 15° clockwise -->
+      <button
+        type="button"
+        (click)="rotateMap(15)"
+        class="yard-zoom-btn flex h-8 w-8 items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 cursor-pointer"
+        [title]="'YARD.ROTATE_RIGHT' | translate">
+        <span class="material-icons text-base">rotate_right</span>
+      </button>
+
+      <!-- Rotate the whole map 15° anticlockwise -->
+      <button
+        type="button"
+        (click)="rotateMap(-15)"
+        class="yard-zoom-btn flex h-8 w-8 items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 cursor-pointer"
+        [title]="'YARD.ROTATE_LEFT' | translate">
+        <span class="material-icons text-base">rotate_left</span>
+      </button>
+
+      <!-- Compass: needle points north; click to go back to the default (yard-aligned) view -->
+      <button
+        type="button"
+        (click)="rotateMap()"
+        class="yard-zoom-btn flex h-8 w-8 items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 cursor-pointer"
+        [title]="bearing() !== defaultBearing ? ('YARD.BACK_TO_DEFAULT_VIEW' | translate:{ deg: bearing() }) : ('YARD.DEFAULT_VIEW' | translate)">
+        <span class="material-icons text-base transition-transform duration-200" [style.transform]="'rotate(' + bearing() + 'deg)'"
+          [class.text-brand]="bearing() !== defaultBearing">navigation</span>
+      </button>
+
+      <!-- Thin Horizontal Divider Line -->
+      <div class="my-0.5 h-px w-5 bg-slate-200 dark:bg-slate-700"></div>
+
+      <!-- Geolocation / Center Crosshair Button -->
+      <button
+        type="button"
+        (click)="resetZoom()"
+        class="yard-zoom-btn flex h-8 w-8 items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 cursor-pointer"
+        [title]="'YARD.RESET_CENTER_YARD' | translate">
+        <span class="material-icons text-base">my_location</span>
+      </button>
+    </div>
+
+    <!-- Right Floating Overlays: Map Layers & Legend -->
+    <div [class.top-14]="isMapMaximized()" [class.top-3]="!isMapMaximized()" class="overlay-scroll absolute right-3 z-[400] flex flex-col items-end gap-2.5 max-h-[calc(100%-24px)] overflow-y-auto">
+      <!-- Map Layers Card -->
+      @if (!mapLayersExpanded()) {
+        <button type="button" (click)="mapLayersExpanded.set(true)" [title]="'YARD.MAP_LAYERS' | translate"
+          class="yard-control-btn flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-lg dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-300 cursor-pointer">
+          <span class="material-icons text-base">layers</span>
+        </button>
+      } @else {
+      <div class="yard-floating-card w-52 rounded-xl border border-slate-200/90 bg-white/95 p-3 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-[#111a2e]/95">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-slate-900 dark:text-white">{{ 'YARD.MAP_LAYERS' | translate }}</span>
+          <button
+            type="button"
+            (click)="mapLayersExpanded.set(!mapLayersExpanded())"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer">
+            <span class="material-icons text-base transition-transform duration-200" [class.rotate-180]="!mapLayersExpanded()">expand_less</span>
+          </button>
+        </div>
+
+        @if (mapLayersExpanded()) {
+          <div class="mt-2 flex flex-col gap-1.5 font-medium text-xs text-slate-700 dark:text-slate-300">
+            <!-- Blocks -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerBlocks()"
+                (change)="toggleLayer('blocks')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="h-2.5 w-2.5 rounded-xs bg-emerald-500 shrink-0"></span>
+              <span>{{ 'YARD.LAYER_BLOCKS' | translate }}</span>
+            </label>
+
+            <!-- Slots: the slot squares on the map -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerSlots()"
+                (change)="toggleLayer('slots')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="h-2.5 w-2.5 rounded-xs border-2 border-sky-400 shrink-0"></span>
+              <span>{{ 'YARD.LAYER_SLOTS' | translate }}</span>
+            </label>
+
+            <!-- Zones: zone colours, boundaries and labels (Zone & Category) -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerZones()"
+                (change)="toggleLayer('zones')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="h-2.5 w-2.5 rounded-xs bg-amber-500 shrink-0"></span>
+              <span>{{ 'YARD.LAYER_ZONES' | translate }}</span>
+            </label>
+
+            <!-- Locations -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerLocations()"
+                (change)="toggleLayer('locations')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="h-2.5 w-2.5 rounded-xs bg-blue-500 shrink-0"></span>
+              <span>{{ 'YARD.LAYER_LOCATIONS' | translate }}</span>
+            </label>
+
+            <!-- Containers -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerContainers()"
+                (change)="toggleLayer('containers')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="material-icons text-xs text-cyan-600 shrink-0">inventory_2</span>
+              <span>{{ 'COMMON.CONTAINERS' | translate }}</span>
+            </label>
+
+            <!-- Equipment -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerEquipment()"
+                (change)="toggleLayer('equipment')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="material-icons text-xs text-purple-600 shrink-0">local_shipping</span>
+              <span>{{ 'YARD.LAYER_EQUIPMENT' | translate }}</span>
+            </label>
+
+            <!-- Gate -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerGate()"
+                (change)="toggleLayer('gate')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="material-icons text-xs text-slate-600 shrink-0">settings</span>
+              <span>{{ 'GATE_EVENTS.FILTER_GATE' | translate }}</span>
+            </label>
+
+            <!-- Routes -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerRoutes()"
+                (change)="toggleLayer('routes')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="material-icons text-xs text-slate-400 shrink-0">alt_route</span>
+              <span>{{ 'YARD.LAYER_ROUTES' | translate }}</span>
+            </label>
+
+            <!-- GPS / Live -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerGpsLive()"
+                (change)="toggleLayer('gpsLive')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="material-icons text-xs text-blue-600 shrink-0">gps_fixed</span>
+              <span>{{ 'YARD.LAYER_GPS_LIVE' | translate }}</span>
+            </label>
+
+            <!-- Hover info: off hides the tooltip shown when hovering blocks and slots -->
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                [checked]="layerHover()"
+                (change)="toggleLayer('hover')"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+              <span class="material-icons text-xs text-slate-500 shrink-0">ads_click</span>
+              <span>{{ 'YARD.LAYER_HOVER_INFO' | translate }}</span>
+            </label>
+          </div>
+        }
+      </div>
+      }
+
+      <!-- Legend Card -->
+      @if (!legendExpanded()) {
+        <button type="button" (click)="legendExpanded.set(true)" [title]="'YARD.LEGEND' | translate"
+          class="yard-control-btn flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-lg dark:border-slate-800 dark:bg-[#111a2e] dark:text-slate-300 cursor-pointer">
+          <span class="material-icons text-base">info</span>
+        </button>
+      } @else {
+      <div class="yard-floating-card w-52 rounded-xl border border-slate-200/90 bg-white/95 p-3 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-[#111a2e]/95">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-slate-900 dark:text-white">{{ 'YARD.LEGEND' | translate }}</span>
+          <button
+            type="button"
+            (click)="legendExpanded.set(!legendExpanded())"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer">
+            <span class="material-icons text-base transition-transform duration-200" [class.rotate-180]="!legendExpanded()">expand_less</span>
+          </button>
+        </div>
+
+        @if (legendExpanded()) {
+          <div class="mt-2 flex flex-col gap-1.5 font-medium text-xs text-slate-700 dark:text-slate-300">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-xs border-2 shrink-0" [class]="canvasView() ? 'border-black bg-black dark:border-slate-400' : view3d() ? 'border-slate-500 bg-[#dbe2ea]' : 'border-[#56B4E9]'" [title]="canvasView() || view3d() ? '' : ('YARD.SLOT_BOUNDARY_BLUE' | translate)"></span>
+              <span>{{ 'YARD.AVAILABLE' | translate }}</span>
+            </div>
+            @if (view3d()) {
+              <!-- 3D: one colour per tier, so the colour on top is the height of the stack -->
+              @for (t of tierColors3d; track t) {
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-xs shrink-0" [style.background]="tierColor(t)"></span>
+                  <span>{{ 'FILTER.TIER' | translate }} {{ tierName(t) }}</span>
+                </div>
+              }
+            } @else {
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-xs bg-[#f59e0b] shrink-0"></span>
+              <span>{{ 'YARD.PARTIALLY_USED' | translate }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-xs bg-[#10b981] shrink-0"></span>
+              <span>{{ 'YARD.OCCUPIED' | translate }}</span>
+            </div>
+            }
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-xs bg-[#7c3aed] shrink-0"></span>
+              <span>{{ 'YARD.RESERVED' | translate }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-xs bg-[#64748b] shrink-0"></span>
+              <span>{{ 'YARD.UNDER_MAINTENANCE' | translate }}</span>
+            </div>
+          </div>
+        }
+      </div>
+      }
+    </div>
+
+    <!-- Map Coordinate Telemetry (Bottom Left) - Clean, professional interactive white & dark theme -->
+    @if (layerGpsLive() && !gpsExpanded()) {
+      <button type="button" (click)="gpsExpanded.set(true)" [title]="'YARD.GPS_COORDINATES' | translate" [attr.aria-label]="'YARD.GPS_COORDINATES' | translate"
+        class="yard-control-btn absolute bottom-3 left-3 z-[400] flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-emerald-600 shadow-lg dark:border-slate-800 dark:bg-[#111a2e] cursor-pointer">
+        <span class="material-icons text-base">gps_fixed</span>
+      </button>
+    } @else if (layerGpsLive()) {
+      <div
+        (wheel)="$event.stopPropagation()"
+        (mousedown)="$event.stopPropagation()"
+        class="yard-floating-card yard-gps-card absolute bottom-3 left-3 z-[400] w-[260px] rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 shadow-xl backdrop-blur-md select-none font-sans dark:border-slate-800 dark:bg-[#111a2e]/95">
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"></span>
+            <span class="text-[11px] font-black tracking-wider text-slate-800 dark:text-slate-200 uppercase font-mono">{{ 'YARD.GPS_COORDINATES_UPPER' | translate }}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 font-mono bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md">{{ 'YARD.ZOOM_LEVEL' | translate:{ zoom: currentZoomLevel() } }}</span>
+            <button type="button" (click)="gpsExpanded.set(false)" [title]="'YARD.COLLAPSE' | translate" [attr.aria-label]="'YARD.COLLAPSE_GPS' | translate"
+              class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition cursor-pointer">
+              <span class="material-icons text-base">expand_more</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Metric Rows -->
+        <div class="flex flex-col gap-1.5">
+          <!-- LAT Row -->
+          <div class="flex items-center justify-between rounded-xl bg-slate-50/95 hover:bg-sky-50/70 dark:bg-slate-900/60 dark:hover:bg-blue-950/50 px-3 py-1.5 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono tracking-wider">LAT</span>
+            <span class="text-xs font-black text-sky-700 dark:text-sky-400 font-mono tracking-tight">{{ liveCoordinates().lat | number: '1.6-6' }}° N</span>
+          </div>
+
+          <!-- LNG Row -->
+          <div class="flex items-center justify-between rounded-xl bg-slate-50/95 hover:bg-sky-50/70 dark:bg-slate-900/60 dark:hover:bg-blue-950/50 px-3 py-1.5 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono tracking-wider">LNG</span>
+            <span class="text-xs font-black text-sky-700 dark:text-sky-400 font-mono tracking-tight">{{ liveCoordinates().lng | number: '1.6-6' }}° E</span>
+          </div>
+
+          <!-- LOC Row -->
+          <div class="flex items-center justify-between rounded-xl bg-slate-50/95 hover:bg-emerald-50/70 dark:bg-slate-900/60 dark:hover:bg-emerald-950/40 px-3 py-1.5 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 transition-colors">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono tracking-wider">LOC</span>
+            <span class="text-xs font-black text-emerald-700 dark:text-emerald-400 font-mono tracking-tight truncate max-w-[160px] text-right">
+              {{ hoveredSlot() ? (hoveredSlot()?.name + ' – ' + siteSelection()) : siteSelection() }}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- YARD EVENT (container drop) DETAIL CARD: same place and look as a slot's details; information only, no image -->
+    @if (selectedDrop(); as d) {
+      <div (wheel)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()"
+        class="yard-floating-card animate-in fade-in zoom-in-95 slide-in-from-right-4 absolute right-3 top-3 z-[450] w-full max-w-sm max-h-[calc(100%-24px)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white/98 p-4 text-slate-800 shadow-2xl backdrop-blur-md dark:border-slate-800 dark:bg-[#111a2e]/98 dark:text-white">
+        <div class="yard-detail-card mb-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-300/80 bg-amber-100 text-amber-700 shadow-2xs dark:border-amber-700 dark:bg-amber-950/80 dark:text-amber-400">
+                <span class="material-icons text-sm">download</span>
+              </span>
+              <span class="font-mono text-lg font-black tracking-wider text-slate-900 dark:text-white">{{ d.container && d.container !== 'UNKNOWN' ? d.container : ('YARD.UNKNOWN_CONTAINER' | translate) }}</span>
+            </div>
+            <button type="button" (click)="selectedDrop.set(null)" [title]="'COMMON.CLOSE' | translate"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span class="material-icons text-base">close</span>
+            </button>
+          </div>
+        </div>
+        <div class="yard-detail-card rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+          <div class="mb-2 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-400"><span class="material-icons text-xs">info</span>{{ 'YARD.YARD_EVENT_DETAILS' | translate }}</div>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-slate-200 bg-white p-2.5 text-xs dark:border-slate-700 dark:bg-slate-800">
+            <dt class="text-slate-500">{{ 'FILTER.SIZE' | translate }}</dt><dd class="font-bold">{{ d.size || '—' }}</dd>
+            <dt class="text-slate-500">{{ 'TABLE.LOCATION' | translate }}</dt><dd class="font-mono font-bold">{{ d.spot || '—' }}</dd>
+            <dt class="text-slate-500">{{ 'GATE_EVENTS.COL_TIME' | translate }}</dt><dd class="font-bold">{{ eventTime(d.at) }}</dd>
+            <dt class="text-slate-500">{{ 'YARD.DEVICE' | translate }}</dt><dd class="font-bold">{{ d.device || '—' }}</dd>
+            <dt class="text-slate-500">{{ 'YARD.DETECTED' | translate }}</dt><dd class="font-bold">{{ d.drop ? ('YARD.DROP' | translate) : d.pickup ? ('YARD.PICKUP' | translate) : '—' }}</dd>
+            <dt class="text-slate-500">GPS</dt><dd class="font-mono font-bold">{{ d.lat != null && d.lng != null ? d.lat.toFixed(6) + ', ' + d.lng.toFixed(6) : '—' }}</dd>
+          </dl>
+        </div>
+      </div>
+    }
+
+    <!-- INTERACTIVE SLOT DETAIL DRAWER (NESTED INSIDE MAP CONTAINER TO KEEP HEADER AND CONTROLS VISIBLE) -->
+    @if (selectedSlot()) {
+      <div
+        (wheel)="$event.stopPropagation()"
+        (mousedown)="$event.stopPropagation()"
+        class="yard-floating-card animate-in fade-in zoom-in-95 slide-in-from-right-4 absolute right-3 top-3 z-[450] w-full max-w-sm max-h-[calc(100%-24px)] overflow-y-auto rounded-2xl border border-slate-200/90 bg-white/98 p-4 text-slate-800 shadow-2xl backdrop-blur-md dark:border-slate-800 dark:bg-[#111a2e]/98 dark:text-white">
+        
+        <!-- Top Header Card (Themed like LEVEL / TIER ELEVATION) -->
+        <div class="yard-detail-card rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900 mb-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 border border-amber-300/80 text-amber-700 dark:bg-amber-950/80 dark:border-amber-700 dark:text-amber-400 shadow-2xs">
+                <span class="material-icons text-sm">pin_drop</span>
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-lg font-black tracking-wider text-slate-900 dark:text-white">
+                  {{ selectedSlot()?.name }}
+                </span>
+                <span
+                  class="rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-black uppercase tracking-wider border"
+                  [class.bg-emerald-100]="selectedSlot()?.status === 'available'"
+                  [class.text-emerald-800]="selectedSlot()?.status === 'available'"
+                  [class.border-emerald-200]="selectedSlot()?.status === 'available'"
+                  [class.bg-blue-100]="selectedSlot()?.status === 'occupied'"
+                  [class.text-blue-800]="selectedSlot()?.status === 'occupied'"
+                  [class.border-blue-200]="selectedSlot()?.status === 'occupied'"
+                  [class.bg-amber-100]="selectedSlot()?.status !== 'available' && selectedSlot()?.status !== 'occupied'"
+                  [class.text-amber-800]="selectedSlot()?.status !== 'available' && selectedSlot()?.status !== 'occupied'"
+                  [class.border-amber-200]="selectedSlot()?.status !== 'available' && selectedSlot()?.status !== 'occupied'">
+                  {{ selectedSlot()?.status }}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="closeDetailBox()"
+              class="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 transition cursor-pointer"
+              [title]="'COMMON.CLOSE_DIALOG' | translate">
+              <span class="material-icons text-base">close</span>
+            </button>
+          </div>
+
+          <!-- GPS Telemetry Bar inside the card -->
+          <div class="mt-2 flex items-center justify-between rounded-lg border border-slate-200/80 bg-white px-2.5 py-1 text-[10px] font-mono font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <span class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+              <span class="material-icons text-xs text-blue-500">my_location</span>
+              {{ 'YARD.GPS_TELEMETRY' | translate }}
+            </span>
+            <span class="font-extrabold text-slate-800 dark:text-slate-200">
+              {{ (selectedSlot()?.gps ?? selectedSlot())?.lat | number: '1.6-6' }}° N • {{ (selectedSlot()?.gps ?? selectedSlot())?.lng | number: '1.6-6' }}° E
+            </span>
+          </div>
+        </div>
+
+        <!-- Cards Container -->
+        <div class="flex flex-col gap-2.5">
+          <!-- Container Info Card (Themed like LEVEL / TIER ELEVATION) -->
+          <div class="yard-detail-card rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              <span class="flex items-center gap-1.5 truncate">
+                <span class="material-icons text-xs">inventory_2</span>
+                {{ 'YARD.CONTAINER_TIER_HEADER' | translate:{ tier: tierName(activeTierInfo().tier) } }}
+              </span>
+              <span class="rounded-md bg-blue-100 px-1.5 py-0.5 font-mono text-[9.5px] font-black text-blue-800 border border-blue-200 dark:bg-blue-950/60 dark:border-blue-800 dark:text-blue-300 shrink-0">
+                {{ activeTierInfo().shippingLine || ((selectedSlot()?.status === 'occupied' ? 'YARD.OCCUPIED_UPPER' : 'YARD.VACANT_UPPER') | translate) }}
+              </span>
+            </div>
+
+            <div class="mt-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-800 font-mono">
+              <div class="text-sm font-black tracking-wider text-slate-900 dark:text-white flex items-center justify-between">
+                <span>{{ activeTierInfo().containerNumber }}</span>
+                @if (selectedSlot()?.status === 'occupied') {
+                  <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{{ 'YARD.IN_STACK' | translate }}</span>
+                } @else {
+                  <span class="text-[10px] font-bold text-slate-400">{{ 'YARD.VACANT' | translate }}</span>
+                }
+              </div>
+              @if (activeTierInfo().grossWeightKg) {
+                <div class="mt-1.5 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400 dark:border-slate-700/60">
+                  <span>ISO: <strong class="text-slate-800 dark:text-slate-200">{{ activeTierInfo().isoCode }}</strong></span>
+                  <span>{{ 'YARD.GROSS_UPPER' | translate }}: <strong class="text-emerald-600 dark:text-emerald-400">{{ activeTierInfo().grossWeightKg | number }} kg</strong></span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Operations Cycle Card (Themed like LEVEL / TIER ELEVATION) -->
+          <div class="yard-detail-card rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
+              <span class="flex items-center gap-1.5">
+                <span class="material-icons text-xs">sync</span>
+                {{ 'YARD.OPERATIONS_CYCLE_UPPER' | translate }}
+              </span>
+              <span class="rounded-md bg-purple-100 px-1.5 py-0.5 font-mono text-[9.5px] font-black text-purple-800 border border-purple-200 dark:bg-purple-950/60 dark:border-purple-800 dark:text-purple-300">
+                {{ selectedSlot()?.zoneLabel || (selectedSlot()?.block ? ('INVENTORY.BLOCK_LABEL' | translate:{ block: selectedSlot()?.block }) : ('YARD.GENERAL_YARD' | translate)) }}
+              </span>
+            </div>
+
+            <div class="mt-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-800">
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-200 leading-snug">
+                {{ activeTierInfo().cycle }}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D LEVEL & TIER STACK VISUALIZER -->
+          <div class="yard-detail-card rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <span class="flex items-center gap-1.5">
+                <span class="material-icons text-xs">layers</span>
+                {{ 'YARD.LEVEL_TIER_ELEVATION' | translate }}
+              </span>
+              <span class="rounded-md bg-emerald-100 px-1.5 py-0.5 font-mono text-[9.5px] font-black text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-300">
+                {{ 'YARD.LEVEL_COUNT' | translate:{ level: tierName(topTier()), total: tierRows().length } }}
+              </span>
+            </div>
+
+            <div class="mt-2 flex flex-col gap-1.5 font-mono text-xs">
+              @for (r of tierRows(); track r.level) {
+                <div role="button" tabindex="0" (click)="selectTier(r.level)" (keydown.enter)="selectTier(r.level)"
+                  class="yard-tier-btn flex flex-col gap-1 rounded-lg border px-3 py-1.5 text-left cursor-pointer"
+                  [class.active-tier]="selectedTier() === r.level"
+                  [class.bg-brand]="selectedTier() === r.level" [class.text-white]="selectedTier() === r.level" [class.border-brand]="selectedTier() === r.level"
+                  [class.bg-white]="selectedTier() !== r.level" [class.text-slate-700]="selectedTier() !== r.level" [class.border-slate-200]="selectedTier() !== r.level"
+                  [class.dark:bg-slate-800]="selectedTier() !== r.level" [class.dark:text-slate-300]="selectedTier() !== r.level" [class.dark:border-slate-700]="selectedTier() !== r.level">
+                  <span class="flex w-full items-center justify-between gap-2">
+                    <span class="font-bold text-xs">{{ 'FILTER.TIER' | translate }} {{ r.name }} ({{ r.label }})</span>
+                    @if (r.halves.length) {
+                      <span class="rounded bg-amber-100 px-1.5 text-[9px] font-black uppercase text-amber-800">{{ 'YARD.SHARED' | translate }}</span>
+                    } @else if (!r.items.length) {
+                      <span class="text-[9.5px] font-bold">{{ 'YARD.EMPTY_LEVEL' | translate }}</span>
+                    }
+                  </span>
+                  <!-- each container: view-details icon in the right corner opens its inventory record -->
+                  @for (c of r.items; track c.no) {
+                    <span class="flex items-center gap-2 text-[9.5px] font-bold">{{ c.no }} · {{ c.size }} ft{{ c.size === 40 && selectedSlot()?.isoCode === '40FT' ? ' (' + ('YARD.FULL_BLOCK' | translate) + ')' : '' }}
+                      <button type="button" class="ml-auto shrink-0 cursor-pointer rounded p-0.5 leading-none hover:bg-black/10" (click)="$event.stopPropagation(); openInventory(c.no)" [title]="'COMMON.VIEW_DETAILS' | translate" [attr.aria-label]="'COMMON.VIEW_DETAILS' | translate"><span class="material-icons text-[15px]">visibility</span></button></span>
+                  }
+                  @for (half of r.halves; track half.name) {
+                    <span class="flex items-center gap-2 text-[9.5px] font-bold">{{ half.name }}: {{ half.no }}{{ half.no !== '—' ? ' · 20 ft' : '' }}
+                      @if (half.no !== '—') {<button type="button" class="ml-auto shrink-0 cursor-pointer rounded p-0.5 leading-none hover:bg-black/10" (click)="$event.stopPropagation(); openInventory(half.no)" [title]="'COMMON.VIEW_DETAILS' | translate" [attr.aria-label]="'COMMON.VIEW_DETAILS' | translate"><span class="material-icons text-[15px]">visibility</span></button>}</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- LOCATION MASTER VIEW COMPONENT -->
+  @if (activeTab() === 'Location Master') {
+    <app-location-master (viewOnMap)="openLocationOnMap($event)"></app-location-master>
+  }
+
+  <!-- ZONE & CATEGORY MASTER VIEW COMPONENT -->
+  @if (activeTab() === 'Zone & Category') {
+    <app-zone-category-master (viewOnMap)="openZoneOnMap($event)"></app-zone-category-master>
+  }
+
+  <!-- Gate Master and Equipment Master moved to the Equipment module (/equipment); their View on map comes back here. -->
+
+  <!-- SETTING VIEW COMPONENT -->
+  @if (activeTab() === 'Setting' || activeTab() === 'Settings') {
+    <app-yard-settings (closed)="selectTab('Yard Map Overview')"></app-yard-settings>
+  }
+
+  <!-- UTILIZATION & HEATMAP VIEW COMPONENT -->
+  @if (activeTab() === 'Utilization & Heatmap') {
+    <app-utilization-heatmap (back)="selectTab('Yard Map Overview')"></app-utilization-heatmap>
+  }
+
+  @if (taskDialog()) {
+    <app-map-task [slots]="taskSlots()" [yard]="allSlots()" (closed)="taskDialog.set(false)" (created)="endTask()" />
+  }
+
+  <!-- FALLBACK FOR OTHER PLACEHOLDER TABS -->
+  @if (activeTab() !== 'Yard Map Overview' && activeTab() !== 'Location Master' && activeTab() !== 'Zone & Category' && activeTab() !== 'Setting' && activeTab() !== 'Settings' && activeTab() !== 'Utilization & Heatmap') {
+    <div class="relative flex-1 flex flex-col items-center justify-center w-full rounded-2xl border border-slate-200/90 bg-white p-12 shadow-xs dark:border-slate-800 dark:bg-[#111a2e]">
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 mb-4 shadow-2xs">
+        <span class="material-icons text-3xl">construction</span>
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">{{ activeTab() }}</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-5 text-center max-w-sm">
+        {{ 'YARD.MODULE_FUTURE_EXPANSION' | translate }}
+      </p>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="selectTab('Yard Map Overview')"
+          class="px-4 py-2 bg-brand hover:bg-brand-dark text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">
+          {{ 'YARD.TAB_OVERVIEW' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="selectTab('Location Master')"
+          class="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer">
+          {{ 'YARD.TAB_LOCATION_MASTER' | translate }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

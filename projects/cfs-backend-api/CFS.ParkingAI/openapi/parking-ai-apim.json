@@ -1,0 +1,258 @@
+{
+    "openapi":  "3.0.3",
+    "info":  {
+                 "title":  "CFS Parking AI",
+                 "description":  "Stateless CFS Parking AI planning service",
+                 "version":  "3.1.2"
+             },
+    "paths":  {
+                  "/health/live":  {
+                                       "get":  {
+                                                   "operationId":  "ParkingAIHealthLive",
+                                                   "summary":  "Liveness check",
+                                                   "responses":  {
+                                                                     "200":  {
+                                                                                 "description":  "ParkingAI service is live"
+                                                                             }
+                                                                 }
+                                               }
+                                   },
+                  "/health/ready":  {
+                                        "get":  {
+                                                    "operationId":  "ParkingAIHealthReady",
+                                                    "summary":  "Readiness check",
+                                                    "responses":  {
+                                                                      "200":  {
+                                                                                  "description":  "ParkingAI service is ready"
+                                                                              },
+                                                                      "503":  {
+                                                                                  "description":  "ParkingAI service is not ready"
+                                                                              }
+                                                                  }
+                                                }
+                                    },
+                  "/api/v2/planning/locations/recommend":  {
+                                                               "post":  {
+                                                                            "operationId":  "RecommendParkingLocations",
+                                                                            "summary":  "Recommend parking locations",
+                                                                            "requestBody":  {
+                                                                                                "required":  true,
+                                                                                                "content":  {
+                                                                                                                "application/json":  {
+                                                                                                                                         "schema":  {
+                                                                                                                                                        "type":  "object",
+                                                                                                                                                        "additionalProperties":  true
+                                                                                                                                                    }
+                                                                                                                                     }
+                                                                                                            }
+                                                                                            },
+                                                                            "responses":  {
+                                                                                              "200":  {
+                                                                                                          "description":  "Parking recommendations"
+                                                                                                      },
+                                                                                              "400":  {
+                                                                                                          "description":  "Invalid request"
+                                                                                                      },
+                                                                                              "401":  {
+                                                                                                          "description":  "Unauthorized"
+                                                                                                      },
+                                                                                              "422":  {
+                                                                                                          "description":  "Validation error"
+                                                                                                      }
+                                                                                          }
+                                                                        }
+                                                           },
+                  "/api/v2/planning/containers/pick":  {
+                                                           "post":  {
+                                                                        "operationId":  "PlanContainerPick",
+                                                                        "summary":  "Plan container pickup",
+                                                                        "requestBody":  {
+                                                                                            "required":  true,
+                                                                                            "content":  {
+                                                                                                            "application/json":  {
+                                                                                                                                     "schema":  {
+                                                                                                                                                    "type":  "object",
+                                                                                                                                                    "additionalProperties":  true
+                                                                                                                                                }
+                                                                                                                                 }
+                                                                                                        }
+                                                                                        },
+                                                                        "responses":  {
+                                                                                          "200":  {
+                                                                                                      "description":  "Container pickup plan"
+                                                                                                  },
+                                                                                          "400":  {
+                                                                                                      "description":  "Invalid request"
+                                                                                                  },
+                                                                                          "401":  {
+                                                                                                      "description":  "Unauthorized"
+                                                                                                  },
+                                                                                          "422":  {
+                                                                                                      "description":  "Validation error"
+                                                                                                  }
+                                                                                      }
+                                                                    }
+                                                       },
+                  "/api/v2/planning/scenarios/analyze":  {
+                                                             "post":  {
+                                                                          "operationId":  "AnalyzeParkingScenario",
+                                                                          "summary":  "Analyze parking scenario",
+                                                                          "requestBody":  {
+                                                                                              "required":  true,
+                                                                                              "content":  {
+                                                                                                              "application/json":  {
+                                                                                                                                       "schema":  {
+                                                                                                                                                      "type":  "object",
+                                                                                                                                                      "additionalProperties":  true
+                                                                                                                                                  }
+                                                                                                                                   }
+                                                                                                          }
+                                                                                          },
+                                                                          "responses":  {
+                                                                                            "200":  {
+                                                                                                        "description":  "Scenario analysis"
+                                                                                                    },
+                                                                                            "400":  {
+                                                                                                        "description":  "Invalid request"
+                                                                                                    },
+                                                                                            "401":  {
+                                                                                                        "description":  "Unauthorized"
+                                                                                                    },
+                                                                                            "422":  {
+                                                                                                        "description":  "Validation error"
+                                                                                                    }
+                                                                                        }
+                                                                      }
+                                                         },
+                  "/api/v2/planning/yard/status":  {
+                                                       "get":  {
+                                                                   "operationId":  "GetYardStatus",
+                                                                   "summary":  "Get yard planning status",
+                                                                   "responses":  {
+                                                                                     "200":  {
+                                                                                                 "description":  "Current yard planning status"
+                                                                                             },
+                                                                                     "401":  {
+                                                                                                 "description":  "Unauthorized"
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                   },
+                  "/api/v2/planning/yard/spots":  {
+                                                      "get":  {
+                                                                  "operationId":  "GetYardSpots",
+                                                                  "summary":  "Get yard parking spots",
+                                                                  "responses":  {
+                                                                                    "200":  {
+                                                                                                "description":  "Yard parking spots"
+                                                                                            },
+                                                                                    "401":  {
+                                                                                                "description":  "Unauthorized"
+                                                                                            }
+                                                                                }
+                                                              }
+                                                  },
+                  "/api/v2/planning/plan":  {
+                                                "post":  {
+                                                             "operationId":  "unified_container_move_planner_api_v2_planning_plan_post",
+                                                             "responses":  {
+                                                                               "401":  {
+                                                                                           "description":  "Unauthorized"
+                                                                                       },
+                                                                               "422":  {
+                                                                                           "description":  "Validation error"
+                                                                                       },
+                                                                               "500":  {
+                                                                                           "description":  "Internal server error"
+                                                                                       },
+                                                                               "400":  {
+                                                                                           "description":  "Invalid request"
+                                                                                       },
+                                                                               "200":  {
+                                                                                           "description":  "Successful response"
+                                                                                       }
+                                                                           },
+                                                             "summary":  "Unified container move plan",
+                                                             "requestBody":  {
+                                                                                 "content":  {
+                                                                                                 "application/json":  {
+                                                                                                                          "schema":  {
+                                                                                                                                         "type":  "object",
+                                                                                                                                         "additionalProperties":  true
+                                                                                                                                     }
+                                                                                                                      }
+                                                                                             },
+                                                                                 "required":  true
+                                                                             }
+                                                         }
+                                            },
+                  "/api/v2/planning/container-move":  {
+                                                          "post":  {
+                                                                       "operationId":  "unified_container_move_planner_api_v2_planning_container_move_post",
+                                                                       "responses":  {
+                                                                                         "401":  {
+                                                                                                     "description":  "Unauthorized"
+                                                                                                 },
+                                                                                         "422":  {
+                                                                                                     "description":  "Validation error"
+                                                                                                 },
+                                                                                         "500":  {
+                                                                                                     "description":  "Internal server error"
+                                                                                                 },
+                                                                                         "400":  {
+                                                                                                     "description":  "Invalid request"
+                                                                                                 },
+                                                                                         "200":  {
+                                                                                                     "description":  "Successful response"
+                                                                                                 }
+                                                                                     },
+                                                                       "summary":  "Unified container move planner",
+                                                                       "requestBody":  {
+                                                                                           "content":  {
+                                                                                                           "application/json":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "type":  "object",
+                                                                                                                                                   "additionalProperties":  true
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                       },
+                                                                                           "required":  true
+                                                                                       }
+                                                                   }
+                                                      },
+                  "/api/v2/planning/decide":  {
+                                                  "post":  {
+                                                               "operationId":  "unified_container_move_planner_api_v2_planning_decide_post",
+                                                               "responses":  {
+                                                                                 "401":  {
+                                                                                             "description":  "Unauthorized"
+                                                                                         },
+                                                                                 "422":  {
+                                                                                             "description":  "Validation error"
+                                                                                         },
+                                                                                 "500":  {
+                                                                                             "description":  "Internal server error"
+                                                                                         },
+                                                                                 "400":  {
+                                                                                             "description":  "Invalid request"
+                                                                                         },
+                                                                                 "200":  {
+                                                                                             "description":  "Successful response"
+                                                                                         }
+                                                                             },
+                                                               "summary":  "Unified container move decision",
+                                                               "requestBody":  {
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "type":  "object",
+                                                                                                                                           "additionalProperties":  true
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               },
+                                                                                   "required":  true
+                                                                               }
+                                                           }
+                                              }
+              }
+}

@@ -1,0 +1,80 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cfs-yardops-route
+  namespace: cfs
+
+spec:
+  parentRefs:
+    - name: cfs-private-gateway
+
+  rules:
+    - matches:
+        # Parking spots
+        - path:
+            type: PathPrefix
+            value: /api/parking-spots
+
+        # Yard events
+        - path:
+            type: PathPrefix
+            value: /api/yard-events
+
+        # Yard APIs
+        - path:
+            type: PathPrefix
+            value: /api/yard
+
+        # Containers
+        - path:
+            type: PathPrefix
+            value: /api/containers
+
+        # Task Management
+        - path:
+            type: PathPrefix
+            value: /api/tasks
+
+        # Rules
+        - path:
+            type: PathPrefix
+            value: /api/rules
+
+        # Equipment
+        - path:
+            type: PathPrefix
+            value: /api/equipment
+
+        # Operators
+        - path:
+            type: PathPrefix
+            value: /api/operators
+
+        # Audit
+        - path:
+            type: PathPrefix
+            value: /api/audit
+
+        # Approvals
+        - path:
+            type: PathPrefix
+            value: /api/approvals
+
+        # Zone Categories - NEW
+        - path:
+            type: PathPrefix
+            value: /api/zone-categories
+
+        # Zones - NEW
+        - path:
+            type: PathPrefix
+            value: /api/zones
+
+        # Display Settings - NEW
+        - path:
+            type: PathPrefix
+            value: /api/display-settings
+
+      backendRefs:
+        - name: cfs-yardops
+          port: 80

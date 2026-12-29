@@ -1,0 +1,65 @@
+<div class="dashboard-card flex h-full flex-col p-4">
+  <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+    <h3 class="card-title">{{ 'DASHBOARD.CONTAINER_MOVEMENT_TREND' | translate }}</h3>
+    <div class="flex items-center gap-3 text-[11px] font-semibold" style="color: var(--db-text-2)">
+      <span class="legend"><i class="sq" style="background: var(--db-series-in)"></i>{{ 'NAV.GATE_IN' | translate }} <b class="ml-0.5 tabular-nums" style="color: var(--db-text)">{{ totalIn().toLocaleString('en-US') }}</b></span>
+      <span class="legend"><i class="sq" style="background: var(--db-series-out)"></i>{{ 'NAV.GATE_OUT' | translate }} <b class="ml-0.5 tabular-nums" style="color: var(--db-text)">{{ totalOut().toLocaleString('en-US') }}</b></span>
+      @if (showInYard()) {
+        <span class="legend"><i class="ln" style="background: var(--db-series-yard)"></i>{{ 'STATUS.IN_YARD' | translate }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="flex min-h-[200px] flex-1 flex-col pt-2">
+    <div class="relative flex min-h-0 flex-1 gap-2">
+      <div class="axis-y" [title]="'SHELL.TAB_CONTAINERS' | translate">
+        @for (t of axis().ticks; track t) { <span>{{ t }}</span> }
+      </div>
+
+      <div class="plot relative flex-1">
+        <svg class="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          @for (t of axis().ticks; track t) {
+            <line x1="0" x2="100" [attr.y1]="y(t)" [attr.y2]="y(t)" class="grid-line" vector-effect="non-scaling-stroke" />
+          }
+          @for (b of buckets(); track b.x) {
+            <rect [attr.x]="b.x - barWidth()" [attr.width]="barWidth()" [attr.y]="y(b.inCount)" [attr.height]="h(b.inCount)"
+              style="fill: var(--db-series-in)" />
+            <rect [attr.x]="b.x" [attr.width]="barWidth()" [attr.y]="y(b.outCount)" [attr.height]="h(b.outCount)"
+              style="fill: var(--db-series-out)" />
+          }
+          @if (showInYard()) {
+            <polyline [attr.points]="linePoints()" class="yard-line" vector-effect="non-scaling-stroke" />
+          }
+        </svg>
+
+        @for (b of buckets(); track b.x) {
+          <div class="hover-col" [style.left.%]="b.x">
+            @if (b.inYard !== null) {
+              <span class="marker" [style.top.%]="y(b.inYard)"></span>
+            }
+            <div class="tip" [class.tip-left]="b.x > 70" [class.tip-right]="b.x < 30">
+              <b>{{ b.label }}</b>
+              <span><i style="background: var(--db-series-in)"></i>{{ 'NAV.GATE_IN' | translate }} <b>{{ b.inCount }}</b></span>
+              <span><i style="background: var(--db-series-out)"></i>{{ 'NAV.GATE_OUT' | translate }} <b>{{ b.outCount }}</b></span>
+              @if (b.inYard !== null) {
+                <span><i style="background: var(--db-series-yard)"></i>{{ 'STATUS.IN_YARD' | translate }} <b>{{ b.inYard }}</b></span>
+              }
+            </div>
+          </div>
+        }
+
+        @if (!hasData()) {
+          <div class="absolute inset-0 flex items-center justify-center text-xs" style="color: var(--db-muted)">
+            {{ 'DASHBOARD.NO_GATE_MOVEMENTS' | translate }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="axis-x">
+      @for (b of buckets(); track b.x) {
+        @if (b.showLabel) { <span [style.left.%]="b.x">{{ b.label }}</span> }
+      }
+    </div>
+  </div>
+</div>

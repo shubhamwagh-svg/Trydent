@@ -1,0 +1,62 @@
+-- OPTIONAL ADAPTER VIEW CONTRACTS
+-- --------------------------------
+-- Use these only when your existing Gate/YardOps table names differ from the
+-- native adapters. Replace the SELECT bodies with your real schema mappings.
+-- Do NOT run this file unchanged: it is a contract/template, not a migration.
+--
+-- IMPORTANT: client_id and site_id are mandatory in Production. The service
+-- refuses an unscoped direct DB source to prevent cross-tenant decisions.
+
+-- In database: cfs_yardops
+-- Required columns/types for direct inventory reads:
+-- CREATE OR REPLACE VIEW cfs_ai_inventory_source AS
+-- SELECT
+--   <client_id>           AS client_id,
+--   <site_id>             AS site_id,
+--   <container_no>        AS container_number,
+--   <size_int>            AS size_ft,
+--   <cargo_type>          AS cargo_type,
+--   <weight_kg>           AS gross_weight_kg,
+--   <hold_type>           AS hold_type,
+--   <etd>                 AS etd_timestamp,
+--   <location>            AS parking_location,
+--   <bay>                 AS bay,
+--   <logical_stack>       AS logical_stack,
+--   <row_code>            AS row_code,
+--   <tier>                AS tier,
+--   <placed_at>           AS placed_at
+-- FROM <your_authoritative_inventory_table>
+-- WHERE <record_is_active>;
+
+-- In database: cfs_yardops
+-- Optional equipment source:
+-- CREATE OR REPLACE VIEW cfs_ai_stacker_source AS
+-- SELECT
+--   <client_id>           AS client_id,
+--   <site_id>             AS site_id,
+--   <equipment_id>        AS equipment_id,
+--   <name>                AS equipment_name,
+--   <status>              AS status,
+--   <spreader_mode>       AS spreader_mode,
+--   <capabilities_array>  AS spreader_capabilities,
+--   <latitude>            AS current_latitude,
+--   <longitude>           AS current_longitude,
+--   <assigned_bay>        AS assigned_bay,
+--   <fuel_percent>        AS fuel_level_percent
+-- FROM <your_equipment_table>;
+
+-- In database: cfs_gate
+-- Optional direct Gate read contract:
+-- CREATE OR REPLACE VIEW cfs_ai_gate_container_source AS
+-- SELECT
+--   <client_id>           AS client_id,
+--   <site_id>             AS site_id,
+--   <container_number>    AS container_number,
+--   <size_int>            AS size_ft,
+--   <weight_kg>           AS gross_weight_kg,
+--   <cargo_type>          AS cargo_type,
+--   <hold_type>           AS hold_type,
+--   <imo_class>           AS imo_class,
+--   <etd>                 AS etd_timestamp
+-- FROM <your_gate_visit_or_container_table>
+-- WHERE <record_is_current>;

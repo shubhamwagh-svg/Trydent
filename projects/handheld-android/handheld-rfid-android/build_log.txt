@@ -1,0 +1,16 @@
+C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF\AssetTrackingRfid.csproj : warning NU1503: Skipping restore for project 'C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF\AssetTrackingRfid.csproj'. The project file may be invalid or missing targets required for restore. [C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF.sln]
+  Determining projects to restore...
+C:\Program Files\dotnet\sdk\9.0.300\NuGet.targets(186,5): warning : Unable to find a project to restore! [C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF.sln]
+C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF\AssetTrackingRfid.csproj(204,3): error MSB4019: The imported project "C:\Program Files\dotnet\sdk\9.0.300\Xamarin\Android\Xamarin.Android.CSharp.targets" was not found. Confirm that the expression in the Import declaration "$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets", which evaluated to "C:\Program Files\dotnet\sdk\9.0.300\\Xamarin\Android\Xamarin.Android.CSharp.targets", is correct, and that the file exists on disk.
+
+Build FAILED.
+
+C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF\AssetTrackingRfid.csproj : warning NU1503: Skipping restore for project 'C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF\AssetTrackingRfid.csproj'. The project file may be invalid or missing targets required for restore. [C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF.sln]
+C:\Program Files\dotnet\sdk\9.0.300\NuGet.targets(186,5): warning : Unable to find a project to restore! [C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF.sln]
+C:\Users\Shrad\Downloads\handheld-rfid-android (1)\handheld-rfid-android\UHF\AssetTrackingRfid.csproj(204,3): error MSB4019: The imported project "C:\Program Files\dotnet\sdk\9.0.300\Xamarin\Android\Xamarin.Android.CSharp.targets" was not found. Confirm that the expression in the Import declaration "$(MSBuildExtensionsPath)\Xamarin\Android\Xamarin.Android.CSharp.targets", which evaluated to "C:\Program Files\dotnet\sdk\9.0.300\\Xamarin\Android\Xamarin.Android.CSharp.targets", is correct, and that the file exists on disk.
+    2 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:00.26
+
+Workload updates are available. Run `dotnet workload list` for more information.

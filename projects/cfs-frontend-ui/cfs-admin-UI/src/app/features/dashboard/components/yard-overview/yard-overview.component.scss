@@ -1,0 +1,147 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+// Requirement 4: Custom Hover Tooltip Styling (Light Background with Clear High-Contrast Details)
+::ng-deep .leaflet-tooltip.yard-light-dashboard-tooltip,
+::ng-deep .leaflet-tooltip.yard-map-tooltip-custom {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.35), 0 4px 10px -2px rgba(15, 23, 42, 0.15) !important;
+  padding: 0 !important;
+  color: #0f172a !important;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif !important;
+  z-index: 1000 !important;
+  opacity: 1 !important;
+
+  &::before {
+    border-top-color: #cbd5e1 !important;
+  }
+
+  .cfs-light-popup-content {
+    min-width: 175px;
+    padding: 8px 10px;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-radius: 8px;
+  }
+}
+
+// Leaflet Popup Styling
+::ng-deep .leaflet-popup-content-wrapper {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 14px 32px -4px rgba(15, 23, 42, 0.3) !important;
+  padding: 0 !important;
+}
+
+::ng-deep .leaflet-popup-content {
+  margin: 12px 14px !important;
+  font-family: inherit !important;
+  color: #0f172a !important;
+
+  * {
+    color: #0f172a !important;
+  }
+
+  .yard-popup-card {
+    min-width: 180px;
+    font-size: 13.5px;
+    color: #0f172a !important;
+
+    .popup-header {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #091a38 !important;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .popup-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+      color: #1e293b !important;
+      font-weight: 600;
+
+      strong {
+        color: #000000 !important;
+        font-weight: 800;
+      }
+    }
+  }
+}
+
+/* Container Coordinates Display Overlay (Matching Main Yard Map) */
+::ng-deep .dark-slot-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+::ng-deep .dark-slot-centroid-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 800;
+  border-radius: 3px;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: center;
+  user-select: none;
+
+  .slot-code-text {
+    display: inline-block;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 1px rgba(0, 0, 0, 0.9);
+  }
+
+  /* In vertical containers: text rotated -90deg along container length */
+  &.vertical-slot-badge {
+    transform: rotate(90deg);
+    font-size: 7.5px;
+    letter-spacing: -0.2px;
+    padding: 1px 3px;
+    border-radius: 3px;
+    line-height: 1;
+
+    .slot-code-text {
+      display: inline-block;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+    }
+  }
+
+  /* In horizontal containers */
+  &.horizontal-slot-badge {
+    font-size: 8px;
+    letter-spacing: -0.1px;
+    padding: 0 3px;
+    line-height: 1.1;
+  }
+
+  &:hover {
+    transform: scale(1.3);
+    z-index: 1000;
+  }
+
+  &.occupied {
+    background: rgba(15, 23, 42, 0.92);
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.7);
+  }
+
+  &.available {
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    border-color: rgba(148, 163, 184, 0.55);
+  }
+}
