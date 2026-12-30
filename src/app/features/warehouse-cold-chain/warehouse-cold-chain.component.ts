@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { GpAuditDrawerComponent } from '../grower-procurement/components/audit-drawer/audit-drawer.component';
@@ -737,39 +737,43 @@ export class WarehouseColdChainComponent implements OnInit {
   }
 
   private readonly route = inject(ActivatedRoute);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       const t = params['tab'] as WmsTab | undefined;
       if (t) this.tab.set(t);
+      this.cdr.markForCheck();
     });
     this.loadAll();
   }
 
   loadAll(): void {
-    this.http.get<any[]>(`${this.api}/cold-chain/rooms`).subscribe(r => (this.rooms = r));
-    this.http.get<any[]>(`${this.api}/cold-chain/flow`).subscribe(f => (this.flow = f));
-    this.http.get<any[]>(`${this.api}/erp/bilty`).subscribe(b => (this.bilties = b));
-    this.http.get<any[]>(`${this.api}/erp/bilty/weighbridge`).subscribe(w => (this.weighSlips = w));
-    this.http.get<any[]>(`${this.api}/erp/gate-stickers`).subscribe(s => (this.stickers = s));
-    this.http.get<any[]>(`${this.api}/wms/asn`).subscribe(a => (this.asns = a));
-    this.http.get<any[]>(`${this.api}/wms/dn`).subscribe(d => (this.dns = d));
-    this.http.get<any[]>(`${this.api}/wms/stock`).subscribe(s => (this.stocks = s));
-    this.http.get<any[]>(`${this.api}/wms/bins`).subscribe(b => (this.bins = b));
-    this.http.get<any[]>(`${this.api}/wms/cycle-counts`).subscribe(c => (this.counts = c));
-    this.http.get<any[]>(`${this.api}/wms/returns`).subscribe(r => (this.returns = r));
-    this.http.get(`${this.api}/wms/masters`).subscribe(m => (this.masters = m));
+    const refresh = () => this.cdr.detectChanges();
+    this.http.get<any[]>(`${this.api}/cold-chain/rooms`).subscribe(r => { this.rooms = r; refresh(); });
+    this.http.get<any[]>(`${this.api}/cold-chain/flow`).subscribe(f => { this.flow = f; refresh(); });
+    this.http.get<any[]>(`${this.api}/erp/bilty`).subscribe(b => { this.bilties = b; refresh(); });
+    this.http.get<any[]>(`${this.api}/erp/bilty/weighbridge`).subscribe(w => { this.weighSlips = w; refresh(); });
+    this.http.get<any[]>(`${this.api}/erp/gate-stickers`).subscribe(s => { this.stickers = s; refresh(); });
+    this.http.get<any[]>(`${this.api}/wms/asn`).subscribe(a => { this.asns = a; refresh(); });
+    this.http.get<any[]>(`${this.api}/wms/dn`).subscribe(d => { this.dns = d; refresh(); });
+    this.http.get<any[]>(`${this.api}/wms/stock`).subscribe(s => { this.stocks = s; refresh(); });
+    this.http.get<any[]>(`${this.api}/wms/bins`).subscribe(b => { this.bins = b; refresh(); });
+    this.http.get<any[]>(`${this.api}/wms/cycle-counts`).subscribe(c => { this.counts = c; refresh(); });
+    this.http.get<any[]>(`${this.api}/wms/returns`).subscribe(r => { this.returns = r; refresh(); });
+    this.http.get(`${this.api}/wms/masters`).subscribe(m => { this.masters = m; refresh(); });
     this.http.get<any>(`${this.api}/vision-ai/overview`).subscribe(v => {
       this.vision = v;
       this.featuredTask = v.tasks?.find((t: any) => t.palletId === 'TRD78432') || v.tasks?.[0];
+      refresh();
     });
-    this.http.get<any[]>(`${this.api}/erp/gst-invoices`).subscribe(i => (this.gstInvoices = i));
+    this.http.get<any[]>(`${this.api}/erp/gst-invoices`).subscribe(i => { this.gstInvoices = i; refresh(); });
     this.searchLoc();
   }
 
   growName(id: string): string { return this.store.getGrower(id)?.name || id; }
   badge(status: string): string { return statusBadgeClass(status); }
-  searchLoc(): void { this.http.get<any[]>(`${this.api}/erp/search-inventory?query=${encodeURIComponent(this.locQuery)}`).subscribe(r => (this.foundLocs = r)); }
+  searchLoc(): void { this.http.get<any[]>(`${this.api}/erp/search-inventory?query=${encodeURIComponent(this.locQuery)}`).subscribe(r => { this.foundLocs = r; this.cdr.detectChanges(); }); }
   advanceAsn(id: number): void { this.http.post(`${this.api}/wms/asn/${id}/advance`, {}).subscribe(() => this.loadAll()); }
   advanceDn(id: number): void { this.http.post(`${this.api}/wms/dn/${id}/advance`, {}).subscribe(() => this.loadAll()); }
   advanceTask(id: number): void { this.http.post(`${this.api}/vision-ai/tasks/${id}/advance`, {}).subscribe(() => this.loadAll()); }

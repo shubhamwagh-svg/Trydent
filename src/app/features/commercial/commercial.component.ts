@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 
@@ -686,6 +686,7 @@ type CommercialTab =
 export class CommercialComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = 'http://localhost:5000/api/trident/commercial';
   private readonly rootApi = 'http://localhost:5000/api/trident';
 
@@ -800,17 +801,18 @@ export class CommercialComponent implements OnInit {
   }
 
   loadAll(): void {
-    this.http.get(`${this.api}/overview`).subscribe({ next: (d) => (this.overview = d), error: () => {} });
-    this.http.get<any[]>(`${this.api}/bookings`).subscribe({ next: (d) => (this.bookings = d), error: () => (this.banner = 'Backend API offline — start .NET server on port 5000.') });
-    this.http.get<any[]>(`${this.api}/shipments`).subscribe({ next: (d) => (this.shipments = d), error: () => {} });
-    this.http.get<any[]>(`${this.api}/documents`).subscribe({ next: (d) => (this.documents = d), error: () => {} });
-    this.http.get<any[]>(`${this.api}/approvals`).subscribe({ next: (d) => (this.approvals = d), error: () => {} });
-    this.http.get<any[]>(`${this.api}/tariffs`).subscribe({ next: (d) => (this.tariffs = d), error: () => {} });
-    this.http.get<any[]>(`${this.api}/customers`).subscribe({ next: (d) => (this.customers = d), error: () => {} });
-    this.http.get<any[]>(`${this.api}/controls`).subscribe({ next: (d) => (this.controls = d), error: () => {} });
-    this.http.get<any[]>(`${this.rootApi}/wms/stock`).subscribe({ next: (d) => (this.wmsStock = d), error: () => {} });
-    this.http.get<any[]>(`${this.rootApi}/cold-chain/rooms`).subscribe({ next: (d) => (this.coldRooms = d), error: () => {} });
-    this.http.get<any[]>(`${this.rootApi}/erp/gst-invoices`).subscribe({ next: (d) => (this.invoices = d), error: () => {} });
+    const refresh = () => this.cdr.detectChanges();
+    this.http.get(`${this.api}/overview`).subscribe({ next: (d) => { this.overview = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.api}/bookings`).subscribe({ next: (d) => { this.bookings = d; refresh(); }, error: () => { this.banner = 'Backend API offline — start .NET server on port 5000.'; refresh(); } });
+    this.http.get<any[]>(`${this.api}/shipments`).subscribe({ next: (d) => { this.shipments = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.api}/documents`).subscribe({ next: (d) => { this.documents = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.api}/approvals`).subscribe({ next: (d) => { this.approvals = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.api}/tariffs`).subscribe({ next: (d) => { this.tariffs = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.api}/customers`).subscribe({ next: (d) => { this.customers = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.api}/controls`).subscribe({ next: (d) => { this.controls = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.rootApi}/wms/stock`).subscribe({ next: (d) => { this.wmsStock = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.rootApi}/cold-chain/rooms`).subscribe({ next: (d) => { this.coldRooms = d; refresh(); }, error: () => {} });
+    this.http.get<any[]>(`${this.rootApi}/erp/gst-invoices`).subscribe({ next: (d) => { this.invoices = d; refresh(); }, error: () => {} });
   }
 
   createBooking(): void {
