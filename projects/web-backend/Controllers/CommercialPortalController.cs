@@ -30,8 +30,13 @@ namespace SlitsWebApi.Controllers
         public int Id { get; set; }
         public string DocNo { get; set; } = string.Empty;
         public string BookingNo { get; set; } = string.Empty;
-        public string DocType { get; set; } = "Phytosanitary Certificate"; // Packing List, Phytosanitary Certificate, Certificate of Origin, Shipping Bill, Bill of Lading, Lab COA, Commercial Invoice
+        public string ContainerNo { get; set; } = string.Empty;
+        public string DocType { get; set; } = "Phytosanitary Certificate"; // Packing List, Phytosanitary Certificate, Certificate of Origin, Shipping Bill, Bill of Lading, Lab COA, Commercial Invoice, E-Way Bill
         public string IssuedBy { get; set; } = string.Empty;
+        public string FileName { get; set; } = string.Empty;
+        public string Remarks { get; set; } = string.Empty;
+        public bool MandatoryForLeo { get; set; } = false;
+        public string IssueDate { get; set; } = string.Empty;
         public string Status { get; set; } = "Pending Review"; // Pending Review, Verified, Rejected
         public string ValidUntil { get; set; } = "2027-03-31";
         public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
@@ -289,7 +294,7 @@ namespace SlitsWebApi.Controllers
         [HttpGet("documents")]
         public IActionResult GetDocuments()
         {
-            lock (_lock) { return Ok(_documents.OrderByDescending(d => d.UploadedAt).ToList()); }
+            lock (_lock) { return Ok(_documents.OrderBy(d => d.BookingNo).ThenByDescending(d => d.UploadedAt).ToList()); }
         }
 
         [HttpPost("documents")]

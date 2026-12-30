@@ -346,7 +346,13 @@ type CommercialTab =
             <p class="tm-sub">Shipping Bills, Phytosanitary Certificates, Lab COAs, Bills of Lading, Packing Lists &amp; Certificates of Origin</p>
           </div>
           <div class="tm-actions filter-bar">
-            <select class="search-inp" style="min-width:160px;" [(ngModel)]="docTypeFilter">
+            <select class="search-inp" style="min-width:155px;" [(ngModel)]="docBookingFilter">
+              <option value="">All Bookings</option>
+              @for (bk of uniqueDocBookings; track bk) {
+                <option [value]="bk">{{ bk }}</option>
+              }
+            </select>
+            <select class="search-inp" style="min-width:165px;" [(ngModel)]="docTypeFilter">
               <option value="">All Document Types</option>
               <option>Shipping Bill</option>
               <option>Phytosanitary Certificate</option>
@@ -354,6 +360,8 @@ type CommercialTab =
               <option>Lab COA (Residue/MRL)</option>
               <option>Certificate of Origin</option>
               <option>Packing List</option>
+              <option>Commercial Invoice</option>
+              <option>E-Way Bill</option>
             </select>
             <button class="tm-btn tm-btn-amber" (click)="showDocModal = true">+ Upload Document</button>
           </div>
@@ -361,14 +369,21 @@ type CommercialTab =
         <div class="tm-card" style="overflow-x:auto;">
           <table class="tm-table">
             <thead>
-              <tr><th>Doc No</th><th>Booking</th><th>Document Type</th><th>Issued By</th><th>Valid Until</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Booking ↑</th><th>Doc No</th><th>Document Type</th><th>Uploaded File</th><th>Issued By</th><th>Valid Until</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody>
               @for (d of filteredDocs; track d.id) {
                 <tr>
+                  <td><span class="tm-code">{{ d.bookingNo }}</span>@if (d.containerNo) { <br /><small style="color:#64748b;">{{ d.containerNo }}</small> }</td>
                   <td><span class="tm-code">{{ d.docNo }}</span></td>
-                  <td>{{ d.bookingNo }}</td>
-                  <td><strong>{{ d.docType }}</strong></td>
+                  <td><strong>{{ d.docType }}</strong>@if (d.remarks) { <br /><small style="color:#64748b;">{{ d.remarks }}</small> }</td>
+                  <td>
+                    @if (d.fileName) {
+                      <span style="color:#0f766e; font-weight:600;">📎 {{ d.fileName }}</span>
+                    } @else {
+                      <small style="color:#94a3b8;">No file attached</small>
+                    }
+                  </td>
                   <td>{{ d.issuedBy }}</td>
                   <td>{{ d.validUntil }}</td>
                   <td><span class="tm-badge" [ngClass]="d.status === 'Verified' ? 'success' : 'warn'">{{ d.status }}</span></td>
@@ -691,6 +706,7 @@ export class CommercialComponent implements OnInit {
   bookingSearch = '';
   shipmentSearch = '';
   docTypeFilter = '';
+  docBookingFilter = '';
 
   shipmentStages = ['Booked', 'Stuffed', 'Sealed', 'Gate-Out', 'Customs LEO', 'Loaded on Vessel', 'In Transit', 'Delivered'];
 
@@ -758,9 +774,16 @@ export class CommercialComponent implements OnInit {
     return this.shipments.filter((s) => JSON.stringify(s).toLowerCase().includes(q));
   }
 
+  get uniqueDocBookings(): string[] {
+    return Array.from(new Set(this.documents.map((d) => String(d.bookingNo || '')).filter(Boolean))).sort();
+  }
+
   get filteredDocs(): any[] {
-    if (!this.docTypeFilter) return this.documents;
-    return this.documents.filter((d) => d.docType === this.docTypeFilter);
+    return this.documents
+      .filter((d) => !this.docTypeFilter || d.docType === this.docTypeFilter)
+      .filter((d) => !this.docBookingFilter || d.bookingNo === this.docBookingFilter)
+      .slice()
+      .sort((a, b) => String(a.bookingNo || '').localeCompare(String(b.bookingNo || '')) || String(a.docNo || '').localeCompare(String(b.docNo || '')));
   }
 
   stageIndex(stage: string): number {
@@ -827,13 +850,24 @@ export class CommercialComponent implements OnInit {
   addDoc(): void {
     const payload = { ...this.newDoc };
     this.http.post<any>(`${this.api}/documents`, payload).subscribe({
-      next: () => {
+      next: (saved) => {
+        const docRow = {
+          ...saved,
+          fileName: saved?.fileName || payload.fileName,
+          containerNo: saved?.containerNo || payload.containerNo,
+          remarks: saved?.remarks || payload.remarks,
+        };
+        this.documents = [docRow, ...this.documents.filter((d) => d.id !== docRow.id)];
+        this.docTypeFilter = '';
+        this.docBookingFilter = '';
         this.showDocModal = false;
         this.banner = payload.fileName
-          ? `Document "${payload.fileName}" uploaded to repository.`
-          : 'Document uploaded to repository.';
+          ? `Document "${payload.fileName}" uploaded under ${payload.bookingNo}.`
+          : `Document uploaded under ${payload.bookingNo}.`;
         this.selectedDocFileName = '';
         this.selectedDocFileSize = '';
+        this.newDoc.fileName = '';
+        this.newDoc.docNo = '';
         this.loadAll();
       },
       error: () => {

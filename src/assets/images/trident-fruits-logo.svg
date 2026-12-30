@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" role="img" aria-label="Trident Fruits">
+  <defs>
+    <radialGradient id="tfSphere" cx="42%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#2c84dd" />
+      <stop offset="55%" stop-color="#1456a8" />
+      <stop offset="100%" stop-color="#0b3a7d" />
+    </radialGradient>
+    <linearGradient id="tfRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c1d2e" />
+      <stop offset="45%" stop-color="#d61f2c" />
+      <stop offset="78%" stop-color="#b51220" />
+      <stop offset="100%" stop-color="#e31e2d" />
+    </linearGradient>
+    <filter id="tfShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#061d40" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Subtle curved arcs above sphere -->
+  <path d="M 60 40 A 58 58 0 0 1 160 40" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+  <path d="M 65 44 A 53 53 0 0 1 155 44" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linecap="round" opacity="0.55" />
+
+  <!-- Blue sphere -->
+  <circle cx="110" cy="78" r="52" fill="url(#tfSphere)" filter="url(#tfShadow)" />
+
+  <!-- Sweeping red ribbon -->
+  <path d="M 52 110 C 78 130, 128 118, 154 96 C 163 88, 174 88, 179 97 L 172 116 C 165 107, 154 108, 145 114 C 122 132, 74 140, 48 122 Z"
+        fill="url(#tfRibbon)" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round" />
+
+  <!-- FRUITS text on ribbon -->
+  <text x="111" y="117" text-anchor="middle" fill="#ffffff"
+        font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" font-weight="800"
+        letter-spacing="1.4" transform="rotate(-14 111 117)">FRUITS</text>
+
+  <!-- Bold tilted Trident wordmark -->
+  <g transform="rotate(-14 110 78)">
+    <text x="108" y="88" text-anchor="middle"
+          font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="900"
+          font-size="48" letter-spacing="-1"
+          fill="#ffffff" stroke="#123a7a" stroke-width="9" stroke-linejoin="round" paint-order="stroke fill">Trident</text>
+  </g>
+</svg>
